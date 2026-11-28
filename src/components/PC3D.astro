@@ -80,6 +80,10 @@
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(2.4, 2.4, 6.15);
 
+    const isMobile = window.matchMedia(
+      "(max-width: 767px), (pointer: coarse)"
+    ).matches;
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
@@ -87,9 +91,11 @@
       powerPreference: "high-performance",
     });
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2)
+    );
     renderer.setSize(width, height, false);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isMobile;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -731,9 +737,10 @@
     ];
 
     let lastScreenUpdate = -1;
+    const screenInterval = isMobile ? 0.25 : 0.14;
     function updateScreen(elapsed: number): boolean {
       if (!sctx) return false;
-      if (elapsed - lastScreenUpdate < 0.14) return false;
+      if (elapsed - lastScreenUpdate < screenInterval) return false;
       lastScreenUpdate = elapsed;
 
       sctx.shadowBlur = 0;

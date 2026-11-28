@@ -261,3 +261,32 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Mobile & Touch Performance Optimizations */
+@media (max-width: 768px), (pointer: coarse) {
+  /* Skip heavy SVG feTurbulence fractalNoise rasterization on mobile cards */
+  .bg-card::before,
+  .nav-terminal-box::before {
+    display: none;
+  }
+
+  /* Defer layout and paint of below-the-fold sections on mobile */
+  #projects,
+  #experience,
+  #education,
+  #certifications,
+  #contact,
+  footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 650px;
+  }
+}
+
+@media (hover: none) {
+  .bg-card:hover {
+    transform: none;
+    box-shadow:
+      6px 6px 0px var(--acc-primary),
+      inset 0 0 20px rgba(255, 255, 255, 0.02);
+  }
+}

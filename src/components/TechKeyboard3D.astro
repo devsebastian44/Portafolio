@@ -204,6 +204,10 @@ const { idleHint = "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA" } = Astro.pr
     }
     updateCameraAspect(width, height);
 
+    const isMobile = window.matchMedia(
+      "(max-width: 767px), (pointer: coarse)"
+    ).matches;
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
@@ -211,7 +215,9 @@ const { idleHint = "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA" } = Astro.pr
       powerPreference: "high-performance",
     });
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75)
+    );
     renderer.setSize(width, height, false);
     renderer.shadowMap.enabled = false;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

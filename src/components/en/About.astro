@@ -260,6 +260,8 @@ const skillCategories = [
                                         <img
                                             src={sphereIconMap[techName]}
                                             alt={techName}
+                                            loading="lazy"
+                                            decoding="async"
                                             class="w-6 h-6 brightness-0 invert"
                                         />
                                     )}
@@ -484,12 +486,16 @@ const skillCategories = [
                                                             ]
                                                         }
                                                         alt={skill}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all opacity-70 group-hover:opacity-100"
                                                     />
                                                 ) : iconMap[skill] ? (
                                                     <img
                                                         src={iconMap[skill]}
                                                         alt={skill}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all opacity-70 group-hover:opacity-100 grayscale brightness-[300%]"
                                                     />
                                                 ) : null}

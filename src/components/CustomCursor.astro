@@ -2,6 +2,7 @@
 /**
  * Componente CustomCursor
  * Implementa un efecto de cursor cyberpunk con un punto central y un círculo con interpolación.
+ * Se desactiva automáticamente en dispositivos táctiles / móviles para ahorrar CPU.
  */
 ---
 
@@ -9,7 +10,12 @@
 <div id="cursor-outline" class="custom-cursor-outline"></div>
 
 <style is:global>
-    /* Mantenemos el cursor estándar pero añadimos el efecto visual */
+    @media (hover: none), (pointer: coarse) {
+        .custom-cursor-dot,
+        .custom-cursor-outline {
+            display: none !important;
+        }
+    }
 
     .custom-cursor-dot,
     .custom-cursor-outline {
@@ -40,7 +46,6 @@
         justify-content: center;
     }
 
-    /* Efecto al hacer click */
     .cursor-clicking .custom-cursor-outline {
         transform: scale(0.8);
         background-color: rgba(var(--acc-primary-rgb), 0.1);
@@ -48,46 +53,52 @@
 </style>
 
 <script>
+    const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
     const dot = document.getElementById("cursor-dot");
     const outline = document.getElementById("cursor-outline");
 
-    if (dot && outline) {
+    if (supportsFinePointer && dot && outline) {
         let dotX = 0;
         let dotY = 0;
         let outlineX = 0;
         let outlineY = 0;
-
-        // Velocidad de seguimiento del círculo exterior (interpolación)
+        let rafRunning = false;
         const speed = 0.2;
 
-        window.addEventListener("mousemove", (e) => {
-            dotX = e.clientX;
-            dotY = e.clientY;
-
-            // Asegurar visibilidad al mover
-            dot.style.opacity = "1";
-            outline.style.opacity = "1";
-
-            // Posicionar el punto instantáneamente
-            dot.style.transform = `translate(${dotX - 3}px, ${dotY - 3}px)`;
-        });
-
-        // Animación fluida para el círculo exterior
         const animate = () => {
             const distX = dotX - outlineX;
             const distY = dotY - outlineY;
 
-            outlineX = outlineX + distX * speed;
-            outlineY = outlineY + distY * speed;
+            outlineX += distX * speed;
+            outlineY += distY * speed;
 
             outline.style.transform = `translate(${outlineX - 17}px, ${outlineY - 17}px)`;
 
-            requestAnimationFrame(animate);
+            if (Math.abs(distX) > 0.25 || Math.abs(distY) > 0.25) {
+                requestAnimationFrame(animate);
+            } else {
+                rafRunning = false;
+            }
         };
 
-        animate();
+        window.addEventListener(
+            "mousemove",
+            (e) => {
+                dotX = e.clientX;
+                dotY = e.clientY;
 
-        // Efectos de click
+                dot.style.opacity = "1";
+                outline.style.opacity = "1";
+                dot.style.transform = `translate(${dotX - 3}px, ${dotY - 3}px)`;
+
+                if (!rafRunning) {
+                    rafRunning = true;
+                    requestAnimationFrame(animate);
+                }
+            },
+            { passive: true },
+        );
+
         window.addEventListener("mousedown", () =>
             document.body.classList.add("cursor-clicking"),
         );
@@ -95,7 +106,6 @@
             document.body.classList.remove("cursor-clicking"),
         );
 
-        // Detectar cuando el mouse entra/sale de la ventana del navegador de forma robusta
         document.addEventListener("mouseenter", () => {
             dot.style.opacity = "1";
             outline.style.opacity = "1";

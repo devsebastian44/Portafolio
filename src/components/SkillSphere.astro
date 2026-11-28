@@ -18,13 +18,30 @@ const { items } = Astro.props;
 </div>
 
 <script>
+    function tintWhiteCanvas(img: HTMLImageElement): HTMLCanvasElement {
+        const offscreen = document.createElement("canvas");
+        offscreen.width = 64;
+        offscreen.height = 64;
+        const octx = offscreen.getContext("2d");
+        if (octx) {
+            octx.drawImage(img, 0, 0, 64, 64);
+            octx.globalCompositeOperation = "source-in";
+            octx.fillStyle = "#ffffff";
+            octx.fillRect(0, 0, 64, 64);
+        }
+        return offscreen;
+    }
+
     function initSpheres() {
         const containers = document.querySelectorAll(
             ".skills-sphere-container",
         );
 
+        const isMobile = window.matchMedia(
+            "(max-width: 767px), (pointer: coarse)",
+        ).matches;
+
         containers.forEach((container) => {
-            // Avoid double initialization
             if (container.getAttribute("data-initialized") === "true") return;
 
             const canvas = container.querySelector(
@@ -42,7 +59,6 @@ const { items } = Astro.props;
                 iconUrl: s.getAttribute("data-icon") || "",
             }));
 
-            // Filter out empty or duplicate names to prevent spacing issues
             const uniqueSkills = skillsData.filter(
                 (skill, index, self) =>
                     skill.name.trim() !== "" &&
@@ -51,11 +67,13 @@ const { items } = Astro.props;
 
             if (uniqueSkills.length === 0) return;
 
-            let width = (container as HTMLElement).offsetWidth;
-            let height = (container as HTMLElement).offsetHeight;
+            let width = (container as HTMLElement).offsetWidth || 320;
+            let height = (container as HTMLElement).offsetHeight || 320;
 
-            // Set canvas resolution
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(
+                window.devicePixelRatio || 1,
+                isMobile ? 1.5 : 2,
+            );
             canvas.width = width * dpr;
             canvas.height = height * dpr;
             ctx.scale(dpr, dpr);
@@ -65,38 +83,40 @@ const { items } = Astro.props;
                 y: number;
                 z: number;
                 name: string;
-                icon: HTMLImageElement | null;
+                cachedIcon: HTMLCanvasElement | null;
                 id: number;
             }
 
-            let points: Point[] = [];
+            const points: Point[] = [];
             const radius = Math.min(width, height) * 0.4;
 
-            // Preload images for this specific sphere
-            const images: Record<string, HTMLImageElement> = {};
-            uniqueSkills.forEach((skill) => {
-                if (skill.iconUrl) {
-                    const img = new Image();
-                    img.crossOrigin = "anonymous";
-                    img.src = skill.iconUrl;
-                    images[skill.name] = img;
-                }
-            });
-
-            // Distribute points evenly on a sphere
+            // Preload & pre-tint icons once (eliminates expensive per-frame ctx.filter)
             const total = uniqueSkills.length;
             for (let i = 0; i < total; i++) {
                 const phi = Math.acos(-1 + (2 * i) / total);
                 const theta = Math.sqrt(total * Math.PI) * phi;
 
-                points.push({
+                const point: Point = {
                     x: radius * Math.cos(theta) * Math.sin(phi),
                     y: radius * Math.sin(theta) * Math.sin(phi),
                     z: radius * Math.cos(phi),
                     name: uniqueSkills[i].name,
-                    icon: images[uniqueSkills[i].name],
+                    cachedIcon: null,
                     id: i,
-                });
+                };
+                points.push(point);
+
+                const iconUrl = uniqueSkills[i].iconUrl;
+                if (iconUrl) {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => {
+                        if (img.naturalWidth > 0) {
+                            point.cachedIcon = tintWhiteCanvas(img);
+                        }
+                    };
+                    img.src = iconUrl;
+                }
             }
 
             let targetRotationX = 0.002;
@@ -104,18 +124,21 @@ const { items } = Astro.props;
             let currentRotationX = 0.002;
             let currentRotationY = 0.002;
 
-            container.addEventListener("mousemove", (e: any) => {
-                const rect = container.getBoundingClientRect();
-                const x = e.clientX - rect.left - width / 2;
-                const y = e.clientY - rect.top - height / 2;
-                targetRotationX = y * 0.0001;
-                targetRotationY = x * 0.0001;
-            });
+            if (!isMobile) {
+                container.addEventListener("mousemove", (e: Event) => {
+                    const me = e as MouseEvent;
+                    const rect = container.getBoundingClientRect();
+                    const x = me.clientX - rect.left - width / 2;
+                    const y = me.clientY - rect.top - height / 2;
+                    targetRotationX = y * 0.0001;
+                    targetRotationY = x * 0.0001;
+                });
 
-            container.addEventListener("mouseleave", () => {
-                targetRotationX = 0.002;
-                targetRotationY = 0.002;
-            });
+                container.addEventListener("mouseleave", () => {
+                    targetRotationX = 0.002;
+                    targetRotationY = 0.002;
+                });
+            }
 
             function rotateX(point: Point, angle: number) {
                 const cos = Math.cos(angle);
@@ -135,64 +158,84 @@ const { items } = Astro.props;
                 point.z = z;
             }
 
-            function animate() {
-                if (!ctx) return;
-                ctx.clearRect(0, 0, width, height);
+            let isVisible = false;
+            let lastFrameTime = 0;
+            const minFrameInterval = isMobile ? 33 : 0; // ~30 FPS on mobile, 60+ on desktop
 
-                currentRotationX += (targetRotationX - currentRotationX) * 0.05;
-                currentRotationY += (targetRotationY - currentRotationY) * 0.05;
-
-                // Sort by Z for proper depth rendering
-                const sortedPoints = [...points].sort((a, b) => a.z - b.z);
-
-                sortedPoints.forEach((point) => {
-                    rotateX(point, currentRotationX);
-                    rotateY(point, currentRotationY);
-
-                    const scale = (point.z + radius * 2) / (radius * 3);
-                    const alpha = (point.z + radius) / (radius * 2);
-
-                    const screenX = point.x + width / 2;
-                    const screenY = point.y + height / 2;
-
-                    const iconImg = images[point.name];
-
-                    if (
-                        iconImg &&
-                        iconImg.complete &&
-                        iconImg.naturalWidth !== 0
-                    ) {
-                        const size = Math.max(20, 40 * scale);
-                        ctx.globalAlpha = Math.max(0.1, alpha);
-                        // Force all icons to white using brightness(0) [black] + invert(1) [white]
-                        ctx.filter = "brightness(0) invert(1)";
-                        ctx.drawImage(
-                            iconImg,
-                            screenX - size / 2,
-                            screenY - size / 2,
-                            size,
-                            size,
-                        );
-                        ctx.filter = "none";
-                        ctx.globalAlpha = 1.0;
-                    } else {
-                        ctx.font = `bold ${Math.max(10, 14 * scale)}px monospace`;
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "middle";
-                        ctx.fillStyle = `rgba(var(--acc-primary-rgb), ${alpha})`;
-                        ctx.fillText(point.name, screenX, screenY);
+            const io = new IntersectionObserver(
+                (entries) => {
+                    isVisible = entries[0]?.isIntersecting ?? false;
+                    if (isVisible) {
+                        lastFrameTime = performance.now();
+                        requestAnimationFrame(animate);
                     }
-                });
+                },
+                { rootMargin: "100px", threshold: 0.01 },
+            );
+            io.observe(container);
+
+            function animate(now: number) {
+                if (!ctx || !isVisible) return;
+
+                if (now - lastFrameTime >= minFrameInterval) {
+                    const stepFactor = isMobile ? 1.8 : 1;
+                    lastFrameTime = now;
+
+                    ctx.clearRect(0, 0, width, height);
+
+                    currentRotationX +=
+                        (targetRotationX - currentRotationX) * 0.05;
+                    currentRotationY +=
+                        (targetRotationY - currentRotationY) * 0.05;
+
+                    const rx = currentRotationX * stepFactor;
+                    const ry = currentRotationY * stepFactor;
+
+                    for (let i = 0; i < points.length; i++) {
+                        rotateX(points[i], rx);
+                        rotateY(points[i], ry);
+                    }
+
+                    // Sort in-place without allocating a new array every frame
+                    points.sort((a, b) => a.z - b.z);
+
+                    for (let i = 0; i < points.length; i++) {
+                        const point = points[i];
+                        const scale = (point.z + radius * 2) / (radius * 3);
+                        const alpha = (point.z + radius) / (radius * 2);
+
+                        const screenX = point.x + width / 2;
+                        const screenY = point.y + height / 2;
+
+                        if (point.cachedIcon) {
+                            const size = Math.max(20, 40 * scale);
+                            ctx.globalAlpha = Math.max(0.1, alpha);
+                            ctx.drawImage(
+                                point.cachedIcon,
+                                screenX - size / 2,
+                                screenY - size / 2,
+                                size,
+                                size,
+                            );
+                        } else {
+                            ctx.globalAlpha = 1.0;
+                            ctx.font = `bold ${Math.max(10, 14 * scale)}px monospace`;
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "middle";
+                            ctx.fillStyle = `rgba(var(--acc-primary-rgb), ${alpha})`;
+                            ctx.fillText(point.name, screenX, screenY);
+                        }
+                    }
+                    ctx.globalAlpha = 1.0;
+                }
 
                 requestAnimationFrame(animate);
             }
 
-            animate();
             container.setAttribute("data-initialized", "true");
         });
     }
 
-    // Handle initialization and page transitions
     initSpheres();
     document.addEventListener("astro:after-swap", initSpheres);
 </script>
