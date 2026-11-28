@@ -72,9 +72,12 @@ const navLinks = [
                     navLinks.map((link) => (
                         <a
                             href={link.href}
-                            class="nav-link-terminal"
+                            class="nav-link-terminal group gap-1.5 whitespace-nowrap"
                         >
-                            {link.name.toUpperCase()}
+                            <span class="flex items-center [&_svg]:w-3.5 [&_svg]:h-3.5 lg:[&_svg]:w-4 lg:[&_svg]:h-4 [&_svg]:shrink-0 [&_svg]:text-[var(--acc-primary)]/80 group-hover:[&_svg]:text-black transition-colors">
+                                <Fragment set:html={link.icon} />
+                            </span>
+                            <span>{link.name.toUpperCase()}</span>
                         </a>
                     ))
                 }
