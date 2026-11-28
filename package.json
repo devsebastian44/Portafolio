@@ -17,14 +17,14 @@
     "@types/alpinejs": "^3.13.11",
     "@types/three": "^0.187.0",
     "alpinejs": "^3.16.3",
-    "astro": "^7.2.7",
+    "astro": "^7.3.8",
     "chart.js": "^4.5.1",
-    "satori": "^0.33.4",
+    "satori": "^0.63.2",
     "tailwindcss": "^4.3.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@types/node": "^26.3.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.11"
