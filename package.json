@@ -15,11 +15,13 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/alpinejs": "^3.13.11",
+    "@types/three": "^0.187.0",
     "alpinejs": "^3.16.3",
     "astro": "^7.2.7",
     "chart.js": "^4.5.1",
     "satori": "^0.33.4",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

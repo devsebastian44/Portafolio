@@ -1,0 +1,692 @@
+---
+interface Props {
+  idleHint?: string;
+}
+
+const { idleHint = "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA" } = Astro.props;
+---
+
+<div
+  class="tech-kb-container relative w-full h-full min-h-[240px] sm:min-h-[300px] md:min-h-[430px] select-none cursor-grab active:cursor-grabbing"
+  data-tech-kb
+  data-idle-hint={idleHint}
+>
+  <canvas class="tech-kb-canvas block w-full h-full touch-none"></canvas>
+
+  <!-- Subtle loading placeholder before lazy WebGL init -->
+  <div
+    class="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300"
+    data-kb-loader
+  >
+    <div class="flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase text-[var(--acc-primary)]/70">
+      <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-ping"></span>
+      <span>LOADING_3D_DECK...</span>
+    </div>
+  </div>
+
+  <!-- Minimal floating key readout (responsive for mobile) -->
+  <div
+    class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 bg-black/75 border border-[var(--acc-primary)]/30 px-2.5 sm:px-3 py-1 rounded-sm backdrop-blur-xs text-[9px] sm:text-[11px] font-mono tracking-wider sm:tracking-widest uppercase text-[var(--acc-primary)] max-w-[calc(100%-1rem)] truncate transition-all duration-200"
+    data-kb-readout
+  >
+    <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-[var(--acc-primary)]"></span>
+    <span class="truncate" data-kb-label>{idleHint}</span>
+  </div>
+</div>
+
+<script>
+  import type * as THREE from "three";
+
+  interface KeyItem {
+    name: string;
+    short: string;
+    iconUrl: string;
+    accent?: boolean;
+  }
+
+  // 3 rows x 8 cols = 24 tech keys for a wide horizontal keyboard layout
+  const TECH_KEYS: KeyItem[] = [
+    // Row 1 (8 cols)
+    { name: "Linux", short: "LNX", iconUrl: "https://cdn.simpleicons.org/linux/FFFFFF", accent: true },
+    { name: "Kali Linux", short: "KALI", iconUrl: "https://cdn.simpleicons.org/kalilinux/FFFFFF" },
+    { name: "Bash", short: "BASH", iconUrl: "https://cdn.simpleicons.org/gnubash/FFFFFF" },
+    { name: "Python", short: "PY", iconUrl: "https://cdn.simpleicons.org/python/FFFFFF", accent: true },
+    { name: "TypeScript", short: "TS", iconUrl: "https://cdn.simpleicons.org/typescript/FFFFFF" },
+    { name: "Go", short: "GO", iconUrl: "https://cdn.simpleicons.org/go/FFFFFF" },
+    { name: "Docker", short: "DCK", iconUrl: "https://cdn.simpleicons.org/docker/FFFFFF", accent: true },
+    { name: "Git", short: "GIT", iconUrl: "https://cdn.simpleicons.org/git/FFFFFF" },
+    // Row 2 (8 cols)
+    { name: "React", short: "REACT", iconUrl: "https://cdn.simpleicons.org/react/FFFFFF" },
+    { name: "Astro", short: "ASTRO", iconUrl: "https://cdn.simpleicons.org/astro/FFFFFF", accent: true },
+    { name: "Next.js", short: "NEXT", iconUrl: "https://cdn.simpleicons.org/nextdotjs/FFFFFF" },
+    { name: "TailwindCSS", short: "TW", iconUrl: "https://cdn.simpleicons.org/tailwindcss/FFFFFF" },
+    { name: "Node.js", short: "NODE", iconUrl: "https://cdn.simpleicons.org/nodedotjs/FFFFFF" },
+    { name: "PHP", short: "PHP", iconUrl: "https://cdn.simpleicons.org/php/FFFFFF" },
+    { name: "Laravel", short: "LRV", iconUrl: "https://cdn.simpleicons.org/laravel/FFFFFF" },
+    { name: "Figma", short: "FIG", iconUrl: "https://cdn.simpleicons.org/figma/FFFFFF" },
+    // Row 3 (8 cols)
+    { name: "PostgreSQL", short: "PG", iconUrl: "https://cdn.simpleicons.org/postgresql/FFFFFF" },
+    { name: "MySQL", short: "SQL", iconUrl: "https://cdn.simpleicons.org/mysql/FFFFFF" },
+    { name: "MongoDB", short: "MDB", iconUrl: "https://cdn.simpleicons.org/mongodb/FFFFFF" },
+    { name: "Redis", short: "RDS", iconUrl: "https://cdn.simpleicons.org/redis/FFFFFF" },
+    { name: "Pandas", short: "PND", iconUrl: "https://cdn.simpleicons.org/pandas/FFFFFF" },
+    { name: "Scikit-learn", short: "SKL", iconUrl: "https://cdn.simpleicons.org/scikitlearn/FFFFFF" },
+    { name: "AWS", short: "AWS", iconUrl: "https://api.iconify.design/mdi/aws.svg?color=white" },
+    { name: "OWASP", short: "OWSP", iconUrl: "https://cdn.simpleicons.org/owasp/FFFFFF" },
+  ];
+
+  function drawKeyTexture(
+    canvas: HTMLCanvasElement,
+    key: KeyItem,
+    img: HTMLImageElement | null,
+    active: boolean
+  ): void {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const size = canvas.width; // 128x128 for fast GPU upload & crisp quality
+    ctx.clearRect(0, 0, size, size);
+
+    ctx.fillStyle = active ? "#113823" : key.accent ? "#0c2217" : "#141b19";
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = active
+      ? "#44f688"
+      : key.accent
+        ? "rgba(68, 246, 136, 0.7)"
+        : "rgba(68, 246, 136, 0.25)";
+    ctx.lineWidth = active ? 5 : 3;
+    ctx.strokeRect(7, 7, size - 14, size - 14);
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      const iconSize = 66;
+      const offset = (size - iconSize) / 2;
+      ctx.save();
+      ctx.shadowColor = active
+        ? "rgba(68, 246, 136, 0.9)"
+        : "rgba(68, 246, 136, 0.35)";
+      ctx.shadowBlur = active ? 11 : 5;
+      ctx.drawImage(img, offset, offset - 5, iconSize, iconSize);
+      ctx.restore();
+
+      if (active) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = "rgba(68, 246, 136, 0.28)";
+        ctx.fillRect(0, 0, size, size);
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle = active ? "#44f688" : "#e2e8f0";
+      ctx.font = "bold 27px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(key.short, size / 2, size / 2 - 3);
+    }
+
+    ctx.fillStyle = active ? "#44f688" : "rgba(167, 243, 208, 0.78)";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(key.short, size / 2, size - 10);
+  }
+
+  async function mountKeyboard(container: HTMLElement) {
+    const canvas = container.querySelector<HTMLCanvasElement>(".tech-kb-canvas");
+    const labelEl = container.querySelector<HTMLElement>("[data-kb-label]");
+    const loaderEl = container.querySelector<HTMLElement>("[data-kb-loader]");
+    if (!canvas) return;
+
+    const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+      import("three"),
+      import("three/examples/jsm/controls/OrbitControls.js"),
+      import("three/examples/jsm/environments/RoomEnvironment.js"),
+    ]);
+
+    function createRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
+      const shape = new THREE.Shape();
+      const x = -w / 2;
+      const y = -h / 2;
+      const radius = Math.min(r, w / 2, h / 2);
+
+      shape.moveTo(x + radius, y);
+      shape.lineTo(x + w - radius, y);
+      shape.quadraticCurveTo(x + w, y, x + w, y + radius);
+      shape.lineTo(x + w, y + h - radius);
+      shape.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      shape.lineTo(x + radius, y + h);
+      shape.quadraticCurveTo(x, y + h, x, y + h - radius);
+      shape.lineTo(x, y + radius);
+      shape.quadraticCurveTo(x, y, x + radius, y);
+      return shape;
+    }
+
+    function createBeveledBox(
+      w: number,
+      h: number,
+      d: number,
+      radius: number,
+      bevel = 0.014
+    ): THREE.BufferGeometry {
+      const shape = createRoundedRectShape(w - bevel * 2, d - bevel * 2, radius);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.005, h - bevel * 2),
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 1,
+        curveSegments: 3,
+      });
+      geo.rotateX(-Math.PI / 2);
+      geo.center();
+      return geo;
+    }
+
+    const idleHint =
+      container.dataset.idleHint || "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA";
+    const primaryHex = 0x44f688;
+
+    const scene = new THREE.Scene();
+
+    const width = container.clientWidth || 340;
+    const height = container.clientHeight || 260;
+    const baseFov = 35;
+
+    const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 100);
+    camera.position.set(-2.25, 3.35, 5.55);
+
+    function updateCameraAspect(w: number, h: number) {
+      const aspect = w / h;
+      camera.aspect = aspect;
+      // Widen FOV smoothly on narrower viewports (e.g. mobile) so the wide keyboard never clips
+      camera.fov = aspect < 1.15 ? baseFov / Math.max(aspect / 1.15, 0.72) : baseFov;
+      camera.updateProjectionMatrix();
+    }
+    updateCameraAspect(width, height);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(width, height, false);
+    renderer.shadowMap.enabled = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+
+    // Studio PBR reflections
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
+    roomEnv.dispose();
+
+    // Controls: stays still until dragged (360°)
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    controls.autoRotate = false;
+    controls.target.set(0, 0.02, 0);
+    controls.minPolarAngle = 0.14;
+    controls.maxPolarAngle = Math.PI * 0.86;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(3.2, 5.5, 4.0);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(primaryHex, 1.45);
+    rimLight.position.set(-4, 2.5, -3);
+    scene.add(rimLight);
+
+    const underLight = new THREE.PointLight(primaryHex, 1.4, 5.0);
+    underLight.position.set(0, 0.45, 0.6);
+    scene.add(underLight);
+
+    // Materials
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: 0x131a18,
+      roughness: 0.3,
+      metalness: 0.84,
+    });
+
+    const darkInnerMat = new THREE.MeshStandardMaterial({
+      color: 0x080c0b,
+      roughness: 0.65,
+      metalness: 0.3,
+    });
+
+    const keySideMat = new THREE.MeshStandardMaterial({
+      color: 0x1a2220,
+      roughness: 0.42,
+      metalness: 0.35,
+    });
+
+    const accentKeySideMat = new THREE.MeshStandardMaterial({
+      color: 0x123824,
+      roughness: 0.35,
+      metalness: 0.4,
+    });
+
+    const emeraldGlowMat = new THREE.MeshStandardMaterial({
+      color: primaryHex,
+      emissive: primaryHex,
+      emissiveIntensity: 1.5,
+      roughness: 0.2,
+    });
+
+    // Wide horizontal keyboard assembly (3 rows x 8 cols + spacebar row -> ~2:1 aspect)
+    const kbRoot = new THREE.Group();
+    kbRoot.rotation.x = 0.14;
+    scene.add(kbRoot);
+
+    const cols = 8;
+    const rows = 3;
+    const keySize = 0.36;
+    const gap = 0.06;
+    const step = keySize + gap;
+    const gridW = cols * step - gap;
+    const gridD = (rows + 1) * step - gap;
+
+    const caseW = gridW + 0.34;
+    const caseD = gridD + 0.34;
+
+    const caseBase = new THREE.Mesh(
+      createBeveledBox(caseW, 0.19, caseD, 0.08, 0.018),
+      chassisMat
+    );
+    caseBase.position.y = -0.095;
+    caseBase.castShadow = true;
+    caseBase.receiveShadow = true;
+    kbRoot.add(caseBase);
+
+    const underglowBand = new THREE.Mesh(
+      createBeveledBox(caseW + 0.02, 0.028, caseD + 0.02, 0.08, 0.004),
+      emeraldGlowMat
+    );
+    underglowBand.position.y = -0.15;
+    kbRoot.add(underglowBand);
+
+    const switchPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(gridW + 0.1, 0.018, gridD + 0.1),
+      darkInnerMat
+    );
+    switchPlate.position.y = 0.004;
+    switchPlate.receiveShadow = true;
+    kbRoot.add(switchPlate);
+
+    const plateBacklight = new THREE.Mesh(
+      new THREE.PlaneGeometry(gridW + 0.06, gridD + 0.06),
+      emeraldGlowMat
+    );
+    plateBacklight.rotation.x = -Math.PI / 2;
+    plateBacklight.position.y = 0.014;
+    kbRoot.add(plateBacklight);
+
+    // Compact Coiled Cable at rear-left
+    const cablePoints: THREE.Vector3[] = [
+      new THREE.Vector3(-caseW * 0.3, -0.04, -caseD * 0.5),
+      new THREE.Vector3(-caseW * 0.3, -0.04, -caseD * 0.5 - 0.12),
+    ];
+    for (let i = 0; i <= 7 * 10; i++) {
+      const t = i / 70;
+      const a = t * 7 * Math.PI * 2;
+      cablePoints.push(
+        new THREE.Vector3(
+          -caseW * 0.3 + t * 0.34,
+          -0.04 + Math.sin(a) * 0.02,
+          -caseD * 0.5 - 0.15 + Math.cos(a) * 0.02
+        )
+      );
+    }
+    const cableGeo = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(cablePoints),
+      72,
+      0.012,
+      6,
+      false
+    );
+    const cableMesh = new THREE.Mesh(cableGeo, darkInnerMat);
+    kbRoot.add(cableMesh);
+
+    interface KeyControl {
+      group: THREE.Group;
+      hitMesh: THREE.Mesh;
+      topCanvas: HTMLCanvasElement;
+      topTexture: THREE.CanvasTexture;
+      img: HTMLImageElement | null;
+      item: KeyItem;
+      restY: number;
+      targetOffset: number;
+      currentOffset: number;
+      isActive: boolean;
+    }
+
+    const keyControls: KeyControl[] = [];
+    const hitMeshes: THREE.Mesh[] = [];
+    const keyBodyGeo = createBeveledBox(keySize, 0.12, keySize, 0.04, 0.012);
+    const keyTopGeo = new THREE.PlaneGeometry(keySize - 0.05, keySize - 0.05);
+
+    const startX = -gridW / 2 + keySize / 2;
+    const startZ = -gridD / 2 + keySize / 2;
+
+    // On-demand render scheduler (0% GPU/CPU when idle)
+    let renderScheduled = false;
+    let needsDampingFrames = 0;
+
+    function requestRender(extraFrames = 2) {
+      needsDampingFrames = Math.max(needsDampingFrames, extraFrames);
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(renderFrame);
+    }
+
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+    TECH_KEYS.forEach((item, index) => {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+
+      const keyGroup = new THREE.Group();
+      const restY = 0.075;
+      keyGroup.position.set(startX + col * step, restY, startZ + row * step);
+
+      const bodyMesh = new THREE.Mesh(
+        keyBodyGeo,
+        item.accent ? accentKeySideMat : keySideMat
+      );
+      keyGroup.add(bodyMesh);
+
+      const topCanvas = document.createElement("canvas");
+      topCanvas.width = 128;
+      topCanvas.height = 128;
+      const topTexture = new THREE.CanvasTexture(topCanvas);
+      topTexture.colorSpace = THREE.SRGBColorSpace;
+      topTexture.anisotropy = maxAnisotropy;
+
+      const topMat = new THREE.MeshBasicMaterial({ map: topTexture });
+      const topMesh = new THREE.Mesh(keyTopGeo, topMat);
+      topMesh.rotation.x = -Math.PI / 2;
+      topMesh.position.y = 0.062;
+      keyGroup.add(topMesh);
+
+      kbRoot.add(keyGroup);
+
+      const kc: KeyControl = {
+        group: keyGroup,
+        hitMesh: topMesh,
+        topCanvas,
+        topTexture,
+        img: null,
+        item,
+        restY,
+        targetOffset: 0,
+        currentOffset: 0,
+        isActive: false,
+      };
+
+      drawKeyTexture(topCanvas, item, null, false);
+      topTexture.needsUpdate = true;
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        kc.img = img;
+        drawKeyTexture(topCanvas, item, img, kc.isActive);
+        topTexture.needsUpdate = true;
+        requestRender(2);
+      };
+      img.src = item.iconUrl;
+
+      // Raycast against the 2-triangle topMesh instead of extruded key geometry
+      topMesh.userData.keyControl = kc;
+      hitMeshes.push(topMesh);
+      keyControls.push(kc);
+    });
+
+    // Bottom Spacebar Row across all 8 columns
+    const bottomZ = startZ + rows * step;
+    const bottomMods: { x: number; w: number; label: string; accent?: boolean }[] = [
+      { x: startX, w: keySize, label: "CTRL" },
+      { x: startX + step, w: keySize, label: "ALT" },
+      { x: startX + 3.5 * step, w: 4 * step - gap, label: "DEVSEBASTIAN44 // STACK", accent: true },
+      { x: startX + 6 * step, w: keySize, label: "FN" },
+      { x: startX + 7 * step, w: keySize, label: "EXEC" },
+    ];
+
+    bottomMods.forEach((mod) => {
+      const modGroup = new THREE.Group();
+      modGroup.position.set(mod.x, 0.075, bottomZ);
+
+      const modBody = new THREE.Mesh(
+        createBeveledBox(mod.w, 0.12, keySize, 0.04, 0.012),
+        mod.accent ? accentKeySideMat : keySideMat
+      );
+      modBody.castShadow = true;
+      modGroup.add(modBody);
+
+      const mCanvas = document.createElement("canvas");
+      mCanvas.width = mod.accent ? 384 : 128;
+      mCanvas.height = 96;
+      const mctx = mCanvas.getContext("2d");
+      if (mctx) {
+        mctx.fillStyle = mod.accent ? "#0c2217" : "#141b19";
+        mctx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+        mctx.strokeStyle = mod.accent
+          ? "rgba(68, 246, 136, 0.75)"
+          : "rgba(68, 246, 136, 0.25)";
+        mctx.lineWidth = 4;
+        mctx.strokeRect(8, 8, mCanvas.width - 16, mCanvas.height - 16);
+        mctx.fillStyle = mod.accent ? "#44f688" : "#cbd5e1";
+        mctx.font = mod.accent ? "bold 20px monospace" : "bold 22px monospace";
+        mctx.textAlign = "center";
+        mctx.textBaseline = "middle";
+        mctx.fillText(mod.label, mCanvas.width / 2, mCanvas.height / 2);
+      }
+
+      const mTex = new THREE.CanvasTexture(mCanvas);
+      mTex.colorSpace = THREE.SRGBColorSpace;
+      const mTop = new THREE.Mesh(
+        new THREE.PlaneGeometry(mod.w - 0.05, keySize - 0.05),
+        new THREE.MeshBasicMaterial({ map: mTex })
+      );
+      mTop.rotation.x = -Math.PI / 2;
+      mTop.position.y = 0.062;
+      modGroup.add(mTop);
+
+      kbRoot.add(modGroup);
+    });
+
+    // Raycasting for Key Hover + Mechanical Press (skipped while dragging to keep rotation 60fps)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-999, -999);
+    let hoveredKey: KeyControl | null = null;
+    let downX = 0;
+    let downY = 0;
+    let isPointerDown = false;
+    let lastHoverCheck = 0;
+    let isUpdatingControls = false;
+
+    function updateHover(clientX: number, clientY: number) {
+      const rect = canvas!.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      const nextKey =
+        (hits[0]?.object?.userData?.keyControl as KeyControl | undefined) ?? null;
+
+      if (nextKey !== hoveredKey) {
+        if (hoveredKey) {
+          hoveredKey.isActive = false;
+          hoveredKey.targetOffset = 0;
+          drawKeyTexture(
+            hoveredKey.topCanvas,
+            hoveredKey.item,
+            hoveredKey.img,
+            false
+          );
+          hoveredKey.topTexture.needsUpdate = true;
+        }
+
+        hoveredKey = nextKey;
+
+        if (hoveredKey) {
+          hoveredKey.isActive = true;
+          hoveredKey.targetOffset = -0.022;
+          drawKeyTexture(
+            hoveredKey.topCanvas,
+            hoveredKey.item,
+            hoveredKey.img,
+            true
+          );
+          hoveredKey.topTexture.needsUpdate = true;
+          if (labelEl) {
+            labelEl.textContent = `KEY // ${hoveredKey.item.name}`;
+          }
+          canvas!.style.cursor = "pointer";
+        } else {
+          if (labelEl) {
+            labelEl.textContent = idleHint;
+          }
+          canvas!.style.cursor = "";
+        }
+        requestRender(16);
+      }
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (isPointerDown || e.buttons !== 0) return;
+      const now = performance.now();
+      if (now - lastHoverCheck < 30) return;
+      lastHoverCheck = now;
+      updateHover(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      isPointerDown = false;
+      updateHover(-9999, -9999);
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isPointerDown = true;
+      downX = e.clientX;
+      downY = e.clientY;
+      requestRender(10);
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      isPointerDown = false;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moved <= 6) {
+        updateHover(e.clientX, e.clientY);
+        if (hoveredKey) {
+          const pressed = hoveredKey;
+          pressed.currentOffset = -0.058;
+          pressed.targetOffset = -0.022;
+          if (labelEl) {
+            labelEl.textContent = `> EXEC: ${pressed.item.name}`;
+          }
+          requestRender(20);
+          return;
+        }
+      }
+      requestRender(20);
+    });
+
+    controls.addEventListener("change", () => {
+      if (!isUpdatingControls) {
+        requestRender(12);
+      }
+    });
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const w = entry.contentRect.width;
+        const h = entry.contentRect.height;
+        if (w > 0 && h > 0) {
+          updateCameraAspect(w, h);
+          renderer.setSize(w, h, false);
+          requestRender(2);
+        }
+      }
+    });
+    resizeObserver.observe(container);
+
+    function renderFrame() {
+      renderScheduled = false;
+
+      let keysAnimating = false;
+      for (const kc of keyControls) {
+        if (Math.abs(kc.targetOffset - kc.currentOffset) > 0.0005) {
+          kc.currentOffset += (kc.targetOffset - kc.currentOffset) * 0.22;
+          kc.group.position.y = kc.restY + kc.currentOffset;
+          keysAnimating = true;
+        }
+      }
+
+      isUpdatingControls = true;
+      const controlsChanged = controls.update();
+      isUpdatingControls = false;
+
+      renderer.render(scene, camera);
+
+      if (loaderEl && loaderEl.style.opacity !== "0") {
+        loaderEl.style.opacity = "0";
+      }
+
+      if (keysAnimating || controlsChanged || needsDampingFrames > 0) {
+        if (needsDampingFrames > 0) needsDampingFrames--;
+        renderScheduled = true;
+        requestAnimationFrame(renderFrame);
+      }
+    }
+
+    // Initial render
+    requestRender(3);
+
+    window.addEventListener("beforeunload", () => {
+      resizeObserver.disconnect();
+      controls.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
+      renderer.dispose();
+    });
+  }
+
+  function initTechKeyboard() {
+    const containers = document.querySelectorAll<HTMLElement>("[data-tech-kb]");
+
+    containers.forEach((container) => {
+      if (container.dataset.initialized === "true") return;
+      container.dataset.initialized = "true";
+
+      // Lazy-load Three.js & initialize WebGL only when user scrolls near #about
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer.disconnect();
+            mountKeyboard(container);
+          }
+        },
+        { rootMargin: "250px" }
+      );
+      observer.observe(container);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initTechKeyboard);
+  if (document.readyState !== "loading") {
+    initTechKeyboard();
+  }
+</script>

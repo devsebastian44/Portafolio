@@ -1,5 +1,5 @@
 ---
-
+import PC3D from "../PC3D.astro";
 ---
 
 <section
@@ -8,10 +8,10 @@
 >
   <div class="container mx-auto px-6 relative z-10">
     <div
-      class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24 max-w-6xl mx-auto"
+      class="flex flex-col lg:flex-row items-center gap-10 lg:gap-10 max-w-7xl mx-auto"
     >
       <!-- Left Column: Content -->
-      <div class="flex-1 text-left space-y-8">
+      <div class="flex-1 text-left space-y-8 relative z-10">
         <div>
           <div class="status-online mb-6">
             <span></span> SYSTEM ONLINE
@@ -89,56 +89,10 @@
         </div>
       </div>
 
-      <!-- Right Column: Image in Terminal Frame -->
-      <div class="flex-1 w-full max-w-md relative group">
-        <!-- Terminal Window -->
-        <div
-          class="relative bg-black border border-white/10 rounded-sm overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-500 group-hover:scale-[1.02]"
-        >
-          <!-- Rainbow Border Highlight -->
-          <div
-            class="absolute -inset-[1px] bg-gradient-to-tr from-[var(--acc-primary)]/20 via-transparent to-transparent opacity-50 group-hover:opacity-100 transition-opacity"
-          >
-          </div>
-
-          <!-- Terminal Header -->
-          <div
-            class="flex items-center justify-between px-4 py-2 bg-[#0a0a0a] border-b border-white/5 relative z-10"
-          >
-            <div class="flex gap-1.5">
-              <div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
-              <div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-              <div class="w-3 h-3 rounded-full bg-[#27c93f]"></div>
-            </div>
-            <div
-              class="text-[10px] text-slate-500 font-mono tracking-widest uppercase"
-            >
-              profile_pic.png
-            </div>
-            <div class="w-10"></div>
-          </div>
-
-          <!-- Main Image -->
-          <div
-            class="aspect-square relative overflow-hidden bg-slate-900 group"
-          >
-            <img
-              src="/Img/Foto.png"
-              alt="Sebastian Zhunaula"
-              class="w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
-            />
-            <!-- Scanline Overlay -->
-            <div
-              class="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]"
-            >
-            </div>
-          </div>
-        </div>
-
-        <!-- Terminal Glow Background -->
-        <div
-          class="absolute -inset-4 bg-[var(--acc-primary)]/10 blur-3xl rounded-full -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-        >
+      <!-- Right Column: Interactive 3D PC -->
+      <div class="flex-1 lg:flex-[1.45] w-full max-w-[760px] lg:-mr-10 lg:-my-10 relative z-0">
+        <div class="aspect-[6/5] w-full relative">
+          <PC3D />
         </div>
       </div>
     </div>
