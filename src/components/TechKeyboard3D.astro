@@ -1,698 +1,773 @@
 ---
-interface Props {
-  idleHint?: string;
-}
-
-const { idleHint = "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA" } = Astro.props;
 ---
 
-<div
-  class="tech-kb-container relative w-full h-full min-h-[240px] sm:min-h-[300px] md:min-h-[430px] select-none cursor-grab active:cursor-grabbing"
-  data-tech-kb
-  data-idle-hint={idleHint}
->
-  <canvas class="tech-kb-canvas block w-full h-full touch-none"></canvas>
+<div class="tech-kb-wrapper relative w-full h-full select-none" data-tech-kb>
+    <canvas class="tech-kb-canvas block w-full h-full touch-none"></canvas>
 
-  <!-- Subtle loading placeholder before lazy WebGL init -->
-  <div
-    class="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300"
-    data-kb-loader
-  >
-    <div class="flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase text-[var(--acc-primary)]/70">
-      <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-ping"></span>
-      <span>LOADING_3D_DECK...</span>
+    <!-- Minimal loading spinner -->
+    <div
+        class="tech-kb-loader absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none transition-opacity duration-300"
+        data-kb-loader
+    >
+        <div class="w-7 h-7 rounded-full border-2 border-[#44f688]/25 border-t-[#44f688] animate-spin"></div>
     </div>
-  </div>
 
-  <!-- Minimal floating key readout (responsive for mobile) -->
-  <div
-    class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 bg-black/75 border border-[var(--acc-primary)]/30 px-2.5 sm:px-3 py-1 rounded-sm backdrop-blur-xs text-[9px] sm:text-[11px] font-mono tracking-wider sm:tracking-widest uppercase text-[var(--acc-primary)] max-w-[calc(100%-1rem)] truncate transition-all duration-200"
-    data-kb-readout
-  >
-    <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-[var(--acc-primary)]"></span>
-    <span class="truncate" data-kb-label>{idleHint}</span>
-  </div>
+    <!-- Active key badge: hidden at rest, shown only when hovering or pressing a key -->
+    <div class="pointer-events-none absolute bottom-2 inset-x-0 flex justify-center z-10 px-2">
+        <div
+            data-kb-label
+            class="opacity-0 scale-95 px-3 py-1 rounded bg-[#050a07]/90 border border-[#44f688]/60 text-[11px] font-mono text-[#44f688] tracking-wider flex items-center gap-2 shadow-[0_0_16px_rgba(68,246,136,0.2)] transition-all duration-150"
+        >
+            <span class="w-1.5 h-1.5 rounded-full bg-[#44f688]"></span>
+            <span></span>
+        </div>
+    </div>
 </div>
 
+<style>
+    .tech-kb-canvas {
+        cursor: grab;
+    }
+    .tech-kb-canvas:active {
+        cursor: grabbing;
+    }
+</style>
+
 <script>
-  import type * as THREE from "three";
+    import type * as THREE from "three";
 
-  interface KeyItem {
-    name: string;
-    short: string;
-    iconUrl: string;
-    accent?: boolean;
-  }
-
-  // 3 rows x 8 cols = 24 tech keys for a wide horizontal keyboard layout
-  const TECH_KEYS: KeyItem[] = [
-    // Row 1 (8 cols)
-    { name: "Linux", short: "LNX", iconUrl: "https://cdn.simpleicons.org/linux/FFFFFF", accent: true },
-    { name: "Kali Linux", short: "KALI", iconUrl: "https://cdn.simpleicons.org/kalilinux/FFFFFF" },
-    { name: "Bash", short: "BASH", iconUrl: "https://cdn.simpleicons.org/gnubash/FFFFFF" },
-    { name: "Python", short: "PY", iconUrl: "https://cdn.simpleicons.org/python/FFFFFF", accent: true },
-    { name: "TypeScript", short: "TS", iconUrl: "https://cdn.simpleicons.org/typescript/FFFFFF" },
-    { name: "Go", short: "GO", iconUrl: "https://cdn.simpleicons.org/go/FFFFFF" },
-    { name: "Docker", short: "DCK", iconUrl: "https://cdn.simpleicons.org/docker/FFFFFF", accent: true },
-    { name: "Git", short: "GIT", iconUrl: "https://cdn.simpleicons.org/git/FFFFFF" },
-    // Row 2 (8 cols)
-    { name: "React", short: "REACT", iconUrl: "https://cdn.simpleicons.org/react/FFFFFF" },
-    { name: "Astro", short: "ASTRO", iconUrl: "https://cdn.simpleicons.org/astro/FFFFFF", accent: true },
-    { name: "Next.js", short: "NEXT", iconUrl: "https://cdn.simpleicons.org/nextdotjs/FFFFFF" },
-    { name: "TailwindCSS", short: "TW", iconUrl: "https://cdn.simpleicons.org/tailwindcss/FFFFFF" },
-    { name: "Node.js", short: "NODE", iconUrl: "https://cdn.simpleicons.org/nodedotjs/FFFFFF" },
-    { name: "PHP", short: "PHP", iconUrl: "https://cdn.simpleicons.org/php/FFFFFF" },
-    { name: "Laravel", short: "LRV", iconUrl: "https://cdn.simpleicons.org/laravel/FFFFFF" },
-    { name: "Figma", short: "FIG", iconUrl: "https://cdn.simpleicons.org/figma/FFFFFF" },
-    // Row 3 (8 cols)
-    { name: "PostgreSQL", short: "PG", iconUrl: "https://cdn.simpleicons.org/postgresql/FFFFFF" },
-    { name: "MySQL", short: "SQL", iconUrl: "https://cdn.simpleicons.org/mysql/FFFFFF" },
-    { name: "MongoDB", short: "MDB", iconUrl: "https://cdn.simpleicons.org/mongodb/FFFFFF" },
-    { name: "Redis", short: "RDS", iconUrl: "https://cdn.simpleicons.org/redis/FFFFFF" },
-    { name: "Pandas", short: "PND", iconUrl: "https://cdn.simpleicons.org/pandas/FFFFFF" },
-    { name: "Scikit-learn", short: "SKL", iconUrl: "https://cdn.simpleicons.org/scikitlearn/FFFFFF" },
-    { name: "AWS", short: "AWS", iconUrl: "https://api.iconify.design/mdi/aws.svg?color=white" },
-    { name: "OWASP", short: "OWSP", iconUrl: "https://cdn.simpleicons.org/owasp/FFFFFF" },
-  ];
-
-  function drawKeyTexture(
-    canvas: HTMLCanvasElement,
-    key: KeyItem,
-    img: HTMLImageElement | null,
-    active: boolean
-  ): void {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const size = canvas.width; // 128x128 for fast GPU upload & crisp quality
-    ctx.clearRect(0, 0, size, size);
-
-    ctx.fillStyle = active ? "#113823" : key.accent ? "#0c2217" : "#141b19";
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.strokeStyle = active
-      ? "#44f688"
-      : key.accent
-        ? "rgba(68, 246, 136, 0.7)"
-        : "rgba(68, 246, 136, 0.25)";
-    ctx.lineWidth = active ? 5 : 3;
-    ctx.strokeRect(7, 7, size - 14, size - 14);
-
-    if (img && img.complete && img.naturalWidth > 0) {
-      const iconSize = 66;
-      const offset = (size - iconSize) / 2;
-      ctx.save();
-      ctx.shadowColor = active
-        ? "rgba(68, 246, 136, 0.9)"
-        : "rgba(68, 246, 136, 0.35)";
-      ctx.shadowBlur = active ? 11 : 5;
-      ctx.drawImage(img, offset, offset - 5, iconSize, iconSize);
-      ctx.restore();
-
-      if (active) {
-        ctx.save();
-        ctx.globalCompositeOperation = "source-atop";
-        ctx.fillStyle = "rgba(68, 246, 136, 0.28)";
-        ctx.fillRect(0, 0, size, size);
-        ctx.restore();
-      }
-    } else {
-      ctx.fillStyle = active ? "#44f688" : "#e2e8f0";
-      ctx.font = "bold 27px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(key.short, size / 2, size / 2 - 3);
+    interface KeySpec {
+        label: string;
+        iconUrl: string;
+        fallback: string;
     }
 
-    ctx.fillStyle = active ? "#44f688" : "rgba(167, 243, 208, 0.78)";
-    ctx.font = "bold 12px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(key.short, size / 2, size - 10);
-  }
-
-  async function mountKeyboard(container: HTMLElement) {
-    const canvas = container.querySelector<HTMLCanvasElement>(".tech-kb-canvas");
-    const labelEl = container.querySelector<HTMLElement>("[data-kb-label]");
-    const loaderEl = container.querySelector<HTMLElement>("[data-kb-loader]");
-    if (!canvas) return;
-
-    const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
-      import("three"),
-      import("three/examples/jsm/controls/OrbitControls.js"),
-      import("three/examples/jsm/environments/RoomEnvironment.js"),
-    ]);
-
-    function createRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
-      const shape = new THREE.Shape();
-      const x = -w / 2;
-      const y = -h / 2;
-      const radius = Math.min(r, w / 2, h / 2);
-
-      shape.moveTo(x + radius, y);
-      shape.lineTo(x + w - radius, y);
-      shape.quadraticCurveTo(x + w, y, x + w, y + radius);
-      shape.lineTo(x + w, y + h - radius);
-      shape.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-      shape.lineTo(x + radius, y + h);
-      shape.quadraticCurveTo(x, y + h, x, y + h - radius);
-      shape.lineTo(x, y + radius);
-      shape.quadraticCurveTo(x, y, x + radius, y);
-      return shape;
-    }
-
-    function createBeveledBox(
-      w: number,
-      h: number,
-      d: number,
-      radius: number,
-      bevel = 0.014
-    ): THREE.BufferGeometry {
-      const shape = createRoundedRectShape(w - bevel * 2, d - bevel * 2, radius);
-      const geo = new THREE.ExtrudeGeometry(shape, {
-        depth: Math.max(0.005, h - bevel * 2),
-        bevelEnabled: true,
-        bevelThickness: bevel,
-        bevelSize: bevel,
-        bevelSegments: 1,
-        curveSegments: 3,
-      });
-      geo.rotateX(-Math.PI / 2);
-      geo.center();
-      return geo;
-    }
-
-    const idleHint =
-      container.dataset.idleHint || "ARRASTRA PARA ROTAR 360° · CLIC EN UNA TECLA";
-    const primaryHex = 0x44f688;
-
-    const scene = new THREE.Scene();
-
-    const width = container.clientWidth || 340;
-    const height = container.clientHeight || 260;
-    const baseFov = 35;
-
-    const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 100);
-    camera.position.set(-2.25, 3.35, 5.55);
-
-    function updateCameraAspect(w: number, h: number) {
-      const aspect = w / h;
-      camera.aspect = aspect;
-      // Widen FOV smoothly on narrower viewports (e.g. mobile) so the wide keyboard never clips
-      camera.fov = aspect < 1.15 ? baseFov / Math.max(aspect / 1.15, 0.72) : baseFov;
-      camera.updateProjectionMatrix();
-    }
-    updateCameraAspect(width, height);
-
-    const isMobile = window.matchMedia(
-      "(max-width: 767px), (pointer: coarse)"
-    ).matches;
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75)
-    );
-    renderer.setSize(width, height, false);
-    renderer.shadowMap.enabled = false;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-
-    // Studio PBR reflections
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.55;
-    roomEnv.dispose();
-
-    // Controls: stays still until dragged (360°)
-    const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.enableZoom = false;
-    controls.enablePan = false;
-    controls.autoRotate = false;
-    controls.target.set(0, 0.02, 0);
-    controls.minPolarAngle = 0.14;
-    controls.maxPolarAngle = Math.PI * 0.86;
-
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-    keyLight.position.set(3.2, 5.5, 4.0);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(primaryHex, 1.45);
-    rimLight.position.set(-4, 2.5, -3);
-    scene.add(rimLight);
-
-    const underLight = new THREE.PointLight(primaryHex, 1.4, 5.0);
-    underLight.position.set(0, 0.45, 0.6);
-    scene.add(underLight);
-
-    // Materials
-    const chassisMat = new THREE.MeshStandardMaterial({
-      color: 0x131a18,
-      roughness: 0.3,
-      metalness: 0.84,
-    });
-
-    const darkInnerMat = new THREE.MeshStandardMaterial({
-      color: 0x080c0b,
-      roughness: 0.65,
-      metalness: 0.3,
-    });
-
-    const keySideMat = new THREE.MeshStandardMaterial({
-      color: 0x1a2220,
-      roughness: 0.42,
-      metalness: 0.35,
-    });
-
-    const accentKeySideMat = new THREE.MeshStandardMaterial({
-      color: 0x123824,
-      roughness: 0.35,
-      metalness: 0.4,
-    });
-
-    const emeraldGlowMat = new THREE.MeshStandardMaterial({
-      color: primaryHex,
-      emissive: primaryHex,
-      emissiveIntensity: 1.5,
-      roughness: 0.2,
-    });
-
-    // Wide horizontal keyboard assembly (3 rows x 8 cols + spacebar row -> ~2:1 aspect)
-    const kbRoot = new THREE.Group();
-    kbRoot.rotation.x = 0.14;
-    scene.add(kbRoot);
-
-    const cols = 8;
-    const rows = 3;
-    const keySize = 0.36;
-    const gap = 0.06;
-    const step = keySize + gap;
-    const gridW = cols * step - gap;
-    const gridD = (rows + 1) * step - gap;
-
-    const caseW = gridW + 0.34;
-    const caseD = gridD + 0.34;
-
-    const caseBase = new THREE.Mesh(
-      createBeveledBox(caseW, 0.19, caseD, 0.08, 0.018),
-      chassisMat
-    );
-    caseBase.position.y = -0.095;
-    caseBase.castShadow = true;
-    caseBase.receiveShadow = true;
-    kbRoot.add(caseBase);
-
-    const underglowBand = new THREE.Mesh(
-      createBeveledBox(caseW + 0.02, 0.028, caseD + 0.02, 0.08, 0.004),
-      emeraldGlowMat
-    );
-    underglowBand.position.y = -0.15;
-    kbRoot.add(underglowBand);
-
-    const switchPlate = new THREE.Mesh(
-      new THREE.BoxGeometry(gridW + 0.1, 0.018, gridD + 0.1),
-      darkInnerMat
-    );
-    switchPlate.position.y = 0.004;
-    switchPlate.receiveShadow = true;
-    kbRoot.add(switchPlate);
-
-    const plateBacklight = new THREE.Mesh(
-      new THREE.PlaneGeometry(gridW + 0.06, gridD + 0.06),
-      emeraldGlowMat
-    );
-    plateBacklight.rotation.x = -Math.PI / 2;
-    plateBacklight.position.y = 0.014;
-    kbRoot.add(plateBacklight);
-
-    // Compact Coiled Cable at rear-left
-    const cablePoints: THREE.Vector3[] = [
-      new THREE.Vector3(-caseW * 0.3, -0.04, -caseD * 0.5),
-      new THREE.Vector3(-caseW * 0.3, -0.04, -caseD * 0.5 - 0.12),
-    ];
-    for (let i = 0; i <= 7 * 10; i++) {
-      const t = i / 70;
-      const a = t * 7 * Math.PI * 2;
-      cablePoints.push(
-        new THREE.Vector3(
-          -caseW * 0.3 + t * 0.34,
-          -0.04 + Math.sin(a) * 0.02,
-          -caseD * 0.5 - 0.15 + Math.cos(a) * 0.02
-        )
-      );
-    }
-    const cableGeo = new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(cablePoints),
-      72,
-      0.012,
-      6,
-      false
-    );
-    const cableMesh = new THREE.Mesh(cableGeo, darkInnerMat);
-    kbRoot.add(cableMesh);
-
-    interface KeyControl {
-      group: THREE.Group;
-      hitMesh: THREE.Mesh;
-      topCanvas: HTMLCanvasElement;
-      topTexture: THREE.CanvasTexture;
-      img: HTMLImageElement | null;
-      item: KeyItem;
-      restY: number;
-      targetOffset: number;
-      currentOffset: number;
-      isActive: boolean;
-    }
-
-    const keyControls: KeyControl[] = [];
-    const hitMeshes: THREE.Mesh[] = [];
-    const keyBodyGeo = createBeveledBox(keySize, 0.12, keySize, 0.04, 0.012);
-    const keyTopGeo = new THREE.PlaneGeometry(keySize - 0.05, keySize - 0.05);
-
-    const startX = -gridW / 2 + keySize / 2;
-    const startZ = -gridD / 2 + keySize / 2;
-
-    // On-demand render scheduler (0% GPU/CPU when idle)
-    let renderScheduled = false;
-    let needsDampingFrames = 0;
-
-    function requestRender(extraFrames = 2) {
-      needsDampingFrames = Math.max(needsDampingFrames, extraFrames);
-      if (renderScheduled) return;
-      renderScheduled = true;
-      requestAnimationFrame(renderFrame);
-    }
-
-    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-
-    TECH_KEYS.forEach((item, index) => {
-      const col = index % cols;
-      const row = Math.floor(index / cols);
-
-      const keyGroup = new THREE.Group();
-      const restY = 0.075;
-      keyGroup.position.set(startX + col * step, restY, startZ + row * step);
-
-      const bodyMesh = new THREE.Mesh(
-        keyBodyGeo,
-        item.accent ? accentKeySideMat : keySideMat
-      );
-      keyGroup.add(bodyMesh);
-
-      const topCanvas = document.createElement("canvas");
-      topCanvas.width = 128;
-      topCanvas.height = 128;
-      const topTexture = new THREE.CanvasTexture(topCanvas);
-      topTexture.colorSpace = THREE.SRGBColorSpace;
-      topTexture.anisotropy = maxAnisotropy;
-
-      const topMat = new THREE.MeshBasicMaterial({ map: topTexture });
-      const topMesh = new THREE.Mesh(keyTopGeo, topMat);
-      topMesh.rotation.x = -Math.PI / 2;
-      topMesh.position.y = 0.062;
-      keyGroup.add(topMesh);
-
-      kbRoot.add(keyGroup);
-
-      const kc: KeyControl = {
-        group: keyGroup,
-        hitMesh: topMesh,
-        topCanvas,
-        topTexture,
-        img: null,
-        item,
-        restY,
-        targetOffset: 0,
-        currentOffset: 0,
-        isActive: false,
-      };
-
-      drawKeyTexture(topCanvas, item, null, false);
-      topTexture.needsUpdate = true;
-
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        kc.img = img;
-        drawKeyTexture(topCanvas, item, img, kc.isActive);
-        topTexture.needsUpdate = true;
-        requestRender(2);
-      };
-      img.src = item.iconUrl;
-
-      // Raycast against the 2-triangle topMesh instead of extruded key geometry
-      topMesh.userData.keyControl = kc;
-      hitMeshes.push(topMesh);
-      keyControls.push(kc);
-    });
-
-    // Bottom Spacebar Row across all 8 columns
-    const bottomZ = startZ + rows * step;
-    const bottomMods: { x: number; w: number; label: string; accent?: boolean }[] = [
-      { x: startX, w: keySize, label: "CTRL" },
-      { x: startX + step, w: keySize, label: "ALT" },
-      { x: startX + 3.5 * step, w: 4 * step - gap, label: "DEVSEBASTIAN44 // STACK", accent: true },
-      { x: startX + 6 * step, w: keySize, label: "FN" },
-      { x: startX + 7 * step, w: keySize, label: "EXEC" },
+    // 8x3 (24 skills) wider low-profile layout across Frontend, Backend, Data Science, Security, DB & DevOps
+    const MACROPAD_KEYS: KeySpec[][] = [
+        [
+            { label: "HTML5", iconUrl: "https://cdn.simpleicons.org/html5/FFFFFF", fallback: "H5" },
+            { label: "CSS3", iconUrl: "https://api.iconify.design/devicon-plain/css3.svg?color=white", fallback: "CS" },
+            { label: "JavaScript", iconUrl: "https://cdn.simpleicons.org/javascript/FFFFFF", fallback: "JS" },
+            { label: "TypeScript", iconUrl: "https://cdn.simpleicons.org/typescript/FFFFFF", fallback: "TS" },
+            { label: "React", iconUrl: "https://cdn.simpleicons.org/react/FFFFFF", fallback: "Re" },
+            { label: "Next.js", iconUrl: "https://cdn.simpleicons.org/nextdotjs/FFFFFF", fallback: "N" },
+            { label: "Astro", iconUrl: "https://cdn.simpleicons.org/astro/FFFFFF", fallback: "As" },
+            { label: "TailwindCSS", iconUrl: "https://cdn.simpleicons.org/tailwindcss/FFFFFF", fallback: "TW" },
+        ],
+        [
+            { label: "Angular", iconUrl: "https://cdn.simpleicons.org/angular/FFFFFF", fallback: "Ng" },
+            { label: "Node.js", iconUrl: "https://cdn.simpleicons.org/nodedotjs/FFFFFF", fallback: "No" },
+            { label: "Python", iconUrl: "https://cdn.simpleicons.org/python/FFFFFF", fallback: "Py" },
+            { label: "PHP", iconUrl: "https://cdn.simpleicons.org/php/FFFFFF", fallback: "PHP" },
+            { label: "Laravel", iconUrl: "https://cdn.simpleicons.org/laravel/FFFFFF", fallback: "Lv" },
+            { label: "Go", iconUrl: "https://cdn.simpleicons.org/go/FFFFFF", fallback: "Go" },
+            { label: "Pandas", iconUrl: "https://cdn.simpleicons.org/pandas/FFFFFF", fallback: "Pd" },
+            { label: "NumPy", iconUrl: "https://cdn.simpleicons.org/numpy/FFFFFF", fallback: "Np" },
+        ],
+        [
+            { label: "Scikit-learn", iconUrl: "https://cdn.simpleicons.org/scikitlearn/FFFFFF", fallback: "Sk" },
+            { label: "Kali Linux", iconUrl: "https://cdn.simpleicons.org/kalilinux/FFFFFF", fallback: "KL" },
+            { label: "OWASP", iconUrl: "https://cdn.simpleicons.org/owasp/FFFFFF", fallback: "OW" },
+            { label: "PostgreSQL", iconUrl: "https://cdn.simpleicons.org/postgresql/FFFFFF", fallback: "PG" },
+            { label: "MongoDB", iconUrl: "https://cdn.simpleicons.org/mongodb/FFFFFF", fallback: "MG" },
+            { label: "Supabase", iconUrl: "https://cdn.simpleicons.org/supabase/FFFFFF", fallback: "SB" },
+            { label: "Docker", iconUrl: "https://cdn.simpleicons.org/docker/FFFFFF", fallback: "Dk" },
+            { label: "Git", iconUrl: "https://cdn.simpleicons.org/git/FFFFFF", fallback: "Git" },
+        ],
     ];
 
-    bottomMods.forEach((mod) => {
-      const modGroup = new THREE.Group();
-      modGroup.position.set(mod.x, 0.075, bottomZ);
+    function initMacropad(container: HTMLElement) {
+        if (container.dataset.initialized === "true") return;
+        container.dataset.initialized = "true";
 
-      const modBody = new THREE.Mesh(
-        createBeveledBox(mod.w, 0.12, keySize, 0.04, 0.012),
-        mod.accent ? accentKeySideMat : keySideMat
-      );
-      modBody.castShadow = true;
-      modGroup.add(modBody);
+        const canvas = container.querySelector<HTMLCanvasElement>(".tech-kb-canvas");
+        const loader = container.querySelector<HTMLElement>("[data-kb-loader]");
+        const labelEl = container.querySelector<HTMLElement>("[data-kb-label]");
+        if (!canvas) return;
 
-      const mCanvas = document.createElement("canvas");
-      mCanvas.width = mod.accent ? 384 : 128;
-      mCanvas.height = 96;
-      const mctx = mCanvas.getContext("2d");
-      if (mctx) {
-        mctx.fillStyle = mod.accent ? "#0c2217" : "#141b19";
-        mctx.fillRect(0, 0, mCanvas.width, mCanvas.height);
-        mctx.strokeStyle = mod.accent
-          ? "rgba(68, 246, 136, 0.75)"
-          : "rgba(68, 246, 136, 0.25)";
-        mctx.lineWidth = 4;
-        mctx.strokeRect(8, 8, mCanvas.width - 16, mCanvas.height - 16);
-        mctx.fillStyle = mod.accent ? "#44f688" : "#cbd5e1";
-        mctx.font = mod.accent ? "bold 20px monospace" : "bold 22px monospace";
-        mctx.textAlign = "center";
-        mctx.textBaseline = "middle";
-        mctx.fillText(mod.label, mCanvas.width / 2, mCanvas.height / 2);
-      }
+        let cleanupFn: (() => void) | null = null;
+        let isDisposed = false;
 
-      const mTex = new THREE.CanvasTexture(mCanvas);
-      mTex.colorSpace = THREE.SRGBColorSpace;
-      const mTop = new THREE.Mesh(
-        new THREE.PlaneGeometry(mod.w - 0.05, keySize - 0.05),
-        new THREE.MeshBasicMaterial({ map: mTex })
-      );
-      mTop.rotation.x = -Math.PI / 2;
-      mTop.position.y = 0.062;
-      modGroup.add(mTop);
+        const bootThree = async () => {
+            if (isDisposed) return;
 
-      kbRoot.add(modGroup);
-    });
+            const [{ ...THREE }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+                import("three"),
+                import("three/examples/jsm/controls/OrbitControls.js"),
+                import("three/examples/jsm/environments/RoomEnvironment.js"),
+            ]);
 
-    // Raycasting for Key Hover + Mechanical Press (skipped while dragging to keep rotation 60fps)
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2(-999, -999);
-    let hoveredKey: KeyControl | null = null;
-    let downX = 0;
-    let downY = 0;
-    let isPointerDown = false;
-    let lastHoverCheck = 0;
-    let isUpdatingControls = false;
+            if (isDisposed) return;
 
-    function updateHover(clientX: number, clientY: number) {
-      const rect = canvas!.getBoundingClientRect();
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            const isMobile =
+                window.matchMedia("(max-width: 768px)").matches ||
+                navigator.maxTouchPoints > 0;
 
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(hitMeshes, false);
-      const nextKey =
-        (hits[0]?.object?.userData?.keyControl as KeyControl | undefined) ?? null;
+            const width = container.clientWidth || 760;
+            const height = container.clientHeight || 380;
 
-      if (nextKey !== hoveredKey) {
-        if (hoveredKey) {
-          hoveredKey.isActive = false;
-          hoveredKey.targetOffset = 0;
-          drawKeyTexture(
-            hoveredKey.topCanvas,
-            hoveredKey.item,
-            hoveredKey.img,
-            false
-          );
-          hoveredKey.topTexture.needsUpdate = true;
-        }
+            const scene = new THREE.Scene();
 
-        hoveredKey = nextKey;
+            const cols = 8;
+            const rows = 3;
+            const keyW = 0.72;
+            const keyD = 0.72;
+            const keyH = 0.38;
+            const gap = 0.075;
+            const step = keyW + gap; // 0.795
 
-        if (hoveredKey) {
-          hoveredKey.isActive = true;
-          hoveredKey.targetOffset = -0.022;
-          drawKeyTexture(
-            hoveredKey.topCanvas,
-            hoveredKey.item,
-            hoveredKey.img,
-            true
-          );
-          hoveredKey.topTexture.needsUpdate = true;
-          if (labelEl) {
-            labelEl.textContent = `KEY // ${hoveredKey.item.name}`;
-          }
-          canvas!.style.cursor = "pointer";
-        } else {
-          if (labelEl) {
-            labelEl.textContent = idleHint;
-          }
-          canvas!.style.cursor = "";
-        }
-        requestRender(16);
-      }
+            const trayW = cols * keyW + (cols - 1) * gap + 0.48; // 6.765
+            const trayD = rows * keyD + (rows - 1) * gap + 0.48; // 2.79
+
+            const baseFov = 34;
+            const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 80);
+            camera.position.set(0.35, 5.2, 6.2);
+
+            const controls = new OrbitControls(camera, canvas);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.09;
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = false;
+            controls.minPolarAngle = 0.2;
+            controls.maxPolarAngle = Math.PI - 0.2;
+            controls.target.set(0, 0.02, 0);
+
+            const viewDir = new THREE.Vector3();
+            const boundingRadius = Math.hypot(trayW / 2, trayD / 2, 0.42);
+            const fitCameraToContainer = (w: number, h: number) => {
+                const aspect = w / Math.max(h, 1);
+                camera.aspect = aspect;
+                camera.fov = baseFov;
+                camera.updateProjectionMatrix();
+
+                const vHalfRad = THREE.MathUtils.degToRad(baseFov / 2);
+                const hHalfRad = Math.atan(Math.tan(vHalfRad) * aspect);
+                const minSin = Math.sin(Math.min(vHalfRad, hHalfRad));
+                // True perspective bounding-sphere tangent distance so no corner clips at any 360° angle
+                const fitDist = (boundingRadius * 1.08) / minSin;
+
+                viewDir.copy(camera.position).sub(controls.target).normalize();
+                camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
+                controls.minDistance = fitDist;
+                controls.maxDistance = fitDist;
+                controls.update();
+            };
+            fitCameraToContainer(width, height);
+
+            const renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance",
+            });
+            renderer.setSize(width, height, false);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+            renderer.shadowMap.enabled = false;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.02;
+
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            scene.environment = envTexture;
+            scene.environmentIntensity = 0.5;
+            pmrem.dispose();
+
+            // Studio cyber-lighting: crisp top highlights + emerald rim accent
+            scene.add(new THREE.AmbientLight(0xffffff, 0.46));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+            keyLight.position.set(5, 9, 5);
+            scene.add(keyLight);
+
+            const emeraldRim = new THREE.DirectionalLight(0x44f688, 1.15);
+            emeraldRim.position.set(-5.5, 3.5, -4.5);
+            scene.add(emeraldRim);
+
+            const frontFill = new THREE.DirectionalLight(0xa7f3d0, 0.42);
+            frontFill.position.set(0, 3, 6);
+            scene.add(frontFill);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            const createRoundedShape = (w: number, d: number, r: number) => {
+                const s = new THREE.Shape();
+                const hw = w / 2;
+                const hd = d / 2;
+                s.moveTo(-hw + r, -hd);
+                s.lineTo(hw - r, -hd);
+                s.quadraticCurveTo(hw, -hd, hw, -hd + r);
+                s.lineTo(hw, hd - r);
+                s.quadraticCurveTo(hw, hd, hw - r, hd);
+                s.lineTo(-hw + r, hd);
+                s.quadraticCurveTo(-hw, hd, -hw, hd - r);
+                s.lineTo(-hw, -hd + r);
+                s.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+                return s;
+            };
+
+            // Silky-smooth lofted rounded mechanical keycap geometry (shared across all 24 keys)
+            const createSmoothKeycapGeometry = (w: number, h: number, d: number) => {
+                const arcSegs = 6;
+                const sampleRing = (rw: number, rd: number, rr: number): [number, number][] => {
+                    const ix = rw / 2 - rr;
+                    const iz = rd / 2 - rr;
+                    const pts: [number, number][] = [];
+                    const corners: [number, number, number, number][] = [
+                        [-ix, iz, Math.PI, Math.PI / 2],
+                        [ix, iz, Math.PI / 2, 0],
+                        [ix, -iz, 0, -Math.PI / 2],
+                        [-ix, -iz, -Math.PI / 2, -Math.PI],
+                    ];
+                    for (const [cx, cz, a0, a1] of corners) {
+                        for (let s = 0; s <= arcSegs; s++) {
+                            const a = a0 + ((a1 - a0) * s) / arcSegs;
+                            pts.push([cx + rr * Math.cos(a), cz + rr * Math.sin(a)]);
+                        }
+                    }
+                    return pts;
+                };
+
+                const ringsSpec = [
+                    { y: -h / 2, scale: 1.0, r: 0.115 },
+                    { y: -h / 2 + h * 0.62, scale: 0.85, r: 0.095 },
+                    { y: -h / 2 + h * 0.91, scale: 0.78, r: 0.085 },
+                    { y: h / 2, scale: 0.74, r: 0.075 },
+                ];
+
+                const ringPts = ringsSpec.map((rs) => sampleRing(w * rs.scale, d * rs.scale, rs.r));
+                const nPts = ringPts[0].length;
+
+                const positions: number[] = [];
+                const indices: number[] = [];
+
+                for (let r = 0; r < ringsSpec.length; r++) {
+                    const y = ringsSpec[r].y;
+                    for (let i = 0; i < nPts; i++) {
+                        positions.push(ringPts[r][i][0], y, ringPts[r][i][1]);
+                    }
+                }
+
+                for (let r = 0; r < ringsSpec.length - 1; r++) {
+                    const row0 = r * nPts;
+                    const row1 = (r + 1) * nPts;
+                    for (let i = 0; i < nPts; i++) {
+                        const next = (i + 1) % nPts;
+                        const a = row0 + i;
+                        const b = row0 + next;
+                        const c = row1 + next;
+                        const dIdx = row1 + i;
+                        indices.push(a, b, c, a, c, dIdx);
+                    }
+                }
+
+                const topY = h / 2;
+                const centerIdx = positions.length / 3;
+                positions.push(0, topY, 0);
+
+                const topRingStart = positions.length / 3;
+                const topPts = ringPts[ringPts.length - 1];
+                for (let i = 0; i < nPts; i++) {
+                    positions.push(topPts[i][0], topY, topPts[i][1]);
+                }
+
+                for (let i = 0; i < nPts; i++) {
+                    const next = (i + 1) % nPts;
+                    indices.push(centerIdx, topRingStart + i, topRingStart + next);
+                }
+
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+                geo.setIndex(indices);
+                geo.computeVertexNormals();
+                return geo;
+            };
+
+            // 1. Machined matte-black anodized aluminum lower base
+            const lowerGeo = new THREE.ExtrudeGeometry(createRoundedShape(trayW, trayD, 0.3), {
+                depth: 0.22,
+                bevelEnabled: true,
+                bevelSegments: 2,
+                steps: 1,
+                bevelSize: 0.035,
+                bevelThickness: 0.035,
+                curveSegments: 8,
+            });
+            lowerGeo.rotateX(Math.PI / 2);
+            const darkAnodizedMat = new THREE.MeshStandardMaterial({
+                color: 0x0b110e,
+                roughness: 0.42,
+                metalness: 0.62,
+            });
+            const lowerMesh = new THREE.Mesh(lowerGeo, darkAnodizedMat);
+            lowerMesh.position.y = -0.1;
+            rootGroup.add(lowerMesh);
+
+            // 2. Signature portfolio emerald mid-chassis neon accent strip
+            const midGeo = new THREE.ExtrudeGeometry(
+                createRoundedShape(trayW + 0.03, trayD + 0.03, 0.31),
+                {
+                    depth: 0.065,
+                    bevelEnabled: true,
+                    bevelSegments: 1,
+                    steps: 1,
+                    bevelSize: 0.015,
+                    bevelThickness: 0.015,
+                    curveSegments: 8,
+                },
+            );
+            midGeo.rotateX(Math.PI / 2);
+            const emeraldTrimMat = new THREE.MeshStandardMaterial({
+                color: 0x44f688,
+                emissive: 0x44f688,
+                emissiveIntensity: 0.45,
+                roughness: 0.28,
+                metalness: 0.25,
+            });
+            const midMesh = new THREE.Mesh(midGeo, emeraldTrimMat);
+            midMesh.position.y = -0.02;
+            rootGroup.add(midMesh);
+
+            // 3. Upper matte-black beveled housing
+            const topCaseGeo = new THREE.ExtrudeGeometry(
+                createRoundedShape(trayW - 0.02, trayD - 0.02, 0.29),
+                {
+                    depth: 0.14,
+                    bevelEnabled: true,
+                    bevelSegments: 2,
+                    steps: 1,
+                    bevelSize: 0.03,
+                    bevelThickness: 0.03,
+                    curveSegments: 8,
+                },
+            );
+            topCaseGeo.rotateX(Math.PI / 2);
+            const topCaseMat = new THREE.MeshStandardMaterial({
+                color: 0x121916,
+                roughness: 0.38,
+                metalness: 0.55,
+            });
+            const topCaseMesh = new THREE.Mesh(topCaseGeo, topCaseMat);
+            topCaseMesh.position.y = 0.12;
+            rootGroup.add(topCaseMesh);
+
+            // 4. Recessed PCB switch well with glowing emerald sockets (8x3 grid on one texture)
+            const plateW = trayW - 0.34;
+            const plateD = trayD - 0.34;
+            const plateCanvas = document.createElement("canvas");
+            plateCanvas.width = 640;
+            plateCanvas.height = 256;
+            const pCtx = plateCanvas.getContext("2d")!;
+            pCtx.fillStyle = "#040806";
+            pCtx.fillRect(0, 0, 640, 256);
+
+            pCtx.strokeStyle = "rgba(68, 246, 136, 0.35)";
+            pCtx.lineWidth = 3;
+            pCtx.strokeRect(4, 4, 632, 248);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cx = ((c + 0.5) / cols) * 604 + 18;
+                    const cy = ((r + 0.5) / rows) * 220 + 18;
+                    const grad = pCtx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+                    grad.addColorStop(0, "rgba(68, 246, 136, 0.7)");
+                    grad.addColorStop(0.55, "rgba(68, 246, 136, 0.22)");
+                    grad.addColorStop(1, "rgba(68, 246, 136, 0)");
+                    pCtx.fillStyle = grad;
+                    pCtx.fillRect(cx - 40, cy - 40, 80, 80);
+                }
+            }
+
+            const plateTex = new THREE.CanvasTexture(plateCanvas);
+            plateTex.colorSpace = THREE.SRGBColorSpace;
+            const plateGeo = new THREE.PlaneGeometry(plateW, plateD);
+            plateGeo.rotateX(-Math.PI / 2);
+            const plateMat = new THREE.MeshStandardMaterial({
+                map: plateTex,
+                roughness: 0.58,
+                metalness: 0.18,
+            });
+            const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+            plateMesh.position.y = 0.152;
+            rootGroup.add(plateMesh);
+
+            // 5. Three tiny emerald indicator LEDs on front-right bezel
+            const ledGeo = new THREE.BoxGeometry(0.09, 0.015, 0.025);
+            const ledMat = new THREE.MeshBasicMaterial({ color: 0x44f688 });
+            for (let i = 0; i < 3; i++) {
+                const led = new THREE.Mesh(ledGeo, ledMat);
+                led.position.set(trayW / 2 - 0.66 + i * 0.14, 0.154, trayD / 2 - 0.085);
+                rootGroup.add(led);
+            }
+
+            // On-demand render scheduler (zero idle CPU/GPU)
+            let animRaf = 0;
+            let needsRender = false;
+            let isUpdatingControls = false;
+
+            const scheduleFrame = () => {
+                if (isDisposed) return;
+                needsRender = true;
+                if (!animRaf) {
+                    animRaf = requestAnimationFrame(tick);
+                }
+            };
+
+            const drawKeyTexture = (
+                spec: KeySpec,
+                tex: THREE.CanvasTexture,
+                ctx: CanvasRenderingContext2D,
+                size: number,
+                img?: HTMLImageElement,
+            ) => {
+                ctx.clearRect(0, 0, size, size);
+
+                const inset = size * 0.07;
+                const box = size - inset * 2;
+                const r = size * 0.1;
+                ctx.beginPath();
+                ctx.roundRect(inset, inset, box, box, r);
+                ctx.strokeStyle = "rgba(68, 246, 136, 0.62)";
+                ctx.lineWidth = Math.max(2, size * 0.024);
+                ctx.stroke();
+
+                if (img && img.complete && img.naturalWidth > 0) {
+                    const maxDim = size * 0.52;
+                    const iw = img.naturalWidth || 1;
+                    const ih = img.naturalHeight || 1;
+                    const scale = Math.min(maxDim / iw, maxDim / ih);
+                    const dw = iw * scale;
+                    const dh = ih * scale;
+                    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+                } else {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `700 ${Math.round(size * 0.28)}px ui-monospace, monospace`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(spec.fallback, size / 2, size / 2);
+                }
+                tex.needsUpdate = true;
+            };
+
+            // 6. 24 matte-obsidian sculpted keycaps with crisp 128x128 aspect-preserved icons
+            const sharedKeyGeo = createSmoothKeycapGeometry(keyW, keyH, keyD);
+            const sharedTopGeo = new THREE.PlaneGeometry(keyW * 0.64, keyD * 0.64);
+            sharedTopGeo.rotateX(-Math.PI / 2);
+
+            interface InteractiveKey {
+                group: THREE.Group;
+                bodyMat: THREE.MeshStandardMaterial;
+                topMesh: THREE.Mesh;
+                spec: KeySpec;
+                restY: number;
+                targetPress: number;
+                currentPress: number;
+            }
+
+            const interactiveKeys: InteractiveKey[] = [];
+            const topMeshes: THREE.Mesh[] = [];
+            const disposableTextures: THREE.Texture[] = [plateTex];
+            const disposableMaterials: THREE.Material[] = [
+                darkAnodizedMat,
+                emeraldTrimMat,
+                topCaseMat,
+                plateMat,
+                ledMat,
+            ];
+
+            const startX = -((cols - 1) * step) / 2;
+            const startZ = -((rows - 1) * step) / 2;
+            const keyRestY = 0.15 + keyH / 2;
+
+            MACROPAD_KEYS.forEach((row, rIdx) => {
+                row.forEach((spec, cIdx) => {
+                    const x = startX + cIdx * step;
+                    const z = startZ + rIdx * step;
+
+                    const keyGroup = new THREE.Group();
+                    keyGroup.position.set(x, keyRestY, z);
+                    rootGroup.add(keyGroup);
+
+                    const bodyMat = new THREE.MeshStandardMaterial({
+                        color: 0x131a17,
+                        roughness: 0.44,
+                        metalness: 0.16,
+                        emissive: 0x000000,
+                        emissiveIntensity: 0,
+                    });
+                    disposableMaterials.push(bodyMat);
+
+                    const bodyMesh = new THREE.Mesh(sharedKeyGeo, bodyMat);
+                    keyGroup.add(bodyMesh);
+
+                    const texSize = 128;
+                    const texCanvas = document.createElement("canvas");
+                    texCanvas.width = texSize;
+                    texCanvas.height = texSize;
+                    const ctx = texCanvas.getContext("2d")!;
+
+                    const tex = new THREE.CanvasTexture(texCanvas);
+                    tex.colorSpace = THREE.SRGBColorSpace;
+                    tex.anisotropy = isMobile ? 2 : 4;
+                    disposableTextures.push(tex);
+
+                    drawKeyTexture(spec, tex, ctx, texSize);
+
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => {
+                        if (isDisposed) return;
+                        drawKeyTexture(spec, tex, ctx, texSize, img);
+                        scheduleFrame();
+                    };
+                    img.src = spec.iconUrl;
+
+                    const topMat = new THREE.MeshBasicMaterial({
+                        map: tex,
+                        transparent: true,
+                        depthWrite: false,
+                        polygonOffset: true,
+                        polygonOffsetFactor: -1,
+                    });
+                    disposableMaterials.push(topMat);
+
+                    const topMesh = new THREE.Mesh(sharedTopGeo, topMat);
+                    topMesh.position.y = keyH / 2 + 0.002;
+                    keyGroup.add(topMesh);
+
+                    const item: InteractiveKey = {
+                        group: keyGroup,
+                        bodyMat,
+                        topMesh,
+                        spec,
+                        restY: keyRestY,
+                        targetPress: 0,
+                        currentPress: 0,
+                    };
+                    interactiveKeys.push(item);
+                    topMeshes.push(topMesh);
+                    topMesh.userData.keyItem = item;
+                });
+            });
+
+            if (loader) {
+                loader.style.opacity = "0";
+                setTimeout(() => {
+                    loader.style.display = "none";
+                }, 300);
+            }
+
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2(-99, -99);
+            let hoveredKey: InteractiveKey | null = null;
+            let isPointerDown = false;
+            let activeAnimating = false;
+            let lastShownLabel = "";
+
+            const updateBadge = (text: string | null) => {
+                if (!labelEl) return;
+                if (!text) {
+                    if (lastShownLabel !== "") {
+                        lastShownLabel = "";
+                        labelEl.classList.add("opacity-0", "scale-95");
+                        labelEl.classList.remove("opacity-100", "scale-100");
+                    }
+                    return;
+                }
+                if (lastShownLabel === text) return;
+                lastShownLabel = text;
+                const spans = labelEl.querySelectorAll("span");
+                if (spans[1]) spans[1].textContent = text;
+                labelEl.classList.remove("opacity-0", "scale-95");
+                labelEl.classList.add("opacity-100", "scale-100");
+            };
+
+            const setHovered = (nextKey: InteractiveKey | null) => {
+                if (hoveredKey === nextKey) return;
+                if (hoveredKey) {
+                    hoveredKey.targetPress = 0;
+                    hoveredKey.bodyMat.emissive.setHex(0x000000);
+                    hoveredKey.bodyMat.emissiveIntensity = 0;
+                }
+                hoveredKey = nextKey;
+                if (hoveredKey) {
+                    hoveredKey.targetPress = 0.032;
+                    hoveredKey.bodyMat.emissive.setHex(0x44f688);
+                    hoveredKey.bodyMat.emissiveIntensity = 0.25;
+                    canvas.style.cursor = "pointer";
+                    updateBadge(hoveredKey.spec.label.toUpperCase());
+                } else {
+                    canvas.style.cursor = isPointerDown ? "grabbing" : "grab";
+                    updateBadge(null);
+                }
+                activeAnimating = true;
+                scheduleFrame();
+            };
+
+            const pressKey = (key: InteractiveKey) => {
+                key.currentPress = 0.088;
+                key.targetPress = hoveredKey === key ? 0.032 : 0;
+                key.bodyMat.emissive.setHex(0x44f688);
+                key.bodyMat.emissiveIntensity = 0.45;
+                updateBadge(key.spec.label.toUpperCase());
+                activeAnimating = true;
+                scheduleFrame();
+            };
+
+            const onPointerMove = (e: PointerEvent) => {
+                if (isPointerDown || e.buttons !== 0) return;
+                const rect = canvas.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(topMeshes, false);
+                const hit = hits[0]?.object?.userData?.keyItem as InteractiveKey | undefined;
+                setHovered(hit || null);
+            };
+
+            const onPointerLeave = () => {
+                isPointerDown = false;
+                setHovered(null);
+            };
+
+            let downPos = { x: 0, y: 0 };
+            const onPointerDown = (e: PointerEvent) => {
+                isPointerDown = true;
+                downPos = { x: e.clientX, y: e.clientY };
+                canvas.style.cursor = "grabbing";
+            };
+
+            const onPointerUp = (e: PointerEvent) => {
+                isPointerDown = false;
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                canvas.style.cursor = hoveredKey ? "pointer" : "grab";
+                if (dist < 6) {
+                    const rect = canvas.getBoundingClientRect();
+                    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                    raycaster.setFromCamera(pointer, camera);
+                    const hits = raycaster.intersectObjects(topMeshes, false);
+                    const hit = hits[0]?.object?.userData?.keyItem as InteractiveKey | undefined;
+                    if (hit) pressKey(hit);
+                }
+            };
+
+            const onControlsChange = () => {
+                if (isUpdatingControls) return;
+                scheduleFrame();
+            };
+
+            canvas.addEventListener("pointermove", onPointerMove);
+            canvas.addEventListener("pointerleave", onPointerLeave);
+            canvas.addEventListener("pointerdown", onPointerDown);
+            window.addEventListener("pointerup", onPointerUp);
+            controls.addEventListener("change", onControlsChange);
+
+            const tick = () => {
+                animRaf = 0;
+                if (isDisposed) return;
+
+                isUpdatingControls = true;
+                const controlsChanged = controls.update();
+                isUpdatingControls = false;
+
+                let keysMoving = false;
+                if (activeAnimating) {
+                    for (const k of interactiveKeys) {
+                        const diff = k.targetPress - k.currentPress;
+                        if (Math.abs(diff) > 0.001) {
+                            k.currentPress += diff * 0.24;
+                            k.group.position.y = k.restY - k.currentPress;
+                            keysMoving = true;
+                        } else if (k.currentPress !== k.targetPress) {
+                            k.currentPress = k.targetPress;
+                            k.group.position.y = k.restY - k.currentPress;
+                        }
+                        if (hoveredKey !== k && k.bodyMat.emissiveIntensity > 0.005) {
+                            k.bodyMat.emissiveIntensity *= 0.85;
+                            keysMoving = true;
+                        } else if (hoveredKey !== k && k.bodyMat.emissiveIntensity !== 0) {
+                            k.bodyMat.emissiveIntensity = 0;
+                            k.bodyMat.emissive.setHex(0x000000);
+                        }
+                    }
+                    activeAnimating = keysMoving;
+                }
+
+                if (needsRender || controlsChanged || keysMoving) {
+                    needsRender = false;
+                    renderer.render(scene, camera);
+                }
+
+                if (controlsChanged || keysMoving) {
+                    animRaf = requestAnimationFrame(tick);
+                }
+            };
+
+            scheduleFrame();
+
+            const resizeObserver = new ResizeObserver((entries) => {
+                for (const entry of entries) {
+                    const { width: w, height: h } = entry.contentRect;
+                    if (w > 0 && h > 0) {
+                        isUpdatingControls = true;
+                        fitCameraToContainer(w, h);
+                        isUpdatingControls = false;
+                        renderer.setSize(w, h, false);
+                        scheduleFrame();
+                    }
+                }
+            });
+            resizeObserver.observe(container);
+
+            cleanupFn = () => {
+                isDisposed = true;
+                cancelAnimationFrame(animRaf);
+                resizeObserver.disconnect();
+                canvas.removeEventListener("pointermove", onPointerMove);
+                canvas.removeEventListener("pointerleave", onPointerLeave);
+                canvas.removeEventListener("pointerdown", onPointerDown);
+                window.removeEventListener("pointerup", onPointerUp);
+                controls.removeEventListener("change", onControlsChange);
+                controls.dispose();
+                lowerGeo.dispose();
+                midGeo.dispose();
+                topCaseGeo.dispose();
+                plateGeo.dispose();
+                ledGeo.dispose();
+                sharedKeyGeo.dispose();
+                sharedTopGeo.dispose();
+                disposableTextures.forEach((t) => t.dispose());
+                disposableMaterials.forEach((m) => m.dispose());
+                envTexture.dispose();
+                renderer.dispose();
+            };
+        };
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    io.disconnect();
+                    void bootThree();
+                }
+            },
+            { rootMargin: "220px" },
+        );
+        io.observe(container);
+
+        window.addEventListener(
+            "pagehide",
+            () => {
+                io.disconnect();
+                cleanupFn?.();
+            },
+            { once: true },
+        );
     }
 
-    canvas.addEventListener("pointermove", (e) => {
-      if (isPointerDown || e.buttons !== 0) return;
-      const now = performance.now();
-      if (now - lastHoverCheck < 30) return;
-      lastHoverCheck = now;
-      updateHover(e.clientX, e.clientY);
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll<HTMLElement>("[data-tech-kb]").forEach(initMacropad);
     });
-
-    canvas.addEventListener("pointerleave", () => {
-      isPointerDown = false;
-      updateHover(-9999, -9999);
-    });
-
-    canvas.addEventListener("pointerdown", (e) => {
-      isPointerDown = true;
-      downX = e.clientX;
-      downY = e.clientY;
-      requestRender(10);
-    });
-
-    canvas.addEventListener("pointerup", (e) => {
-      isPointerDown = false;
-      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (moved <= 6) {
-        updateHover(e.clientX, e.clientY);
-        if (hoveredKey) {
-          const pressed = hoveredKey;
-          pressed.currentOffset = -0.058;
-          pressed.targetOffset = -0.022;
-          if (labelEl) {
-            labelEl.textContent = `> EXEC: ${pressed.item.name}`;
-          }
-          requestRender(20);
-          return;
-        }
-      }
-      requestRender(20);
-    });
-
-    controls.addEventListener("change", () => {
-      if (!isUpdatingControls) {
-        requestRender(12);
-      }
-    });
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = entry.contentRect.width;
-        const h = entry.contentRect.height;
-        if (w > 0 && h > 0) {
-          updateCameraAspect(w, h);
-          renderer.setSize(w, h, false);
-          requestRender(2);
-        }
-      }
-    });
-    resizeObserver.observe(container);
-
-    function renderFrame() {
-      renderScheduled = false;
-
-      let keysAnimating = false;
-      for (const kc of keyControls) {
-        if (Math.abs(kc.targetOffset - kc.currentOffset) > 0.0005) {
-          kc.currentOffset += (kc.targetOffset - kc.currentOffset) * 0.22;
-          kc.group.position.y = kc.restY + kc.currentOffset;
-          keysAnimating = true;
-        }
-      }
-
-      isUpdatingControls = true;
-      const controlsChanged = controls.update();
-      isUpdatingControls = false;
-
-      renderer.render(scene, camera);
-
-      if (loaderEl && loaderEl.style.opacity !== "0") {
-        loaderEl.style.opacity = "0";
-      }
-
-      if (keysAnimating || controlsChanged || needsDampingFrames > 0) {
-        if (needsDampingFrames > 0) needsDampingFrames--;
-        renderScheduled = true;
-        requestAnimationFrame(renderFrame);
-      }
-    }
-
-    // Initial render
-    requestRender(3);
-
-    window.addEventListener("beforeunload", () => {
-      resizeObserver.disconnect();
-      controls.dispose();
-      envRT.dispose();
-      pmremGenerator.dispose();
-      renderer.dispose();
-    });
-  }
-
-  function initTechKeyboard() {
-    const containers = document.querySelectorAll<HTMLElement>("[data-tech-kb]");
-
-    containers.forEach((container) => {
-      if (container.dataset.initialized === "true") return;
-      container.dataset.initialized = "true";
-
-      // Lazy-load Three.js & initialize WebGL only when user scrolls near #about
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            observer.disconnect();
-            mountKeyboard(container);
-          }
-        },
-        { rootMargin: "250px" }
-      );
-      observer.observe(container);
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", initTechKeyboard);
-  if (document.readyState !== "loading") {
-    initTechKeyboard();
-  }
+    document.querySelectorAll<HTMLElement>("[data-tech-kb]").forEach(initMacropad);
 </script>

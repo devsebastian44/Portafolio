@@ -1,5 +1,4 @@
 ---
-import SkillSphere from "../SkillSphere.astro";
 import TechKeyboard3D from "../TechKeyboard3D.astro";
 
 const iconMap: Record<string, string> = {
@@ -302,13 +301,14 @@ const skillCategories = [
 
         <div class="container mx-auto px-6">
             <!-- Dashboard Grid -->
-            <div class="max-w-6xl mx-auto">
-                <!-- Bio & Photo Section -->
-                <div
-                    class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4"
-                >
-                    <!-- Left: About Me Text -->
-                    <div class="bg-card p-6 relative flex flex-col group">
+            <div
+                class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center max-w-6xl mx-auto"
+            >
+                <!-- Left Column: Bio Section -->
+                <div class="space-y-8 flex flex-col justify-center">
+                    <div
+                        class="bg-card p-6 md:p-8 relative flex flex-col justify-between group"
+                    >
                         <div
                             class="absolute inset-0 bg-gradient-to-br from-[var(--acc-primary)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
                         >
@@ -337,33 +337,23 @@ const skillCategories = [
                                 Who I Am
                             </h4>
                         </div>
-                        <div
-                            class="space-y-4 text-slate-400 text-sm leading-relaxed mb-8 relative z-10"
+                        <p
+                            class="text-slate-400 text-sm md:text-base leading-relaxed mb-8 relative z-10"
                         >
-                            <p>
-                                I am a Full-stack developer experienced in
-                                creating modern and efficient web applications
-                                using JavaScript, React, and Astro.
-                            </p>
-                            <p>
-                                I focus on development best practices,
-                                performance, and solid user experience in both
-                                frontend and backend.
-                            </p>
-                            <p>
-                                I have knowledge in cybersecurity applied to
-                                system and application protection, integrating
-                                security principles from design to
-                                implementation.
-                            </p>
-                            <p>
-                                Additionally, I develop projects in data science
-                                and artificial intelligence, with an emphasis on
-                                predictive models and prompt engineering,
-                                integrating these areas to build complete,
-                                secure, and innovative technological solutions.
-                            </p>
-                        </div>
+                            I am a Full-stack developer experienced in creating
+                            modern and efficient web applications using
+                            JavaScript, React, and Astro. I focus on
+                            development best practices, performance, and solid
+                            user experience in both frontend and backend. I have
+                            knowledge in cybersecurity applied to system and
+                            application protection, integrating security
+                            principles from design to implementation.
+                            Additionally, I develop projects in data science and
+                            artificial intelligence, with an emphasis on
+                            predictive models and prompt engineering,
+                            integrating these areas to build complete, secure,
+                            and innovative technological solutions.
+                        </p>
                         <!-- Download CV Button -->
                         <div class="mt-auto relative z-10 flex justify-start">
                             <a
@@ -397,10 +387,14 @@ const skillCategories = [
                             </svg>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Right: Interactive 3D Tech Keyboard -->
-                    <div class="relative w-full h-full flex items-center justify-center aspect-[4/3] sm:aspect-[5/4] md:aspect-auto md:min-h-[430px]">
-                        <TechKeyboard3D idleHint="DRAG TO ROTATE 360° · CLICK A KEY" />
+                <!-- Right Column: Interactive 3D Tech Macropad -->
+                <div
+                    class="flex items-center justify-center relative min-h-[360px] sm:min-h-[440px]"
+                >
+                    <div class="w-full max-w-xl h-[360px] sm:h-[440px] relative">
+                        <TechKeyboard3D />
                     </div>
                 </div>
 
@@ -488,7 +482,7 @@ const skillCategories = [
                                                         alt={skill}
                                                         loading="lazy"
                                                         decoding="async"
-                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all opacity-70 group-hover:opacity-100"
+                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all brightness-0"
                                                     />
                                                 ) : iconMap[skill] ? (
                                                     <img
@@ -496,7 +490,7 @@ const skillCategories = [
                                                         alt={skill}
                                                         loading="lazy"
                                                         decoding="async"
-                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all opacity-70 group-hover:opacity-100 grayscale brightness-[300%]"
+                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all brightness-0"
                                                     />
                                                 ) : null}
                                                 {skill}
@@ -507,63 +501,9 @@ const skillCategories = [
                             ))
                         }
                     </div>
-
-                    </div>
-                </div>
-
-                <!-- Bottom: Skill Sphere -->
-                <div class="mt-10 flex items-center justify-center relative">
-                    <div class="max-w-[450px] w-full">
-                        <SkillSphere
-                            items={[
-                                "TypeScript",
-                                "React",
-                                "Angular",
-                                "Astro",
-                                "TailwindCSS",
-                                "Next.js",
-                                "Node.js",
-                                "Laravel",
-                                "PHP",
-                                "Python",
-                                "C Sharp",
-                                "PostgreSQL",
-                                "MySQL",
-                                "MongoDB",
-                                "Redis",
-                                "Supabase",
-                                "Firebase",
-                                "Prisma",
-                                "Git",
-                                "Docker",
-                                "Jenkins",
-                                "AWS",
-                                "Vercel",
-                                "Kotlin",
-                                "Pandas",
-                                "NumPy",
-                                "Plotly",
-                                "Matplotlib",
-                                "Seaborn",
-                                "Go",
-                                "Elixir",
-                                "Kali Linux",
-                                "REMnux",
-                                "OWASP",
-                                "Nessus",
-                                "OpenVAS",
-                                "Statsmodels",
-                                "SciPy",
-                                "Scikit-learn",
-                                "Snort",
-                            ].map((name) => ({
-                                name,
-                                icon: sphereIconMap[name] || "",
-                            }))}
-                        />
-                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
 </section>

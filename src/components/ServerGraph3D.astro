@@ -1,0 +1,750 @@
+---
+interface Props {
+    statusLabel?: string;
+}
+
+const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
+---
+
+<div
+    class="server-graph-wrapper relative w-full h-full select-none"
+    data-server-graph
+    data-status-label={statusLabel}
+>
+    <canvas class="server-graph-canvas block w-full h-full touch-none"></canvas>
+
+    <!-- Minimal spinner until first WebGL paint -->
+    <div
+        class="server-graph-loader absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300"
+        data-sg-loader
+    >
+        <div class="w-7 h-7 rounded-full border-2 border-[#44f688]/25 border-t-[#44f688] animate-spin"></div>
+    </div>
+</div>
+
+<style>
+    .server-graph-canvas {
+        cursor: grab;
+    }
+    .server-graph-canvas:active {
+        cursor: grabbing;
+    }
+</style>
+
+<script>
+    import type * as THREE from "three";
+
+    function initServerGraph(container: HTMLElement) {
+        if (container.dataset.initialized === "true") return;
+        container.dataset.initialized = "true";
+
+        const canvas = container.querySelector<HTMLCanvasElement>(".server-graph-canvas");
+        const loader = container.querySelector<HTMLElement>("[data-sg-loader]");
+        const baseStatusLabel = container.dataset.statusLabel || "NODE_01 // UPLINK_OK";
+        if (!canvas) return;
+
+        let cleanupFn: (() => void) | null = null;
+        let isDisposed = false;
+
+        const bootThree = async () => {
+            if (isDisposed) return;
+
+            const [{ ...THREE }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+                import("three"),
+                import("three/examples/jsm/controls/OrbitControls.js"),
+                import("three/examples/jsm/environments/RoomEnvironment.js"),
+            ]);
+
+            if (isDisposed) return;
+
+            const isMobile =
+                window.matchMedia("(max-width: 768px)").matches ||
+                navigator.maxTouchPoints > 0;
+
+            const disposableGeometries: THREE.BufferGeometry[] = [];
+            const disposableMaterials: THREE.Material[] = [];
+            const disposableTextures: THREE.Texture[] = [];
+
+            const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+                disposableGeometries.push(g);
+                return g;
+            };
+            const trackMat = <T extends THREE.Material>(m: T): T => {
+                disposableMaterials.push(m);
+                return m;
+            };
+            const trackTex = <T extends THREE.Texture>(t: T): T => {
+                disposableTextures.push(t);
+                return t;
+            };
+
+            const width = container.clientWidth || 440;
+            const height = container.clientHeight || 430;
+
+            const scene = new THREE.Scene();
+
+            const baseFov = 34;
+            const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 60);
+            camera.position.set(1.75, 1.35, 4.85);
+
+            const controls = new OrbitControls(camera, canvas);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = false;
+            controls.minPolarAngle = 0.18;
+            controls.maxPolarAngle = Math.PI - 0.18;
+            controls.target.set(0, 0.02, 0);
+
+            const boundingRadius = 1.76;
+            const viewDir = new THREE.Vector3();
+            let isUpdatingControls = false;
+
+            const fitCameraToContainer = (w: number, h: number) => {
+                const aspect = w / Math.max(h, 1);
+                camera.aspect = aspect;
+                camera.fov = baseFov;
+                camera.updateProjectionMatrix();
+
+                const vHalfRad = THREE.MathUtils.degToRad(baseFov / 2);
+                const hHalfRad = Math.atan(Math.tan(vHalfRad) * aspect);
+                const minSin = Math.sin(Math.min(vHalfRad, hHalfRad));
+                const fitDist = (boundingRadius * 1.1) / minSin;
+
+                viewDir.copy(camera.position).sub(controls.target).normalize();
+                camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
+                controls.minDistance = fitDist;
+                controls.maxDistance = fitDist;
+                isUpdatingControls = true;
+                controls.update();
+                isUpdatingControls = false;
+            };
+            fitCameraToContainer(width, height);
+
+            const renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance",
+            });
+            renderer.setClearColor(0x000000, 0);
+            renderer.setPixelRatio(
+                Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75),
+            );
+            renderer.setSize(width, height, false);
+            renderer.shadowMap.enabled = false;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 0.96;
+
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            scene.environment = envTexture;
+            scene.environmentIntensity = 0.4;
+            pmrem.dispose();
+
+            // Studio lighting calibrated so emerald tones stay rich and never wash out
+            scene.add(new THREE.AmbientLight(0xdbeafe, 0.38));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.32);
+            keyLight.position.set(4.5, 6.5, 5);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x44f688, 1.1);
+            rimLight.position.set(-4.5, 2.5, -3.5);
+            scene.add(rimLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            // Materials
+            const darkRackMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x0a100d,
+                    roughness: 0.42,
+                    metalness: 0.65,
+                }),
+            );
+            const brushedMetalMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x161f1c,
+                    roughness: 0.34,
+                    metalness: 0.78,
+                }),
+            );
+            const silverMetalMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x94a3b8,
+                    roughness: 0.28,
+                    metalness: 0.85,
+                }),
+            );
+            const matteVentMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x040706,
+                    roughness: 0.78,
+                    metalness: 0.14,
+                }),
+            );
+            const whiteTrimMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0xf1f5f9,
+                    emissive: 0xe2e8f0,
+                    emissiveIntensity: 0.16,
+                    roughness: 0.32,
+                    metalness: 0.2,
+                }),
+            );
+            const emeraldMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x2dd472,
+                    emissive: 0x44f688,
+                    emissiveIntensity: 0.78,
+                    roughness: 0.25,
+                    metalness: 0.15,
+                }),
+            );
+
+            const createRoundedShape = (w: number, d: number, r: number) => {
+                const s = new THREE.Shape();
+                const hw = w / 2;
+                const hd = d / 2;
+                const rad = Math.min(r, hw, hd);
+                s.moveTo(-hw + rad, -hd);
+                s.lineTo(hw - rad, -hd);
+                s.quadraticCurveTo(hw, -hd, hw, -hd + rad);
+                s.lineTo(hw, hd - rad);
+                s.quadraticCurveTo(hw, hd, hw - rad, hd);
+                s.lineTo(-hw + rad, hd);
+                s.quadraticCurveTo(-hw, hd, -hw, hd - rad);
+                s.lineTo(-hw, -hd + rad);
+                s.quadraticCurveTo(-hw, -hd, -hw + rad, -hd);
+                return s;
+            };
+
+            const createBeveledBox = (
+                w: number,
+                h: number,
+                d: number,
+                r: number,
+                bevel = 0.015,
+            ) => {
+                const shape = createRoundedShape(w - bevel * 2, d - bevel * 2, r);
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth: Math.max(0.01, h - bevel * 2),
+                    bevelEnabled: true,
+                    bevelThickness: bevel,
+                    bevelSize: bevel,
+                    bevelSegments: 2,
+                    curveSegments: 6,
+                });
+                geo.rotateX(-Math.PI / 2);
+                geo.center();
+                return trackGeo(geo);
+            };
+
+            // =========================================================================
+            // 1. Taller 4U Mini Cyber-Server Rack (Base)
+            // =========================================================================
+            const rackGroup = new THREE.Group();
+            rackGroup.position.set(0, -0.52, 0);
+            rootGroup.add(rackGroup);
+
+            const rackW = 1.44;
+            const rackH = 1.24;
+            const rackD = 1.22;
+
+            // Machined isolated feet
+            const footGeo = trackGeo(new THREE.CylinderGeometry(0.048, 0.058, 0.045, 12));
+            [
+                [-0.56, -rackH / 2 - 0.02, 0.45],
+                [0.56, -rackH / 2 - 0.02, 0.45],
+                [-0.56, -rackH / 2 - 0.02, -0.45],
+                [0.56, -rackH / 2 - 0.02, -0.45],
+            ].forEach(([fx, fy, fz]) => {
+                const foot = new THREE.Mesh(footGeo, brushedMetalMat);
+                foot.position.set(fx, fy, fz);
+                rackGroup.add(foot);
+            });
+
+            // Main anodized rack chassis
+            const rackBody = new THREE.Mesh(
+                createBeveledBox(rackW, rackH, rackD, 0.06, 0.02),
+                darkRackMat,
+            );
+            rackGroup.add(rackBody);
+
+            // Crisp emerald perimeter strip + white top bezel trim
+            const emeraldBand = new THREE.Mesh(
+                createBeveledBox(rackW + 0.024, 0.036, rackD + 0.024, 0.062, 0.008),
+                emeraldMat,
+            );
+            emeraldBand.position.y = -rackH / 2 + 0.055;
+            rackGroup.add(emeraldBand);
+
+            const topWhiteRim = new THREE.Mesh(
+                createBeveledBox(rackW + 0.012, 0.012, rackD + 0.012, 0.06, 0.003),
+                whiteTrimMat,
+            );
+            topWhiteRim.position.y = rackH / 2 - 0.045;
+            rackGroup.add(topWhiteRim);
+
+            // Front vertical rack-mount ears & metallic rack handles
+            const railGeo = trackGeo(new THREE.BoxGeometry(0.055, rackH - 0.14, 0.035));
+            [-rackW / 2 + 0.05, rackW / 2 - 0.05].forEach((rx) => {
+                const rail = new THREE.Mesh(railGeo, brushedMetalMat);
+                rail.position.set(rx, -0.01, rackD / 2 - 0.002);
+                rackGroup.add(rail);
+            });
+
+            const handleBarGeo = trackGeo(new THREE.BoxGeometry(0.014, 0.14, 0.014));
+            const handlePostGeo = trackGeo(new THREE.BoxGeometry(0.014, 0.014, 0.04));
+            [-rackW / 2 + 0.05, rackW / 2 - 0.05].forEach((hx) => {
+                [-0.28, 0.24].forEach((hy) => {
+                    const bar = new THREE.Mesh(handleBarGeo, silverMetalMat);
+                    bar.position.set(hx, hy, rackD / 2 + 0.045);
+                    rackGroup.add(bar);
+
+                    const pTop = new THREE.Mesh(handlePostGeo, silverMetalMat);
+                    pTop.position.set(hx, hy + 0.063, rackD / 2 + 0.025);
+                    rackGroup.add(pTop);
+
+                    const pBot = new THREE.Mesh(handlePostGeo, silverMetalMat);
+                    pBot.position.set(hx, hy - 0.063, rackD / 2 + 0.025);
+                    rackGroup.add(pBot);
+                });
+            });
+
+            // Vertical emerald corner accent pillars (visible from front & sides)
+            const cornerStripGeo = trackGeo(new THREE.BoxGeometry(0.014, rackH - 0.18, 0.014));
+            [
+                [-rackW / 2 - 0.002, rackD / 2 - 0.07],
+                [rackW / 2 + 0.002, rackD / 2 - 0.07],
+            ].forEach(([cx, cz]) => {
+                const strip = new THREE.Mesh(cornerStripGeo, emeraldMat);
+                strip.position.set(cx, 0, cz);
+                rackGroup.add(strip);
+            });
+
+            // Side ventilation louver slats (makes 360° side rotation look authentic)
+            const sideVentGeo = trackGeo(new THREE.BoxGeometry(0.016, 0.032, 0.72));
+            [-rackW / 2 - 0.001, rackW / 2 + 0.001].forEach((sx) => {
+                for (let s = 0; s < 7; s++) {
+                    const slat = new THREE.Mesh(sideVentGeo, matteVentMat);
+                    slat.position.set(sx, -0.32 + s * 0.1, 0);
+                    rackGroup.add(slat);
+                }
+            });
+
+            // 4 Server Rack Blades (bottom 3 = hot-swap NVMe bays, top = telemetry controller)
+            const bladeGeo = createBeveledBox(1.18, 0.21, 0.045, 0.016, 0.005);
+            const driveBayGeo = trackGeo(new THREE.BoxGeometry(0.145, 0.14, 0.018));
+            const driveLatchGeo = trackGeo(new THREE.BoxGeometry(0.024, 0.085, 0.012));
+            const ledGeo = trackGeo(new THREE.BoxGeometry(0.026, 0.016, 0.016));
+            const sfpPortGeo = trackGeo(new THREE.BoxGeometry(0.065, 0.045, 0.02));
+
+            const activityLeds: THREE.MeshStandardMaterial[] = [];
+            const bladeYs = [-0.39, -0.14, 0.11, 0.36];
+
+            bladeYs.forEach((by, bIdx) => {
+                const blade = new THREE.Mesh(bladeGeo, brushedMetalMat);
+                blade.position.set(0, by, rackD / 2 - 0.005);
+                rackGroup.add(blade);
+
+                if (bIdx < 3) {
+                    // 4 Hot-swap drive caddies per storage/compute blade
+                    for (let c = 0; c < 4; c++) {
+                        const bx = -0.36 + c * 0.165;
+                        const caddy = new THREE.Mesh(driveBayGeo, matteVentMat);
+                        caddy.position.set(bx, by, rackD / 2 + 0.015);
+                        rackGroup.add(caddy);
+
+                        const latch = new THREE.Mesh(driveLatchGeo, silverMetalMat);
+                        latch.position.set(bx - 0.045, by, rackD / 2 + 0.022);
+                        rackGroup.add(latch);
+
+                        const ledMat = trackMat(
+                            new THREE.MeshStandardMaterial({
+                                color: 0x2dd472,
+                                emissive: 0x44f688,
+                                emissiveIntensity: 0.72,
+                                roughness: 0.25,
+                            }),
+                        );
+                        activityLeds.push(ledMat);
+                        const led = new THREE.Mesh(ledGeo, ledMat);
+                        led.position.set(bx + 0.038, by + 0.042, rackD / 2 + 0.024);
+                        rackGroup.add(led);
+                    }
+
+                    // Right-side SFP+ / status LEDs per blade
+                    for (let l = 0; l < 2; l++) {
+                        const sLedMat = trackMat(
+                            new THREE.MeshStandardMaterial({
+                                color: 0x2dd472,
+                                emissive: 0x44f688,
+                                emissiveIntensity: 0.85,
+                                roughness: 0.25,
+                            }),
+                        );
+                        activityLeds.push(sLedMat);
+                        const sLed = new THREE.Mesh(ledGeo, sLedMat);
+                        sLed.position.set(0.38 + l * 0.07, by, rackD / 2 + 0.02);
+                        rackGroup.add(sLed);
+                    }
+                } else {
+                    // Top Controller Blade: 2 SFP+ fiber ports & metallic power button on right
+                    for (let p = 0; p < 2; p++) {
+                        const port = new THREE.Mesh(sfpPortGeo, matteVentMat);
+                        port.position.set(0.24 + p * 0.09, by - 0.01, rackD / 2 + 0.016);
+                        rackGroup.add(port);
+                    }
+                    const pwrBtn = new THREE.Mesh(
+                        trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.015, 14)),
+                        emeraldMat,
+                    );
+                    pwrBtn.rotation.x = Math.PI / 2;
+                    pwrBtn.position.set(0.47, by, rackD / 2 + 0.018);
+                    rackGroup.add(pwrBtn);
+                }
+            });
+
+            // Rear Server Detail (dual exhaust fan grilles + PSU port + emerald strip for 360° polish)
+            const rearFanRingGeo = trackGeo(new THREE.TorusGeometry(0.16, 0.018, 8, 22));
+            const rearFanCoreGeo = trackGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12));
+            [-0.26, 0.26].forEach((rx) => {
+                const ring = new THREE.Mesh(rearFanRingGeo, brushedMetalMat);
+                ring.position.set(rx, 0.14, -rackD / 2 - 0.005);
+                rackGroup.add(ring);
+
+                const core = new THREE.Mesh(rearFanCoreGeo, matteVentMat);
+                core.rotation.x = Math.PI / 2;
+                core.position.set(rx, 0.14, -rackD / 2 - 0.005);
+                rackGroup.add(core);
+            });
+
+            const rearIobar = new THREE.Mesh(
+                trackGeo(new THREE.BoxGeometry(0.86, 0.16, 0.02)),
+                matteVentMat,
+            );
+            rearIobar.position.set(0, -0.22, -rackD / 2 - 0.002);
+            rackGroup.add(rearIobar);
+
+            const rearPsuLed = new THREE.Mesh(
+                trackGeo(new THREE.BoxGeometry(0.76, 0.016, 0.012)),
+                emeraldMat,
+            );
+            rearPsuLed.position.set(0, -0.06, -rackD / 2 - 0.006);
+            rackGroup.add(rearPsuLed);
+
+            // Front Top Blade OLED Telemetry Display (320x80 CanvasTexture)
+            const oledCanvas = document.createElement("canvas");
+            oledCanvas.width = 320;
+            oledCanvas.height = 80;
+            const octx = oledCanvas.getContext("2d")!;
+            const oledTex = trackTex(new THREE.CanvasTexture(oledCanvas));
+            oledTex.colorSpace = THREE.SRGBColorSpace;
+
+            let burstUntil = 0;
+            let lastOledMode = "";
+
+            const paintOled = (mode: "idle" | "burst") => {
+                if (lastOledMode === mode) return;
+                lastOledMode = mode;
+
+                octx.fillStyle = "#030a06";
+                octx.fillRect(0, 0, 320, 80);
+                octx.strokeStyle = "#44f688";
+                octx.lineWidth = 3;
+                octx.strokeRect(2, 2, 316, 76);
+
+                octx.fillStyle = "#44f688";
+                octx.font = "bold 22px monospace";
+                octx.fillText(mode === "burst" ? "TX // UPLINK_ACTIVE" : baseStatusLabel, 16, 34);
+
+                octx.fillStyle = mode === "burst" ? "#ffffff" : "#86efac";
+                octx.font = "bold 17px monospace";
+                octx.fillText(
+                    mode === "burst" ? "PACKET_SENT -> 200 OK" : "4U RACK | 16 NODES | TLS 1.3",
+                    16,
+                    62,
+                );
+                oledTex.needsUpdate = true;
+            };
+            paintOled("idle");
+
+            const oledMesh = new THREE.Mesh(
+                trackGeo(new THREE.PlaneGeometry(0.62, 0.15)),
+                trackMat(new THREE.MeshBasicMaterial({ map: oledTex })),
+            );
+            oledMesh.position.set(-0.21, 0.36, rackD / 2 + 0.022);
+            rackGroup.add(oledMesh);
+
+            // Top Uplink Telemetry Hub Ring on top of server
+            const hubRing = new THREE.Mesh(
+                trackGeo(new THREE.TorusGeometry(0.28, 0.02, 10, 28)),
+                emeraldMat,
+            );
+            hubRing.rotation.x = Math.PI / 2;
+            hubRing.position.set(0, rackH / 2 + 0.018, 0);
+            rackGroup.add(hubRing);
+
+            const hubCore = new THREE.Mesh(
+                trackGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.04, 18)),
+                brushedMetalMat,
+            );
+            hubCore.position.set(0, rackH / 2 + 0.018, 0);
+            rackGroup.add(hubCore);
+
+            // =========================================================================
+            // 2. 3D Telemetry Network Graph (16 Nodes + Single LineSegments + Packets)
+            // =========================================================================
+            const graphGroup = new THREE.Group();
+            graphGroup.position.set(0, 0.68, 0);
+            rootGroup.add(graphGroup);
+
+            const nodeCoords: [number, number, number][] = [
+                [0.0, 0.0, 0.0],
+                [-0.62, -0.18, 0.32],
+                [0.62, -0.16, 0.34],
+                [-0.5, -0.18, -0.44],
+                [0.54, -0.2, -0.4],
+                [-0.78, 0.2, -0.04],
+                [0.78, 0.22, 0.06],
+                [0.0, -0.22, 0.66],
+                [0.04, -0.2, -0.66],
+                [-0.4, 0.4, 0.38],
+                [0.42, 0.42, 0.36],
+                [-0.38, 0.44, -0.34],
+                [0.4, 0.38, -0.36],
+                [0.0, 0.6, 0.1],
+                [-0.2, 0.2, 0.56],
+                [0.22, 0.16, -0.54],
+            ];
+
+            const nodeVectors = nodeCoords.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+            const hubAnchor = new THREE.Vector3(0, -0.56, 0);
+
+            const nodeGeo = trackGeo(new THREE.IcosahedronGeometry(0.052, 1));
+            const hubNodeGeo = trackGeo(new THREE.IcosahedronGeometry(0.082, 1));
+            const whiteNodeMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0xf8fafc,
+                    emissive: 0xd1fae5,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.25,
+                    metalness: 0.1,
+                }),
+            );
+
+            nodeVectors.forEach((pos, idx) => {
+                const isHeroNode = idx === 0 || idx === 13 || idx % 3 === 0;
+                const mesh = new THREE.Mesh(
+                    idx === 0 ? hubNodeGeo : nodeGeo,
+                    isHeroNode ? emeraldMat : whiteNodeMat,
+                );
+                mesh.position.copy(pos);
+                graphGroup.add(mesh);
+            });
+
+            const edgePairs: [THREE.Vector3, THREE.Vector3][] = [];
+            for (let i = 0; i < nodeVectors.length; i++) {
+                for (let j = i + 1; j < nodeVectors.length; j++) {
+                    const dist = nodeVectors[i].distanceTo(nodeVectors[j]);
+                    if (dist < 0.82) {
+                        edgePairs.push([nodeVectors[i], nodeVectors[j]]);
+                    }
+                }
+            }
+            [0, 1, 2, 3, 4, 7, 8].forEach((idx) => {
+                edgePairs.push([nodeVectors[idx], hubAnchor]);
+            });
+
+            const edgePositions = new Float32Array(edgePairs.length * 6);
+            edgePairs.forEach(([a, b], idx) => {
+                const o = idx * 6;
+                edgePositions[o] = a.x;
+                edgePositions[o + 1] = a.y;
+                edgePositions[o + 2] = a.z;
+                edgePositions[o + 3] = b.x;
+                edgePositions[o + 4] = b.y;
+                edgePositions[o + 5] = b.z;
+            });
+
+            const edgeGeo = trackGeo(new THREE.BufferGeometry());
+            edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePositions, 3));
+            const edgeMat = trackMat(
+                new THREE.LineBasicMaterial({
+                    color: 0x44f688,
+                    transparent: true,
+                    opacity: 0.45,
+                }),
+            );
+            const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+            graphGroup.add(edgeLines);
+
+            const packetGeo = trackGeo(new THREE.SphereGeometry(0.024, 8, 8));
+            const packetMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+
+            interface PacketPulse {
+                mesh: THREE.Mesh;
+                edgeIndex: number;
+                t: number;
+                speed: number;
+            }
+
+            const packets: PacketPulse[] = [];
+            const packetCount = Math.min(8, edgePairs.length);
+            for (let i = 0; i < packetCount; i++) {
+                const mesh = new THREE.Mesh(packetGeo, packetMat);
+                graphGroup.add(mesh);
+                packets.push({
+                    mesh,
+                    edgeIndex: Math.floor((i * edgePairs.length) / packetCount),
+                    t: i / packetCount,
+                    speed: 0.35 + (i % 3) * 0.14,
+                });
+            }
+
+            if (loader) {
+                loader.style.opacity = "0";
+                setTimeout(() => {
+                    loader.style.display = "none";
+                }, 300);
+            }
+
+            const onPacketBurst = () => {
+                burstUntil = performance.now() + 2600;
+            };
+            window.addEventListener("contact-packet-burst", onPacketBurst);
+
+            let isVisible = true;
+            let isInteracting = false;
+            let activeDampingFrames = 0;
+            let animRaf = 0;
+            let lastStepTime = performance.now();
+            let lastIdlePaint = 0;
+            const idleIntervalMs = isMobile ? 65 : 40;
+
+            controls.addEventListener("start", () => {
+                isInteracting = true;
+            });
+            controls.addEventListener("end", () => {
+                isInteracting = false;
+                activeDampingFrames = 24;
+            });
+            controls.addEventListener("change", () => {
+                if (isUpdatingControls) return;
+                activeDampingFrames = Math.max(activeDampingFrames, 12);
+            });
+
+            const intersectionObserver = new IntersectionObserver(
+                (entries) => {
+                    isVisible = entries[0]?.isIntersecting ?? true;
+                },
+                { threshold: 0.05 },
+            );
+            intersectionObserver.observe(container);
+
+            const resizeObserver = new ResizeObserver((entries) => {
+                for (const entry of entries) {
+                    const { width: w, height: h } = entry.contentRect;
+                    if (w > 0 && h > 0) {
+                        fitCameraToContainer(w, h);
+                        renderer.setSize(w, h, false);
+                        renderer.render(scene, camera);
+                    }
+                }
+            });
+            resizeObserver.observe(container);
+
+            renderer.render(scene, camera);
+
+            const animate = (now: number) => {
+                animRaf = requestAnimationFrame(animate);
+                if (!isVisible || isDisposed) return;
+
+                isUpdatingControls = true;
+                const controlsMoved = controls.update();
+                isUpdatingControls = false;
+
+                const dragging = isInteracting || activeDampingFrames > 0 || controlsMoved;
+                if (!dragging && now - lastIdlePaint < idleIntervalMs) {
+                    return;
+                }
+
+                const dt = Math.min(0.1, (now - lastStepTime) / 1000);
+                lastStepTime = now;
+                lastIdlePaint = now;
+
+                const isBurst = now < burstUntil;
+                paintOled(isBurst ? "burst" : "idle");
+
+                const speedMult = isBurst ? 2.6 : 1.0;
+                edgeMat.opacity = isBurst ? 0.74 : 0.45;
+
+                for (const p of packets) {
+                    p.t += dt * p.speed * speedMult;
+                    if (p.t >= 1) {
+                        p.t -= 1;
+                        p.edgeIndex = (p.edgeIndex + 3) % edgePairs.length;
+                    }
+                    const [a, b] = edgePairs[p.edgeIndex];
+                    p.mesh.position.lerpVectors(a, b, p.t);
+                }
+
+                const sec = now * 0.004;
+                for (let i = 0; i < activityLeds.length; i++) {
+                    activityLeds[i].emissiveIntensity =
+                        (isBurst ? 1.1 : 0.45) + 0.45 * Math.max(0, Math.sin(sec + i * 1.7));
+                }
+
+                graphGroup.rotation.y += dt * (isBurst ? 0.45 : 0.14);
+
+                if (activeDampingFrames > 0) activeDampingFrames--;
+                renderer.render(scene, camera);
+            };
+
+            animRaf = requestAnimationFrame(animate);
+
+            cleanupFn = () => {
+                isDisposed = true;
+                cancelAnimationFrame(animRaf);
+                resizeObserver.disconnect();
+                intersectionObserver.disconnect();
+                window.removeEventListener("contact-packet-burst", onPacketBurst);
+                controls.dispose();
+                disposableGeometries.forEach((g) => g.dispose());
+                disposableMaterials.forEach((m) => m.dispose());
+                disposableTextures.forEach((t) => t.dispose());
+                envTexture.dispose();
+                renderer.dispose();
+            };
+        };
+
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    io.disconnect();
+                    void bootThree();
+                }
+            },
+            { rootMargin: "220px" },
+        );
+        io.observe(container);
+
+        window.addEventListener(
+            "pagehide",
+            () => {
+                io.disconnect();
+                cleanupFn?.();
+            },
+            { once: true },
+        );
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll<HTMLElement>("[data-server-graph]").forEach(initServerGraph);
+    });
+    document.querySelectorAll<HTMLElement>("[data-server-graph]").forEach(initServerGraph);
+</script>

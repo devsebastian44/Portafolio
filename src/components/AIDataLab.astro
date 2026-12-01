@@ -1,0 +1,1084 @@
+---
+interface Props {
+  lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
+
+const copy =
+  lang === "en"
+    ? {
+        badge: "COMPUTE // INFERENCE",
+        titleStart: "AI & Data",
+        titleHighlight: "Lab",
+        subtitle:
+          "GPU compute cluster in 3D paired with an interactive 2D machine learning explorer. Rotate the node 360° or click the plot to inject live samples.",
+        clusterHint: "DRAG TO ROTATE 360°",
+        modes: {
+          kmeans: "K-MEANS",
+          regression: "REGRESSION",
+          anomaly: "ANOMALIES",
+        },
+        resample: "RESAMPLE",
+        plotHint: "CLICK / TAP PLOT TO INJECT POINT",
+        ctaBtn: "REQUEST_CONTACT.EXE",
+      }
+    : {
+        badge: "CÓMPUTO // INFERENCIA",
+        titleStart: "Laboratorio de",
+        titleHighlight: "IA & Datos",
+        subtitle:
+          "Clúster GPU 3D junto a un explorador 2D de Ciencia de Datos. Rota el servidor 360° o haz clic en el gráfico para probar puntos en vivo.",
+        clusterHint: "ARRASTRA PARA ROTAR 360°",
+        modes: {
+          kmeans: "K-MEANS",
+          regression: "REGRESIÓN",
+          anomaly: "ANOMALÍAS",
+        },
+        resample: "REMUESTREAR",
+        plotHint: "CLIC / TOCA EL GRÁFICO PARA PROBAR UN PUNTO",
+        ctaBtn: "CONTACTO_SOLICITAR.EXE",
+      };
+---
+
+<section
+  id="ai-lab"
+  class="py-24 md:py-28 relative overflow-hidden"
+  data-ai-lab
+  data-lang={lang}
+>
+  <div class="container mx-auto px-6 relative z-10 max-w-6xl">
+    <!-- Section Header -->
+    <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 mb-4 bg-[var(--acc-primary)]/10 border border-[var(--acc-primary)]/30 rounded-sm text-[10px] font-mono tracking-widest uppercase text-[var(--acc-primary)]"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--acc-primary)] animate-pulse"></span>
+        {copy.badge}
+      </div>
+      <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">
+        {copy.titleStart}{" "}
+        <span class="text-[var(--acc-primary)]">{copy.titleHighlight}</span>
+      </h2>
+      <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+        {copy.subtitle}
+      </p>
+    </div>
+
+    <!-- 2-Column Hybrid 3D + 2D Lab -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+      <!-- Left: Floating 3D GPU Cluster (no heavy card) -->
+      <div class="relative w-full aspect-[4/3] sm:aspect-[5/4] min-h-[280px] md:min-h-[380px] select-none cursor-grab active:cursor-grabbing">
+        <canvas class="gpu-cluster-canvas block w-full h-full touch-none"></canvas>
+
+        <div
+          class="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300"
+          data-gpu-loader
+        >
+          <div class="flex items-center gap-2 text-[10px] font-mono tracking-widest uppercase text-[var(--acc-primary)]/70">
+            <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-ping"></span>
+            <span>CUDA_CLUSTER_3D...</span>
+          </div>
+        </div>
+
+        <div
+          class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/70 border border-white/10 px-2.5 py-1 rounded-sm text-[9px] sm:text-[10px] font-mono tracking-widest uppercase text-slate-300 whitespace-nowrap"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--acc-primary)]"></span>
+          <span>CUDA_NODE_04 · {copy.clusterHint}</span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive 2D Data Science Model Explorer -->
+      <div class="bg-[#050807]/90 border-2 border-white/10 rounded-sm p-4 sm:p-5 shadow-[6px_6px_0px_var(--acc-primary)] relative">
+        <!-- Mode Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-white/10">
+          <div class="flex flex-wrap gap-1.5" role="tablist">
+            <button
+              type="button"
+              data-mode-btn="kmeans"
+              class="ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-[var(--acc-primary)]"
+            >
+              {copy.modes.kmeans}
+            </button>
+            <button
+              type="button"
+              data-mode-btn="regression"
+              class="ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-black/50 text-slate-300 border-white/15 hover:border-[var(--acc-primary)]/50"
+            >
+              {copy.modes.regression}
+            </button>
+            <button
+              type="button"
+              data-mode-btn="anomaly"
+              class="ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-black/50 text-slate-300 border-white/15 hover:border-[var(--acc-primary)]/50"
+            >
+              {copy.modes.anomaly}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-resample-btn
+            class="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider rounded-sm border border-white/15 text-slate-400 hover:text-[var(--acc-primary)] hover:border-[var(--acc-primary)]/40 transition-colors cursor-pointer"
+          >
+            ↻ {copy.resample}
+          </button>
+        </div>
+
+        <!-- 2D Interactive Canvas -->
+        <div class="relative w-full aspect-[4/3] bg-[#020504] border border-white/10 rounded-sm overflow-hidden">
+          <canvas
+            class="ds-2d-canvas block w-full h-full cursor-crosshair"
+            title={copy.plotHint}
+          ></canvas>
+          <div
+            class="pointer-events-none absolute top-2 left-2.5 text-[9px] sm:text-[10px] font-mono tracking-wider uppercase text-slate-400/80 bg-black/60 px-2 py-0.5 rounded-sm border border-white/5"
+          >
+            {copy.plotHint}
+          </div>
+        </div>
+
+        <!-- Telemetry Readout -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-slate-400">
+          <span data-ds-metric class="text-[var(--acc-primary)]">
+            K=3 · CENTROIDS CONVERGED
+          </span>
+          <span data-ds-status class="text-slate-400">
+            SAMPLES: 36 · LIVE_2D
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direct CTA Button -->
+    <div class="mt-12 flex justify-center">
+      <a
+        href="#contact"
+        class="btn-exe group !px-5 !py-2.5 !text-xs sm:!text-sm"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="w-4 h-4"
+        >
+          <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>{copy.ctaBtn}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import type * as THREE from "three";
+
+  type DSMode = "kmeans" | "regression" | "anomaly";
+
+  interface DataPoint {
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+    cluster: number; // 0, 1, 2 or 99 for anomaly
+    isUser?: boolean;
+  }
+
+  function initDataExplorer(section: HTMLElement) {
+    const canvas2d = section.querySelector<HTMLCanvasElement>(".ds-2d-canvas");
+    const metricEl = section.querySelector<HTMLElement>("[data-ds-metric]");
+    const statusEl = section.querySelector<HTMLElement>("[data-ds-status]");
+    const modeButtons = section.querySelectorAll<HTMLButtonElement>("[data-mode-btn]");
+    const resampleBtn = section.querySelector<HTMLButtonElement>("[data-resample-btn]");
+    const lang = section.dataset.lang === "en" ? "en" : "es";
+
+    if (!canvas2d) return;
+    const ctx = canvas2d.getContext("2d");
+    if (!ctx) return;
+
+    let currentMode: DSMode = "kmeans";
+    let points: DataPoint[] = [];
+    let centroids: { x: number; y: number; color: string }[] = [
+      { x: 0.26, y: 0.34, color: "#44f688" },
+      { x: 0.72, y: 0.28, color: "#38bdf8" },
+      { x: 0.54, y: 0.74, color: "#f59e0b" },
+    ];
+    let regSlope = 0.62;
+    let regIntercept = 0.18;
+    let regR2 = 0.94;
+    let animProgress = 1;
+    let rafId = 0;
+
+    function randn(): number {
+      return (Math.random() + Math.random() + Math.random() - 1.5) * 0.65;
+    }
+
+    function generateDataset(mode: DSMode, preservePositions: boolean) {
+      const count = 36;
+      const next: DataPoint[] = [];
+
+      if (mode === "kmeans") {
+        centroids = [
+          {
+            x: 0.24 + (Math.random() - 0.5) * 0.08,
+            y: 0.33 + (Math.random() - 0.5) * 0.08,
+            color: "#44f688",
+          },
+          {
+            x: 0.72 + (Math.random() - 0.5) * 0.08,
+            y: 0.30 + (Math.random() - 0.5) * 0.08,
+            color: "#38bdf8",
+          },
+          {
+            x: 0.52 + (Math.random() - 0.5) * 0.08,
+            y: 0.74 + (Math.random() - 0.5) * 0.08,
+            color: "#f59e0b",
+          },
+        ];
+        for (let i = 0; i < count; i++) {
+          const cIdx = i % 3;
+          const c = centroids[cIdx];
+          const tx = Math.min(0.92, Math.max(0.08, c.x + randn() * 0.14));
+          const ty = Math.min(0.9, Math.max(0.14, c.y + randn() * 0.14));
+          const prev = preservePositions && points[i] ? points[i] : null;
+          next.push({
+            x: prev ? prev.x : tx,
+            y: prev ? prev.y : ty,
+            tx,
+            ty,
+            cluster: cIdx,
+          });
+        }
+      } else if (mode === "regression") {
+        regSlope = 0.55 + Math.random() * 0.22;
+        regIntercept = 0.18 + (Math.random() - 0.5) * 0.06;
+        for (let i = 0; i < count; i++) {
+          const tx = 0.1 + (i / (count - 1)) * 0.8 + (Math.random() - 0.5) * 0.02;
+          const ideal = regIntercept + regSlope * tx;
+          const ty = Math.min(0.9, Math.max(0.14, ideal + randn() * 0.11));
+          const prev = preservePositions && points[i] ? points[i] : null;
+          next.push({
+            x: prev ? prev.x : tx,
+            y: prev ? prev.y : ty,
+            tx,
+            ty,
+            cluster: 0,
+          });
+        }
+        recomputeRegression(next);
+      } else {
+        // Anomaly Detection: normal packet cluster inside ellipse + outlier intrusions
+        for (let i = 0; i < count; i++) {
+          const isOutlier = i >= count - 5;
+          let tx: number;
+          let ty: number;
+          if (!isOutlier) {
+            const ang = Math.random() * Math.PI * 2;
+            const r = Math.sqrt(Math.random()) * 0.21;
+            tx = 0.5 + Math.cos(ang) * r * 1.15;
+            ty = 0.53 + Math.sin(ang) * r * 0.85;
+          } else {
+            const ang = ((i - (count - 5)) / 5) * Math.PI * 2 + Math.random() * 0.5;
+            const r = 0.34 + Math.random() * 0.09;
+            tx = Math.min(0.93, Math.max(0.08, 0.5 + Math.cos(ang) * r * 1.1));
+            ty = Math.min(0.9, Math.max(0.16, 0.53 + Math.sin(ang) * r * 0.85));
+          }
+          const prev = preservePositions && points[i] ? points[i] : null;
+          next.push({
+            x: prev ? prev.x : tx,
+            y: prev ? prev.y : ty,
+            tx,
+            ty,
+            cluster: isOutlier ? 99 : 0,
+          });
+        }
+      }
+
+      points = next;
+      animProgress = preservePositions ? 0 : 1;
+      updateMetrics();
+      start2DLoop();
+    }
+
+    function recomputeRegression(list: DataPoint[]) {
+      const n = list.length;
+      if (n < 2) return;
+      let sumX = 0;
+      let sumY = 0;
+      for (const p of list) {
+        sumX += p.tx;
+        sumY += p.ty;
+      }
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+      let num = 0;
+      let den = 0;
+      for (const p of list) {
+        num += (p.tx - meanX) * (p.ty - meanY);
+        den += (p.tx - meanX) * (p.tx - meanX);
+      }
+      regSlope = den > 0.0001 ? num / den : 0.6;
+      regIntercept = meanY - regSlope * meanX;
+
+      let ssRes = 0;
+      let ssTot = 0;
+      for (const p of list) {
+        const pred = regIntercept + regSlope * p.tx;
+        ssRes += (p.ty - pred) ** 2;
+        ssTot += (p.ty - meanY) ** 2;
+      }
+      regR2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 0.95;
+    }
+
+    function updateMetrics() {
+      if (!metricEl || !statusEl) return;
+      const total = points.length;
+      if (currentMode === "kmeans") {
+        metricEl.textContent =
+          lang === "en"
+            ? "K=3 · CENTROIDS CONVERGED"
+            : "K=3 · CENTROIDES CONVERGIDOS";
+        statusEl.textContent =
+          lang === "en"
+            ? `SAMPLES: ${total} · CLUSTERS: 3`
+            : `MUESTRAS: ${total} · CLÚSTERES: 3`;
+      } else if (currentMode === "regression") {
+        metricEl.textContent =
+          lang === "en"
+            ? `OLS FIT · R² = ${regR2.toFixed(2)}`
+            : `AJUSTE LINEAL · R² = ${regR2.toFixed(2)}`;
+        statusEl.textContent =
+          lang === "en"
+            ? `SAMPLES: ${total} · SLOPE: ${regSlope.toFixed(2)}`
+            : `MUESTRAS: ${total} · PENDIENTE: ${regSlope.toFixed(2)}`;
+      } else {
+        const alerts = points.filter((p) => p.cluster === 99).length;
+        metricEl.textContent =
+          lang === "en"
+            ? `BOUNDARY ACTIVE · ${alerts} ANOMALIES`
+            : `FRONTERA ACTIVA · ${alerts} ANOMALÍAS`;
+        statusEl.textContent =
+          lang === "en"
+            ? `PACKETS: ${total} · THREAT_SCAN: OK`
+            : `PAQUETES: ${total} · ESCANEO: OK`;
+      }
+    }
+
+    function resize2D() {
+      const rect = canvas2d!.parentElement!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas2d!.width = Math.max(240, Math.round(rect.width * dpr));
+      canvas2d!.height = Math.max(180, Math.round(rect.height * dpr));
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw2D();
+    }
+
+    function draw2D() {
+      const w = canvas2d!.clientWidth || 400;
+      const h = canvas2d!.clientHeight || 300;
+      ctx!.clearRect(0, 0, w, h);
+
+      // Subtle coordinate grid
+      ctx!.strokeStyle = "rgba(68, 246, 136, 0.08)";
+      ctx!.lineWidth = 1;
+      const step = 32;
+      for (let gx = step; gx < w; gx += step) {
+        ctx!.beginPath();
+        ctx!.moveTo(gx, 0);
+        ctx!.lineTo(gx, h);
+        ctx!.stroke();
+      }
+      for (let gy = step; gy < h; gy += step) {
+        ctx!.beginPath();
+        ctx!.moveTo(0, gy);
+        ctx!.lineTo(w, gy);
+        ctx!.stroke();
+      }
+
+      if (currentMode === "kmeans") {
+        // Cluster halos & connector lines
+        centroids.forEach((c) => {
+          const cx = c.x * w;
+          const cy = (1 - c.y) * h;
+          ctx!.beginPath();
+          ctx!.arc(cx, cy, Math.min(w, h) * 0.19, 0, Math.PI * 2);
+          ctx!.strokeStyle = `${c.color}33`;
+          ctx!.setLineDash([4, 4]);
+          ctx!.stroke();
+          ctx!.setLineDash([]);
+        });
+
+        points.forEach((p) => {
+          const c = centroids[p.cluster] || centroids[0];
+          const px = p.x * w;
+          const py = (1 - p.y) * h;
+          const cx = c.x * w;
+          const cy = (1 - c.y) * h;
+
+          ctx!.beginPath();
+          ctx!.moveTo(px, py);
+          ctx!.lineTo(cx, cy);
+          ctx!.strokeStyle = `${c.color}26`;
+          ctx!.lineWidth = 1;
+          ctx!.stroke();
+
+          ctx!.beginPath();
+          ctx!.arc(px, py, p.isUser ? 5.5 : 4, 0, Math.PI * 2);
+          ctx!.fillStyle = c.color;
+          ctx!.fill();
+          if (p.isUser) {
+            ctx!.strokeStyle = "#ffffff";
+            ctx!.lineWidth = 1.5;
+            ctx!.stroke();
+          }
+        });
+
+        // Centroid crosshairs
+        centroids.forEach((c, idx) => {
+          const cx = c.x * w;
+          const cy = (1 - c.y) * h;
+          ctx!.strokeStyle = "#ffffff";
+          ctx!.lineWidth = 2;
+          ctx!.beginPath();
+          ctx!.moveTo(cx - 6, cy);
+          ctx!.lineTo(cx + 6, cy);
+          ctx!.moveTo(cx, cy - 6);
+          ctx!.lineTo(cx, cy + 6);
+          ctx!.stroke();
+
+          ctx!.fillStyle = c.color;
+          ctx!.font = "bold 10px monospace";
+          ctx!.fillText(`C${idx + 1}`, cx + 8, cy - 6);
+        });
+      } else if (currentMode === "regression") {
+        // Confidence band
+        const x1 = 0.06;
+        const x2 = 0.94;
+        const y1 = regIntercept + regSlope * x1;
+        const y2 = regIntercept + regSlope * x2;
+        const band = 0.095 * h;
+
+        ctx!.beginPath();
+        ctx!.moveTo(x1 * w, (1 - y1) * h - band);
+        ctx!.lineTo(x2 * w, (1 - y2) * h - band);
+        ctx!.lineTo(x2 * w, (1 - y2) * h + band);
+        ctx!.lineTo(x1 * w, (1 - y1) * h + band);
+        ctx!.closePath();
+        ctx!.fillStyle = "rgba(68, 246, 136, 0.08)";
+        ctx!.fill();
+
+        // Residual lines + scatter points
+        points.forEach((p) => {
+          const px = p.x * w;
+          const py = (1 - p.y) * h;
+          const predY = (1 - (regIntercept + regSlope * p.x)) * h;
+
+          ctx!.beginPath();
+          ctx!.moveTo(px, py);
+          ctx!.lineTo(px, predY);
+          ctx!.strokeStyle = "rgba(148, 163, 184, 0.25)";
+          ctx!.lineWidth = 1;
+          ctx!.stroke();
+
+          ctx!.beginPath();
+          ctx!.arc(px, py, p.isUser ? 5.5 : 4, 0, Math.PI * 2);
+          ctx!.fillStyle = p.isUser ? "#38bdf8" : "#44f688";
+          ctx!.fill();
+          if (p.isUser) {
+            ctx!.strokeStyle = "#ffffff";
+            ctx!.lineWidth = 1.5;
+            ctx!.stroke();
+          }
+        });
+
+        // Regression line
+        ctx!.beginPath();
+        ctx!.moveTo(x1 * w, (1 - y1) * h);
+        ctx!.lineTo(x2 * w, (1 - y2) * h);
+        ctx!.strokeStyle = "#44f688";
+        ctx!.lineWidth = 2.5;
+        ctx!.stroke();
+      } else {
+        // Anomaly Detection boundary ellipse
+        const cx = 0.5 * w;
+        const cy = 0.47 * h;
+        const rx = 0.26 * w;
+        const ry = 0.28 * h;
+
+        ctx!.beginPath();
+        ctx!.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx!.fillStyle = "rgba(68, 246, 136, 0.06)";
+        ctx!.fill();
+        ctx!.strokeStyle = "rgba(68, 246, 136, 0.7)";
+        ctx!.lineWidth = 1.5;
+        ctx!.setLineDash([6, 4]);
+        ctx!.stroke();
+        ctx!.setLineDash([]);
+
+        points.forEach((p) => {
+          const px = p.x * w;
+          const py = (1 - p.y) * h;
+          const isOutlier = p.cluster === 99;
+
+          if (isOutlier) {
+            ctx!.beginPath();
+            ctx!.moveTo(px, py);
+            ctx!.lineTo(cx, cy);
+            ctx!.strokeStyle = "rgba(255, 95, 86, 0.25)";
+            ctx!.lineWidth = 1;
+            ctx!.stroke();
+
+            ctx!.beginPath();
+            ctx!.arc(px, py, 9, 0, Math.PI * 2);
+            ctx!.strokeStyle = "rgba(255, 95, 86, 0.55)";
+            ctx!.lineWidth = 1.2;
+            ctx!.stroke();
+          }
+
+          ctx!.beginPath();
+          ctx!.arc(px, py, p.isUser ? 5.5 : 4, 0, Math.PI * 2);
+          ctx!.fillStyle = isOutlier ? "#ff5f56" : "#44f688";
+          ctx!.fill();
+          if (p.isUser) {
+            ctx!.strokeStyle = "#ffffff";
+            ctx!.lineWidth = 1.5;
+            ctx!.stroke();
+          }
+        });
+      }
+    }
+
+    function step2D() {
+      rafId = 0;
+      if (animProgress < 1) {
+        animProgress = Math.min(1, animProgress + 0.08);
+        for (const p of points) {
+          p.x += (p.tx - p.x) * 0.22;
+          p.y += (p.ty - p.y) * 0.22;
+        }
+        draw2D();
+        rafId = requestAnimationFrame(step2D);
+      } else {
+        for (const p of points) {
+          p.x = p.tx;
+          p.y = p.ty;
+        }
+        draw2D();
+      }
+    }
+
+    function start2DLoop() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(step2D);
+    }
+
+    // Mode Switching
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.modeBtn as DSMode;
+        if (!nextMode || nextMode === currentMode) return;
+        currentMode = nextMode;
+
+        modeButtons.forEach((b) => {
+          const active = b.dataset.modeBtn === currentMode;
+          b.className = active
+            ? "ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-[var(--acc-primary)]"
+            : "ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-black/50 text-slate-300 border-white/15 hover:border-[var(--acc-primary)]/50";
+        });
+
+        generateDataset(currentMode, true);
+      });
+    });
+
+    resampleBtn?.addEventListener("click", () => {
+      generateDataset(currentMode, true);
+    });
+
+    // Click / tap on canvas injects a live classified sample
+    canvas2d.addEventListener("pointerdown", (e) => {
+      const rect = canvas2d.getBoundingClientRect();
+      const nx = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / rect.width));
+      const ny = Math.min(0.92, Math.max(0.08, 1 - (e.clientY - rect.top) / rect.height));
+
+      let cluster = 0;
+      if (currentMode === "kmeans") {
+        let bestDist = Infinity;
+        centroids.forEach((c, idx) => {
+          const d = (nx - c.x) ** 2 + (ny - c.y) ** 2;
+          if (d < bestDist) {
+            bestDist = d;
+            cluster = idx;
+          }
+        });
+      } else if (currentMode === "anomaly") {
+        const dx = (nx - 0.5) / 0.26;
+        const dy = (ny - 0.53) / 0.28;
+        cluster = dx * dx + dy * dy > 1 ? 99 : 0;
+      }
+
+      if (points.length >= 60) {
+        points.shift();
+      }
+      points.push({ x: nx, y: ny, tx: nx, ty: ny, cluster, isUser: true });
+
+      if (currentMode === "regression") {
+        recomputeRegression(points);
+      }
+      updateMetrics();
+      draw2D();
+    });
+
+    const ro = new ResizeObserver(resize2D);
+    ro.observe(canvas2d.parentElement!);
+
+    generateDataset("kmeans", false);
+    resize2D();
+  }
+
+  async function mountGPUCluster(section: HTMLElement) {
+    const canvas = section.querySelector<HTMLCanvasElement>(".gpu-cluster-canvas");
+    const loaderEl = section.querySelector<HTMLElement>("[data-gpu-loader]");
+    if (!canvas) return;
+
+    const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+      import("three"),
+      import("three/examples/jsm/controls/OrbitControls.js"),
+      import("three/examples/jsm/environments/RoomEnvironment.js"),
+    ]);
+
+    function createRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
+      const shape = new THREE.Shape();
+      const x = -w / 2;
+      const y = -h / 2;
+      const radius = Math.min(r, w / 2, h / 2);
+
+      shape.moveTo(x + radius, y);
+      shape.lineTo(x + w - radius, y);
+      shape.quadraticCurveTo(x + w, y, x + w, y + radius);
+      shape.lineTo(x + w, y + h - radius);
+      shape.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      shape.lineTo(x + radius, y + h);
+      shape.quadraticCurveTo(x, y + h, x, y + h - radius);
+      shape.lineTo(x, y + radius);
+      shape.quadraticCurveTo(x, y, x + radius, y);
+      return shape;
+    }
+
+    function createBeveledBox(
+      w: number,
+      h: number,
+      d: number,
+      radius: number,
+      bevel = 0.014
+    ): THREE.BufferGeometry {
+      const shape = createRoundedRectShape(w - bevel * 2, d - bevel * 2, radius);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.005, h - bevel * 2),
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 2,
+        curveSegments: 4,
+      });
+      geo.rotateX(-Math.PI / 2);
+      geo.center();
+      return geo;
+    }
+
+    const isMobile = window.matchMedia(
+      "(max-width: 767px), (pointer: coarse)"
+    ).matches;
+    const primaryHex = 0x44f688;
+
+    const scene = new THREE.Scene();
+
+    const parent = canvas.parentElement!;
+    const width = parent.clientWidth || 440;
+    const height = parent.clientHeight || 360;
+    const baseFov = 35;
+
+    const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 100);
+    camera.position.set(2.55, 1.95, 4.45);
+
+    function updateCameraAspect(w: number, h: number) {
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = aspect < 1.1 ? baseFov / Math.max(aspect / 1.1, 0.78) : baseFov;
+      camera.updateProjectionMatrix();
+    }
+    updateCameraAspect(width, height);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75)
+    );
+    renderer.setSize(width, height, false);
+    renderer.shadowMap.enabled = false;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
+    roomEnv.dispose();
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    controls.autoRotate = false;
+    controls.target.set(0, 0.12, 0);
+    controls.minPolarAngle = 0.15;
+    controls.maxPolarAngle = Math.PI * 0.85;
+
+    // 360° Fill Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(3.5, 5.2, 4.2);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(primaryHex, 1.45);
+    rimLight.position.set(-4, 2.2, -3);
+    scene.add(rimLight);
+
+    const frontGlow = new THREE.PointLight(primaryHex, 1.5, 4.2);
+    frontGlow.position.set(0.3, 0.4, 1.4);
+    scene.add(frontGlow);
+
+    // Materials
+    const brushedMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x161d1b,
+      roughness: 0.3,
+      metalness: 0.84,
+    });
+    const darkAnodizedMat = new THREE.MeshStandardMaterial({
+      color: 0x0c1110,
+      roughness: 0.45,
+      metalness: 0.65,
+    });
+    const matteMat = new THREE.MeshStandardMaterial({
+      color: 0x090d0c,
+      roughness: 0.8,
+      metalness: 0.15,
+    });
+    const emeraldGlowMat = new THREE.MeshStandardMaterial({
+      color: primaryHex,
+      emissive: primaryHex,
+      emissiveIntensity: 1.55,
+      roughness: 0.2,
+    });
+    const whiteTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      emissive: 0xe2e8f0,
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+    });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0c1b15,
+      transparent: true,
+      opacity: 0.26,
+      roughness: 0.06,
+      metalness: 0.1,
+      reflectivity: 0.9,
+    });
+
+    const rackGroup = new THREE.Group();
+    scene.add(rackGroup);
+
+    // 1. Sleek Plinth Base with crisp white trim
+    const basePlinth = new THREE.Mesh(
+      createBeveledBox(1.86, 0.09, 1.86, 0.08, 0.015),
+      brushedMetalMat
+    );
+    basePlinth.position.y = -0.82;
+    rackGroup.add(basePlinth);
+
+    const baseWhiteRim = new THREE.Mesh(
+      createBeveledBox(1.872, 0.012, 1.872, 0.08, 0.003),
+      whiteTrimMat
+    );
+    baseWhiteRim.position.y = -0.79;
+    rackGroup.add(baseWhiteRim);
+
+    // 2. Open-Frame Server Rack Structural Pillars & Top/Bottom Plates
+    const rackW = 1.24;
+    const rackH = 1.72;
+    const rackD = 1.32;
+
+    const topPlate = new THREE.Mesh(
+      createBeveledBox(rackW, 0.07, rackD, 0.04, 0.01),
+      brushedMetalMat
+    );
+    topPlate.position.y = 0.92;
+    rackGroup.add(topPlate);
+
+    const bottomPlate = new THREE.Mesh(
+      createBeveledBox(rackW, 0.08, rackD, 0.04, 0.01),
+      darkAnodizedMat
+    );
+    bottomPlate.position.y = -0.72;
+    rackGroup.add(bottomPlate);
+
+    const pillarGeo = new THREE.BoxGeometry(0.08, rackH, 0.08);
+    [
+      [-rackW / 2 + 0.05, 0.1, rackD / 2 - 0.05],
+      [rackW / 2 - 0.05, 0.1, rackD / 2 - 0.05],
+      [-rackW / 2 + 0.05, 0.1, -rackD / 2 + 0.05],
+      [rackW / 2 - 0.05, 0.1, -rackD / 2 + 0.05],
+    ].forEach(([px, py, pz]) => {
+      const pillar = new THREE.Mesh(pillarGeo, brushedMetalMat);
+      pillar.position.set(px, py, pz);
+      rackGroup.add(pillar);
+    });
+
+    // Side Acrylic/Glass Windows
+    const sideWindowGeo = new THREE.BoxGeometry(0.015, 1.48, 1.08);
+    [-rackW / 2 + 0.02, rackW / 2 - 0.02].forEach((sx) => {
+      const win = new THREE.Mesh(sideWindowGeo, glassMat);
+      win.position.set(sx, 0.1, 0);
+      rackGroup.add(win);
+    });
+
+    // Vertical Front Accent Strips
+    const stripGeo = new THREE.BoxGeometry(0.016, 1.56, 0.016);
+    [-rackW / 2 + 0.05, rackW / 2 - 0.05].forEach((sx) => {
+      const strip = new THREE.Mesh(stripGeo, emeraldGlowMat);
+      strip.position.set(sx, 0.1, rackD / 2 - 0.005);
+      rackGroup.add(strip);
+    });
+
+    // 3. Top OLED Telemetry Head Unit
+    const oledCanvas = document.createElement("canvas");
+    oledCanvas.width = 512;
+    oledCanvas.height = 128;
+    const octx = oledCanvas.getContext("2d");
+    if (octx) {
+      octx.fillStyle = "#030a06";
+      octx.fillRect(0, 0, 512, 128);
+      octx.strokeStyle = "#44f688";
+      octx.lineWidth = 4;
+      octx.strokeRect(6, 6, 500, 116);
+      octx.fillStyle = "#44f688";
+      octx.font = "bold 32px monospace";
+      octx.fillText("CUDA_CLUSTER // 4x GPU", 26, 54);
+      octx.fillStyle = "#a7f3d0";
+      octx.font = "22px monospace";
+      octx.fillText("TENSOR_CORE: ONLINE · 99.4%", 26, 96);
+    }
+    const oledTex = new THREE.CanvasTexture(oledCanvas);
+    oledTex.colorSpace = THREE.SRGBColorSpace;
+
+    const headUnit = new THREE.Mesh(
+      createBeveledBox(1.04, 0.2, 1.14, 0.02, 0.006),
+      darkAnodizedMat
+    );
+    headUnit.position.set(0, 0.74, 0);
+    rackGroup.add(headUnit);
+
+    const oledPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 0.16),
+      new THREE.MeshBasicMaterial({ map: oledTex })
+    );
+    oledPlane.position.set(0, 0.74, 0.575);
+    rackGroup.add(oledPlane);
+
+    // 4. 4 Stacked GPU Compute Blades + Animated Status Strips + NVLink Bridge
+    const gpuLeds: THREE.Mesh[] = [];
+    for (let g = 0; g < 4; g++) {
+      const gy = 0.42 - g * 0.3;
+
+      const blade = new THREE.Mesh(
+        createBeveledBox(1.02, 0.21, 1.12, 0.02, 0.006),
+        brushedMetalMat
+      );
+      blade.position.set(0, gy, 0);
+      rackGroup.add(blade);
+
+      // Front cooling louver vents
+      for (let v = -1; v <= 1; v++) {
+        const vent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.11, 0.02),
+          matteMat
+        );
+        vent.position.set(v * 0.24 - 0.1, gy, 0.562);
+        rackGroup.add(vent);
+      }
+
+      // Glowing GPU Load LED Bar
+      const ledMat = emeraldGlowMat.clone();
+      const ledBar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.84, 0.022, 0.018),
+        ledMat
+      );
+      ledBar.position.set(0, gy + 0.075, 0.565);
+      rackGroup.add(ledBar);
+      gpuLeds.push(ledBar);
+    }
+
+    // NVLink Vertical Bridge connecting all 4 GPU blades
+    const nvLinkBridge = new THREE.Mesh(
+      createBeveledBox(0.13, 1.12, 0.06, 0.015, 0.005),
+      darkAnodizedMat
+    );
+    nvLinkBridge.position.set(0.36, -0.03, 0.58);
+    rackGroup.add(nvLinkBridge);
+
+    const nvLinkGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.035, 0.98, 0.015),
+      emeraldGlowMat
+    );
+    nvLinkGlow.position.set(0.36, -0.03, 0.612);
+    rackGroup.add(nvLinkGlow);
+
+    // 5. Rear Backplane + Fiber Optic Cable Loops (for 360° view)
+    const rearPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(1.04, 1.48, 0.04),
+      matteMat
+    );
+    rearPlate.position.set(0, 0.08, -0.58);
+    rackGroup.add(rearPlate);
+
+    for (let c = 0; c < 3; c++) {
+      const yTop = 0.45 - c * 0.28;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.28 + c * 0.25, yTop, -0.6),
+        new THREE.Vector3(-0.34 + c * 0.25, yTop - 0.15, -0.78),
+        new THREE.Vector3(-0.22 + c * 0.25, yTop - 0.35, -0.6),
+      ]);
+      const fiber = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 18, 0.016, 6, false),
+        c === 1 ? emeraldGlowMat : darkAnodizedMat
+      );
+      rackGroup.add(fiber);
+    }
+
+    // On-demand render + subtle GPU load LED shimmer (~6 FPS when idle, 60 FPS on drag)
+    let isVisible = true;
+    let isInteracting = false;
+    let activeDampingFrames = 0;
+    let isUpdatingControls = false;
+    let animationFrameId = 0;
+    let lastPulseTime = 0;
+    const startTime = performance.now();
+
+    controls.addEventListener("start", () => {
+      isInteracting = true;
+    });
+    controls.addEventListener("end", () => {
+      isInteracting = false;
+      activeDampingFrames = 24;
+    });
+    controls.addEventListener("change", () => {
+      if (!isUpdatingControls) {
+        activeDampingFrames = Math.max(activeDampingFrames, 12);
+      }
+    });
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    visibilityObserver.observe(section);
+
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const w = entry.contentRect.width;
+        const h = entry.contentRect.height;
+        if (w > 0 && h > 0) {
+          updateCameraAspect(w, h);
+          renderer.setSize(w, h, false);
+          renderer.render(scene, camera);
+        }
+      }
+    });
+    ro.observe(parent);
+
+    // Initial render
+    controls.update();
+    renderer.render(scene, camera);
+    if (loaderEl) {
+      loaderEl.style.opacity = "0";
+    }
+
+    function animate() {
+      animationFrameId = requestAnimationFrame(animate);
+      if (!isVisible) return;
+
+      const elapsed = (performance.now() - startTime) / 1000;
+      const shouldPulse = elapsed - lastPulseTime >= 0.18;
+      if (shouldPulse) {
+        lastPulseTime = elapsed;
+        gpuLeds.forEach((led, idx) => {
+          const mat = led.material as THREE.MeshStandardMaterial;
+          mat.emissiveIntensity =
+            1.1 + 0.55 * Math.abs(Math.sin(elapsed * 2.2 + idx * 0.9));
+        });
+      }
+
+      isUpdatingControls = true;
+      const controlsMoved = controls.update();
+      isUpdatingControls = false;
+
+      if (isInteracting || activeDampingFrames > 0 || controlsMoved || shouldPulse) {
+        if (activeDampingFrames > 0) activeDampingFrames--;
+        renderer.render(scene, camera);
+      }
+    }
+
+    animate();
+
+    window.addEventListener("beforeunload", () => {
+      cancelAnimationFrame(animationFrameId);
+      ro.disconnect();
+      visibilityObserver.disconnect();
+      controls.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
+      renderer.dispose();
+    });
+  }
+
+  function initAILab() {
+    const sections = document.querySelectorAll<HTMLElement>("[data-ai-lab]");
+    sections.forEach((section) => {
+      if (section.dataset.initialized === "true") return;
+      section.dataset.initialized = "true";
+
+      initDataExplorer(section);
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            mountGPUCluster(section);
+          }
+        },
+        { rootMargin: "250px" }
+      );
+      io.observe(section);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initAILab);
+  if (document.readyState !== "loading") {
+    initAILab();
+  }
+</script>

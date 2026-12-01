@@ -102,7 +102,14 @@
   }
 
   .tag-glass {
-    @apply px-3 py-1.5 bg-black/40 border border-white/10 rounded-sm text-[11px] font-mono text-slate-400 hover:text-white hover:border-white/20 transition-all duration-300;
+    @apply px-2.5 py-1 bg-[var(--acc-primary)] rounded-sm text-[11px] font-mono font-bold text-black transition-all duration-200;
+    box-shadow: 3px 3px 0px rgba(255, 255, 255, 0.9);
+  }
+
+  .tag-glass:hover {
+    @apply bg-white text-black;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--acc-primary);
   }
 
   .badge-featured {
@@ -121,7 +128,7 @@
 
   /* Cyberpunk Terminal Styles */
   .btn-terminal-solid {
-    @apply px-6 py-3 bg-[var(--acc-primary)] text-black font-mono font-bold uppercase tracking-wider rounded-sm transition-all duration-300 flex items-center gap-2;
+    @apply px-5 py-2.5 bg-[var(--acc-primary)] text-black font-mono font-bold uppercase tracking-wider rounded-sm transition-all duration-300 flex items-center gap-2;
     box-shadow: 4px 4px 0 rgba(255, 255, 255, 1);
   }
 
@@ -133,7 +140,7 @@
 
   /* .EXE Button Variant */
   .btn-exe {
-    @apply px-8 py-4 bg-[var(--acc-primary)] text-[#000000] font-mono font-black uppercase tracking-tighter rounded-sm transition-all duration-200 flex items-center justify-center gap-3 relative overflow-hidden;
+    @apply px-6 py-2.5 bg-[var(--acc-primary)] text-[#000000] font-mono font-black uppercase tracking-tighter rounded-sm transition-all duration-200 flex items-center justify-center gap-2.5 relative overflow-hidden;
     box-shadow: 5px 5px 0px rgba(255, 255, 255, 0.9);
   }
 
@@ -196,7 +203,7 @@
   }
 
   .btn-terminal-outline {
-    @apply px-6 py-3 bg-transparent border border-[var(--acc-primary)] text-[var(--acc-primary)] font-mono font-bold uppercase tracking-wider rounded-sm transition-all duration-300 flex items-center gap-2;
+    @apply px-5 py-2.5 bg-transparent border border-[var(--acc-primary)] text-[var(--acc-primary)] font-mono font-bold uppercase tracking-wider rounded-sm transition-all duration-300 flex items-center gap-2;
   }
 
   .btn-terminal-outline:hover {

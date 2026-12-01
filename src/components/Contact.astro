@@ -1,4 +1,6 @@
 ---
+import ServerGraph3D from "./ServerGraph3D.astro";
+
 const socialLinks = [
     { name: "youtube", url: "https://www.youtube.com/@devsebastian44" },
     { name: "x", url: "https://x.com/devsebastian44" },
@@ -7,9 +9,9 @@ const socialLinks = [
 ];
 ---
 
-<section id="contact" class="py-32 relative">
+<section id="contact" class="py-28 relative">
     <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16">
+        <div class="text-center mb-14">
             <h2
                 class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2"
             >
@@ -23,22 +25,95 @@ const socialLinks = [
             </p>
         </div>
 
-        <div class="max-w-5xl mx-auto">
-            <div class="bg-card overflow-hidden flex flex-col md:flex-row">
-                <!-- Left Side: Form -->
-                <div
-                    class="flex-[1.5] p-8 md:p-12 border-b md:border-b-0 md:border-r border-white/5"
-                >
-                    <div
-                        class="flex items-center gap-4 mb-4 border-b border-white/5 pb-4"
-                    >
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <!-- Left Side: Interactive 3D Server + Telemetry Graph & Quick Info -->
+            <div class="lg:col-span-5 flex flex-col items-center gap-6">
+                <div class="w-full max-w-md h-[360px] sm:h-[430px] relative">
+                    <ServerGraph3D statusLabel="NODE_01 // UPLINK_OK" />
+                </div>
+
+                <div class="w-full max-w-md bg-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="text-[var(--acc-primary)] shrink-0">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
+                                ></path><circle cx="12" cy="10" r="3"></circle></svg
+                            >
+                        </div>
+                        <div>
+                            <p class="text-white text-sm font-bold leading-tight">Ecuador</p>
+                            <p class="text-[10px] font-mono uppercase tracking-widest text-[var(--acc-primary)]/80">
+                                DISPONIBLE // REMOTO
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        {
+                            socialLinks.map((social) => (
+                                <a
+                                    href={social.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="w-9 h-9 bg-[var(--acc-primary)] text-black rounded-sm flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+                                >
+                                    <span class="sr-only">{social.name}</span>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        {social.name === "youtube" && (
+                                            <>
+                                                <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17Z" />
+                                                <path d="m10 15 5-3-5-3z" />
+                                            </>
+                                        )}
+                                        {social.name === "x" && (
+                                            <path d="M4 4l11.733 16h4.267l-11.733 -16zM4 20l6.768-6.708m2.46-2.441l6.772-6.851" />
+                                        )}
+                                        {social.name === "tiktok" && (
+                                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                                        )}
+                                        {social.name === "instagram" && (
+                                            <>
+                                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                                            </>
+                                        )}
+                                    </svg>
+                                </a>
+                            ))
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Contact Form -->
+            <div class="lg:col-span-7">
+                <div class="bg-card p-6 sm:p-8 md:p-10 relative overflow-hidden">
+                    <div class="flex items-center gap-4 mb-6 border-b border-white/5 pb-4">
                         <div class="flex gap-1.5 focus:outline-none">
-                            <div class="w-2 h-2 rounded-full bg-[#ff5f56]">
-                            </div>
-                            <div class="w-2 h-2 rounded-full bg-[#ffbd2e]">
-                            </div>
-                            <div class="w-2 h-2 rounded-full bg-[#27c93f]">
-                            </div>
+                            <div class="w-2 h-2 rounded-full bg-[#ff5f56]"></div>
+                            <div class="w-2 h-2 rounded-full bg-[#ffbd2e]"></div>
+                            <div class="w-2 h-2 rounded-full bg-[#27c93f]"></div>
                         </div>
                         <div class="flex items-center gap-2 text-[var(--acc-primary)]">
                             <svg
@@ -51,15 +126,13 @@ const socialLinks = [
                                 stroke-width="2.5"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                ><rect width="20" height="16" x="2" y="4" rx="2"
-                                ></rect><path
+                                ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
                                     d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
                                 ></path></svg
                             >
-                            <span
-                                class="text-[10px] font-mono uppercase tracking-[0.2em] whitespace-nowrap"
-                                >CONTACTO_MENSAJE.SYS</span
-                            >
+                            <span class="text-[10px] font-mono uppercase tracking-[0.2em] whitespace-nowrap">
+                                CONTACTO_MENSAJE.SYS
+                            </span>
                         </div>
                     </div>
 
@@ -69,7 +142,7 @@ const socialLinks = [
                         method="POST"
                         class="space-y-6"
                     >
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-3">
                             <label
                                 for="name"
                                 class="text-xs font-mono text-slate-500 uppercase tracking-widest"
@@ -84,7 +157,7 @@ const socialLinks = [
                                 class="w-full bg-white/[0.02] border border-white/10 rounded-sm px-5 py-3 text-slate-300 placeholder:text-slate-700 focus:outline-none focus:border-[var(--acc-primary)]/50 transition-colors"
                             />
                         </div>
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-3">
                             <label
                                 for="email"
                                 class="text-xs font-mono text-slate-500 uppercase tracking-widest"
@@ -99,7 +172,7 @@ const socialLinks = [
                                 class="w-full bg-white/[0.02] border border-white/10 rounded-sm px-5 py-3 text-slate-300 placeholder:text-slate-700 focus:outline-none focus:border-[var(--acc-primary)]/50 transition-colors"
                             />
                         </div>
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-3">
                             <label
                                 for="message"
                                 class="text-xs font-mono text-slate-500 uppercase tracking-widest"
@@ -130,8 +203,7 @@ const socialLinks = [
                                     stroke-width="2.5"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    ><line x1="22" y1="2" x2="11" y2="13"
-                                    ></line><polyline
+                                    ><line x1="22" y1="2" x2="11" y2="13"></line><polyline
                                         points="22 2 15 22 11 13 2 9 22 2"
                                     ></polyline></svg
                                 >
@@ -157,16 +229,11 @@ const socialLinks = [
                                     stroke-width="2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    ><path
-                                        d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
-                                    ></path><polyline
+                                    ><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline
                                         points="22 4 12 14.01 9 11.01"
                                     ></polyline></svg
                                 >
-                                <span
-                                    >¡Mensaje enviado con éxito! Te contactaré
-                                    pronto.</span
-                                >
+                                <span>¡Mensaje enviado con éxito! Te contactaré pronto.</span>
                             </div>
                         </div>
 
@@ -187,21 +254,14 @@ const socialLinks = [
                                     stroke-width="2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    ><circle cx="12" cy="12" r="10"
-                                    ></circle><line
+                                    ><circle cx="12" cy="12" r="10"></circle><line
                                         x1="12"
                                         y1="8"
                                         x2="12"
-                                        y2="12"></line><line
-                                        x1="12"
-                                        y1="16"
-                                        x2="12.01"
-                                        y2="16"></line></svg
+                                        y2="12"
+                                    ></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg
                                 >
-                                <span
-                                    >Ups, hubo un error. Por favor intenta de
-                                    nuevo.</span
-                                >
+                                <span>Ups, hubo un error. Por favor intenta de nuevo.</span>
                             </div>
                         </div>
                     </form>
@@ -210,17 +270,16 @@ const socialLinks = [
                         const form = document.getElementById("contact-form");
                         const submitBtn = document.getElementById("submit-btn");
                         const btnText = document.getElementById("btn-text");
-                        const successMsg =
-                            document.getElementById("form-success");
+                        const successMsg = document.getElementById("form-success");
                         const errorMsg = document.getElementById("form-error");
 
                         form.addEventListener("submit", async (e) => {
                             e.preventDefault();
 
-                            // Reset state
                             submitBtn.disabled = true;
                             successMsg.classList.add("hidden");
                             errorMsg.classList.add("hidden");
+                            window.dispatchEvent(new CustomEvent("contact-packet-burst"));
                             const originalContent = btnText.innerHTML;
                             btnText.innerHTML =
                                 '<span class="flex items-center gap-3"><svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> Enviando...</span>';
@@ -238,6 +297,7 @@ const socialLinks = [
                                 if (response.ok) {
                                     form.reset();
                                     successMsg.classList.remove("hidden");
+                                    window.dispatchEvent(new CustomEvent("contact-packet-burst"));
                                 } else {
                                     errorMsg.classList.remove("hidden");
                                 }
@@ -249,144 +309,6 @@ const socialLinks = [
                             }
                         });
                     </script>
-                </div>
-
-                <!-- Right Side: Contact Info -->
-                <div
-                    class="flex-1 p-8 md:p-12 bg-white/[0.01] relative overflow-hidden"
-                >
-                    <div class="relative z-10">
-                        <h3 class="text-xl font-bold text-white mb-10">
-                            Información de contacto
-                        </h3>
-
-                        <div class="space-y-8 mb-12">
-                            <div class="flex items-center gap-4">
-                                <div class="text-[var(--acc-primary)]">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        ><path
-                                            d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
-                                        ></path><circle cx="12" cy="10" r="3"
-                                        ></circle></svg
-                                    >
-                                </div>
-                                <span class="text-slate-400 text-sm"
-                                    >Ecuador</span
-                                >
-                            </div>
-                        </div>
-
-                        <h4
-                            class="text-sm font-bold text-white mb-6 uppercase tracking-widest"
-                        >
-                            Conéctate conmigo
-                        </h4>
-                        <div class="flex gap-4">
-                            {
-                                socialLinks.map((social) => (
-                                    <a
-                                        href={social.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="w-10 h-10 bg-white/[0.02] border border-white/10 rounded-sm flex items-center justify-center text-slate-500 hover:text-[var(--acc-primary)] hover:border-[var(--acc-primary)]/20 transition-all"
-                                    >
-                                        <span class="sr-only">
-                                            {social.name}
-                                        </span>
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                        >
-                                            {social.name === "youtube" && (
-                                                <>
-                                                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17Z" />
-                                                    <path d="m10 15 5-3-5-3z" />
-                                                </>
-                                            )}
-                                            {social.name === "x" && (
-                                                <path d="M4 4l11.733 16h4.267l-11.733 -16zM4 20l6.768-6.708m2.46-2.441l6.772-6.851" />
-                                            )}
-                                            {social.name === "tiktok" && (
-                                                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                                            )}
-                                            {social.name === "instagram" && (
-                                                <>
-                                                    <rect
-                                                        width="20"
-                                                        height="20"
-                                                        x="2"
-                                                        y="2"
-                                                        rx="5"
-                                                        ry="5"
-                                                    />
-                                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                                                    <line
-                                                        x1="17.5"
-                                                        y1="6.5"
-                                                        x2="17.51"
-                                                        y2="6.5"
-                                                    />
-                                                </>
-                                            )}
-                                        </svg>
-                                    </a>
-                                ))
-                            }
-                        </div>
-                    </div>
-
-                    <!-- Coffee Badge Decorative -->
-                    <div
-                        class="absolute bottom-[-10px] right-[-10px] w-32 h-32 bg-[var(--acc-primary)]/5 rounded-full flex items-center justify-center border border-white/5 opacity-40"
-                    >
-                        <div class="flex flex-col items-center gap-1 grayscale">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path
-                                    d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"
-                                ></path><line x1="6" y1="2" x2="6" y2="4"
-                                ></line><line x1="10" y1="2" x2="10" y2="4"
-                                ></line><line x1="14" y1="2" x2="14" y2="4"
-                                ></line></svg
-                            >
-                            <span
-                                class="text-[8px] font-mono uppercase tracking-[0.2em] text-slate-500"
-                                >Coffee</span
-                            >
-                        </div>
-                    </div>
-
-                    <!-- Decorative background icon -->
-                    <div class="absolute -top-6 -left-6 w-32 h-32 opacity-[0.05] group-hover:opacity-[0.12] transition-all duration-700 pointer-events-none group-hover:-rotate-12 group-hover:scale-110">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--acc-primary)" stroke-width="0.5">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                            <polyline points="22,6 12,13 2,6"/>
-                        </svg>
-                    </div>
                 </div>
             </div>
         </div>
