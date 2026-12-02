@@ -1,0 +1,946 @@
+<div
+    class="cyber-core-wrapper relative w-full h-full select-none cursor-grab active:cursor-grabbing"
+    data-cyber-core
+>
+    <canvas class="cyber-core-canvas block w-full h-full touch-none"></canvas>
+
+    <!-- Minimal spinner until first WebGL frame -->
+    <div
+        class="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300"
+        data-core-loader
+    >
+        <div class="w-7 h-7 rounded-full border-2 border-[#44f688]/25 border-t-[#44f688] animate-spin"></div>
+    </div>
+</div>
+
+<script>
+    import type * as THREE from "three";
+    import { computeFitDistance, createStudioEnvTexture } from "../utils/threeStudioEnv";
+
+    async function mountCyberCore(container: HTMLElement) {
+        const canvas = container.querySelector<HTMLCanvasElement>(".cyber-core-canvas");
+        const loaderEl = container.querySelector<HTMLElement>("[data-core-loader]");
+        if (!canvas) return;
+
+        let cleanupFn: (() => void) | null = null;
+        let isDisposed = false;
+
+        const [THREE, { OrbitControls }] = await Promise.all([
+            import("three"),
+            import("three/examples/jsm/controls/OrbitControls.js"),
+        ]);
+
+        if (isDisposed) return;
+
+        const isMobile = window.matchMedia(
+            "(max-width: 767px), (pointer: coarse)",
+        ).matches;
+
+        const disposableGeometries: THREE.BufferGeometry[] = [];
+        const disposableMaterials: THREE.Material[] = [];
+        const disposableTextures: THREE.Texture[] = [];
+
+        const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+            disposableGeometries.push(g);
+            return g;
+        };
+        const trackMat = <T extends THREE.Material>(m: T): T => {
+            disposableMaterials.push(m);
+            return m;
+        };
+        const trackTex = <T extends THREE.Texture>(t: T): T => {
+            disposableTextures.push(t);
+            return t;
+        };
+
+        const createRoundedShape = (w: number, d: number, r: number): THREE.Shape => {
+            const s = new THREE.Shape();
+            const hw = w / 2;
+            const hd = d / 2;
+            const rad = Math.min(r, hw, hd);
+            s.moveTo(-hw + rad, -hd);
+            s.lineTo(hw - rad, -hd);
+            s.quadraticCurveTo(hw, -hd, hw, -hd + rad);
+            s.lineTo(hw, hd - rad);
+            s.quadraticCurveTo(hw, hd, hw - rad, hd);
+            s.lineTo(-hw + rad, hd);
+            s.quadraticCurveTo(-hw, hd, -hw, hd - rad);
+            s.lineTo(-hw, -hd + rad);
+            s.quadraticCurveTo(-hw, -hd, -hw + rad, -hd);
+            return s;
+        };
+
+        const createBeveledBox = (
+            w: number,
+            h: number,
+            d: number,
+            r: number,
+            bevel = 0.015,
+        ): THREE.BufferGeometry => {
+            const shape = createRoundedShape(w - bevel * 2, d - bevel * 2, r);
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth: Math.max(0.006, h - bevel * 2),
+                bevelEnabled: true,
+                bevelThickness: bevel,
+                bevelSize: bevel,
+                bevelSegments: 2,
+                curveSegments: 6,
+            });
+            geo.rotateX(-Math.PI / 2);
+            geo.center();
+            return trackGeo(geo);
+        };
+
+        const width = container.clientWidth || 640;
+        const height = container.clientHeight || 540;
+
+        const scene = new THREE.Scene();
+
+        const baseFov = 34;
+        const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 60);
+        camera.position.set(1.85, 2.25, 5.4);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.rotateSpeed = isMobile ? 0.78 : 0.92;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.autoRotate = false;
+        controls.minPolarAngle = 0.14;
+        controls.maxPolarAngle = Math.PI - 0.14;
+        controls.target.set(0, 0.18, 0);
+
+        const boundingRadius = 2.1;
+        const viewDir = new THREE.Vector3();
+        let isUpdatingControls = false;
+
+        const fitCameraToContainer = (w: number, h: number) => {
+            const aspect = w / Math.max(h, 1);
+            camera.aspect = aspect;
+            camera.fov = baseFov;
+            camera.updateProjectionMatrix();
+
+            const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 1.05);
+
+            viewDir.copy(camera.position).sub(controls.target).normalize();
+            camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
+            controls.minDistance = fitDist;
+            controls.maxDistance = fitDist;
+            isUpdatingControls = true;
+            controls.update();
+            isUpdatingControls = false;
+        };
+        fitCameraToContainer(width, height);
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance",
+        });
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2),
+        );
+        renderer.setSize(width, height, false);
+        renderer.shadowMap.enabled = false;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+
+        const maxAniso = Math.min(isMobile ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+        const envTexture = createStudioEnvTexture(THREE, renderer);
+        scene.environment = envTexture;
+        scene.environmentIntensity = 0.72;
+
+        // Studio lighting
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.42));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+        keyLight.position.set(4.5, 6.5, 5);
+        scene.add(keyLight);
+
+        const emeraldRim = new THREE.DirectionalLight(0x44f688, 1.25);
+        emeraldRim.position.set(-5, 2.5, -4);
+        scene.add(emeraldRim);
+
+        const coolFill = new THREE.DirectionalLight(0xa7f3d0, 0.42);
+        coolFill.position.set(0, -4, 3);
+        scene.add(coolFill);
+
+        // Root tilted processor assembly
+        const rig = new THREE.Group();
+        rig.rotation.set(0.28, -0.4, 0.12);
+        rig.position.y = -0.1;
+        scene.add(rig);
+
+        // Materials
+        const pcbBaseMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x061912,
+                roughness: 0.42,
+                metalness: 0.35,
+            }),
+        );
+        const titaniumMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x16201c,
+                roughness: 0.28,
+                metalness: 0.85,
+            }),
+        );
+        const goldMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xfbbf24,
+                roughness: 0.24,
+                metalness: 0.92,
+            }),
+        );
+        const silverMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xcbd5e1,
+                roughness: 0.24,
+                metalness: 0.88,
+            }),
+        );
+        const whiteTrimMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                emissive: 0xe2e8f0,
+                emissiveIntensity: 0.2,
+                roughness: 0.26,
+                metalness: 0.15,
+            }),
+        );
+        const emeraldEmissiveMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x2dd472,
+                emissive: 0x44f688,
+                emissiveIntensity: 0.9,
+                roughness: 0.22,
+                metalness: 0.15,
+            }),
+        );
+        const crystalLensMat = trackMat(
+            new THREE.MeshPhysicalMaterial({
+                color: 0x0f2e21,
+                transparent: true,
+                opacity: 0.32,
+                roughness: 0.06,
+                metalness: 0.1,
+                reflectivity: 0.92,
+                ior: 1.5,
+            }),
+        );
+
+        // =========================================================================
+        // 1. Main PCB Carrier Substrate (with top traces + bottom LGA pads)
+        // =========================================================================
+        const subW = 2.38;
+        const subH = 0.095;
+        const subD = 2.38;
+
+        const substrate = new THREE.Mesh(
+            createBeveledBox(subW, subH, subD, 0.14, 0.014),
+            pcbBaseMat,
+        );
+        rig.add(substrate);
+
+        const subWhiteRim = new THREE.Mesh(
+            createBeveledBox(subW + 0.015, 0.014, subD + 0.015, 0.145, 0.003),
+            whiteTrimMat,
+        );
+        rig.add(subWhiteRim);
+
+        // Procedural Top PCB Circuit Trace Texture (512x512)
+        const pcbCanvas = document.createElement("canvas");
+        pcbCanvas.width = 512;
+        pcbCanvas.height = 512;
+        const pctx = pcbCanvas.getContext("2d")!;
+        pctx.fillStyle = "#061810";
+        pctx.fillRect(0, 0, 512, 512);
+
+        pctx.strokeStyle = "rgba(68, 246, 136, 0.07)";
+        pctx.lineWidth = 1;
+        for (let g = 16; g < 512; g += 24) {
+            pctx.beginPath();
+            pctx.moveTo(g, 0);
+            pctx.lineTo(g, 512);
+            pctx.moveTo(0, g);
+            pctx.lineTo(512, g);
+            pctx.stroke();
+        }
+
+        for (let s = 0; s < 4; s++) {
+            pctx.save();
+            pctx.translate(256, 256);
+            pctx.rotate((s * Math.PI) / 2);
+
+            for (let t = -8; t <= 8; t++) {
+                const startX = t * 8;
+                const endX = t * 14;
+                pctx.beginPath();
+                pctx.moveTo(startX, -75);
+                pctx.lineTo(startX, -145);
+                pctx.lineTo(endX, -185);
+                pctx.lineTo(endX, -238);
+                pctx.strokeStyle =
+                    Math.abs(t) % 3 === 0 ? "rgba(251, 191, 36, 0.65)" : "rgba(68, 246, 136, 0.55)";
+                pctx.lineWidth = Math.abs(t) % 3 === 0 ? 2 : 1.4;
+                pctx.stroke();
+
+                pctx.fillStyle = "#fbbf24";
+                pctx.beginPath();
+                pctx.arc(endX, -236, 2.5, 0, Math.PI * 2);
+                pctx.fill();
+            }
+            pctx.restore();
+        }
+
+        pctx.fillStyle = "#fbbf24";
+        pctx.beginPath();
+        pctx.moveTo(22, 22);
+        pctx.lineTo(44, 22);
+        pctx.lineTo(22, 44);
+        pctx.closePath();
+        pctx.fill();
+
+        pctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+        pctx.font = "bold 13px monospace";
+        pctx.fillText("DEVSEBASTIAN // ARCH_V4", 36, 488);
+        pctx.fillStyle = "#44f688";
+        pctx.fillText("AI · SEC · WEB", 368, 488);
+
+        const pcbTopTex = trackTex(new THREE.CanvasTexture(pcbCanvas));
+        pcbTopTex.colorSpace = THREE.SRGBColorSpace;
+        const pcbTopPlane = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(subW - 0.1, subD - 0.1)),
+            trackMat(new THREE.MeshStandardMaterial({ map: pcbTopTex, roughness: 0.45, metalness: 0.25 })),
+        );
+        pcbTopPlane.rotation.x = -Math.PI / 2;
+        pcbTopPlane.position.y = subH / 2 + 0.001;
+        rig.add(pcbTopPlane);
+
+        // Bottom LGA Contact Grid Texture
+        const lgaCanvas = document.createElement("canvas");
+        lgaCanvas.width = 512;
+        lgaCanvas.height = 512;
+        const lctx = lgaCanvas.getContext("2d")!;
+        lctx.fillStyle = "#06160f";
+        lctx.fillRect(0, 0, 512, 512);
+
+        lctx.fillStyle = "#eab308";
+        for (let r = 0; r < 22; r++) {
+            for (let c = 0; c < 22; c++) {
+                if (r >= 8 && r <= 13 && c >= 8 && c <= 13) continue;
+                lctx.fillRect(36 + c * 20, 36 + r * 20, 11, 11);
+            }
+        }
+        lctx.strokeStyle = "#44f688";
+        lctx.lineWidth = 2;
+        lctx.strokeRect(190, 190, 132, 132);
+        lctx.fillStyle = "#44f688";
+        lctx.font = "bold 14px monospace";
+        lctx.fillText("LGA_CORE", 222, 260);
+
+        const lgaTex = trackTex(new THREE.CanvasTexture(lgaCanvas));
+        lgaTex.colorSpace = THREE.SRGBColorSpace;
+        const pcbBotPlane = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(subW - 0.1, subD - 0.1)),
+            trackMat(new THREE.MeshStandardMaterial({ map: lgaTex, roughness: 0.38, metalness: 0.55 })),
+        );
+        pcbBotPlane.rotation.x = Math.PI / 2;
+        pcbBotPlane.position.y = -subH / 2 - 0.001;
+        rig.add(pcbBotPlane);
+
+        // =========================================================================
+        // 2. Instanced Gold Pins & SMD Capacitors
+        // =========================================================================
+        const pinCount = 13 * 4;
+        const pinGeo = trackGeo(new THREE.BoxGeometry(0.035, 0.042, 0.072));
+        const pinInst = new THREE.InstancedMesh(pinGeo, goldMat, pinCount);
+        const dummy = new THREE.Object3D();
+        let pIdx = 0;
+        for (let side = 0; side < 4; side++) {
+            const angle = (side * Math.PI) / 2;
+            for (let i = 0; i < 13; i++) {
+                const offset = -0.92 + i * 0.153;
+                const local = new THREE.Vector3(offset, -subH / 2 + 0.015, subD / 2 + 0.01);
+                local.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+                dummy.position.copy(local);
+                dummy.rotation.set(0, angle, 0);
+                dummy.updateMatrix();
+                pinInst.setMatrixAt(pIdx++, dummy.matrix);
+            }
+        }
+        rig.add(pinInst);
+
+        const capCount = 24;
+        const capGeo = trackGeo(new THREE.BoxGeometry(0.052, 0.032, 0.028));
+        const capMat = trackMat(
+            new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.35, metalness: 0.25 }),
+        );
+        const capInst = new THREE.InstancedMesh(capGeo, capMat, capCount);
+        let cIdx = 0;
+        for (let side = 0; side < 4; side++) {
+            const angle = (side * Math.PI) / 2;
+            for (let i = 0; i < 6; i++) {
+                const offset = -0.43 + i * 0.172;
+                const local = new THREE.Vector3(offset, subH / 2 + 0.018, 0.85);
+                local.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+                dummy.position.copy(local);
+                dummy.rotation.set(0, angle, 0);
+                dummy.updateMatrix();
+                capInst.setMatrixAt(cIdx++, dummy.matrix);
+            }
+        }
+        rig.add(capInst);
+
+        // =========================================================================
+        // 3. Brushed-Titanium IHS + Exposed Neural Silicon Core
+        // =========================================================================
+        const ihsOuter = createRoundedShape(1.4, 1.4, 0.1);
+        const ihsHole = createRoundedShape(0.82, 0.82, 0.06);
+        ihsOuter.holes.push(ihsHole);
+        const ihsGeo = trackGeo(
+            new THREE.ExtrudeGeometry(ihsOuter, {
+                depth: 0.115,
+                bevelEnabled: true,
+                bevelThickness: 0.018,
+                bevelSize: 0.018,
+                bevelSegments: 2,
+                curveSegments: 6,
+            }),
+        );
+        ihsGeo.rotateX(-Math.PI / 2);
+        const ihsMesh = new THREE.Mesh(ihsGeo, titaniumMat);
+        ihsMesh.position.y = subH / 2 + 0.01;
+        rig.add(ihsMesh);
+
+        const windowOuter = createRoundedShape(0.86, 0.86, 0.065);
+        const windowInner = createRoundedShape(0.79, 0.79, 0.05);
+        windowOuter.holes.push(windowInner);
+        const windowCollarGeo = trackGeo(
+            new THREE.ExtrudeGeometry(windowOuter, {
+                depth: 0.025,
+                bevelEnabled: false,
+                curveSegments: 6,
+            }),
+        );
+        windowCollarGeo.rotateX(-Math.PI / 2);
+        const windowCollar = new THREE.Mesh(windowCollarGeo, emeraldEmissiveMat);
+        windowCollar.position.y = subH / 2 + 0.12;
+        rig.add(windowCollar);
+
+        const screwGeo = trackGeo(new THREE.CylinderGeometry(0.034, 0.034, 0.024, 6));
+        [
+            [-0.55, 0.55],
+            [0.55, 0.55],
+            [-0.55, -0.55],
+            [0.55, -0.55],
+        ].forEach(([sx, sz]) => {
+            const screw = new THREE.Mesh(screwGeo, silverMat);
+            screw.position.set(sx, subH / 2 + 0.14, sz);
+            rig.add(screw);
+        });
+
+        const dieCanvas = document.createElement("canvas");
+        dieCanvas.width = 256;
+        dieCanvas.height = 256;
+        const dctx = dieCanvas.getContext("2d")!;
+        dctx.fillStyle = "#030c08";
+        dctx.fillRect(0, 0, 256, 256);
+        dctx.strokeStyle = "#44f688";
+        dctx.lineWidth = 4;
+        dctx.strokeRect(8, 8, 240, 240);
+        for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+                const x = 22 + c * 54;
+                const y = 22 + r * 54;
+                const active = (r + c) % 2 === 0;
+                dctx.fillStyle = active ? "rgba(68, 246, 136, 0.42)" : "rgba(255, 255, 255, 0.08)";
+                dctx.fillRect(x, y, 46, 46);
+                dctx.strokeStyle = active ? "#44f688" : "rgba(255, 255, 255, 0.25)";
+                dctx.lineWidth = 1.5;
+                dctx.strokeRect(x, y, 46, 46);
+                dctx.fillStyle = "#ffffff";
+                dctx.fillRect(x + 19, y + 19, 8, 8);
+            }
+        }
+
+        const dieTex = trackTex(new THREE.CanvasTexture(dieCanvas));
+        dieTex.colorSpace = THREE.SRGBColorSpace;
+        const dieBody = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.74, 0.052, 0.74)),
+            trackMat(
+                new THREE.MeshStandardMaterial({
+                    map: dieTex,
+                    emissiveMap: dieTex,
+                    emissive: 0x44f688,
+                    emissiveIntensity: 0.75,
+                    roughness: 0.2,
+                    metalness: 0.35,
+                }),
+            ),
+        );
+        dieBody.position.y = subH / 2 + 0.04;
+        rig.add(dieBody);
+
+        const crystalCover = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.78, 0.02, 0.78)),
+            crystalLensMat,
+        );
+        crystalCover.position.y = subH / 2 + 0.086;
+        rig.add(crystalCover);
+
+        // =========================================================================
+        // 4. Floating Neural Crystal Core + 3 Holographic Pillars (Software / AI / Sec)
+        // =========================================================================
+        const haloGroup = new THREE.Group();
+        haloGroup.position.y = 0.28;
+        rig.add(haloGroup);
+
+        // Central mini hovering neural core above the die
+        const floatingCore = new THREE.Mesh(
+            trackGeo(new THREE.OctahedronGeometry(0.16, 0)),
+            emeraldEmissiveMat,
+        );
+        floatingCore.position.y = 0.22;
+        haloGroup.add(floatingCore);
+
+        const outerRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(1.48, 0.011, 8, 56)),
+            emeraldEmissiveMat,
+        );
+        outerRing.rotation.x = Math.PI / 2;
+        haloGroup.add(outerRing);
+
+        const innerRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(1.12, 0.008, 8, 48)),
+            whiteTrimMat,
+        );
+        innerRing.rotation.set(Math.PI / 2 + 0.16, 0.12, 0);
+        haloGroup.add(innerRing);
+
+        // Helpers to render 3 unmistakable holographic HUD textures (Software, AI, Cybersec)
+        type PillarKind = "code" | "ai" | "sec";
+
+        const drawHoloPanel = (
+            ctx: CanvasRenderingContext2D,
+            kind: PillarKind,
+            burst: boolean,
+        ) => {
+            const W = 288;
+            const H = 192;
+            ctx.clearRect(0, 0, W, H);
+
+            // Translucent dark terminal glass backdrop
+            ctx.fillStyle = "rgba(4, 12, 9, 0.9)";
+            ctx.beginPath();
+            ctx.roundRect(4, 4, W - 8, H - 8, 14);
+            ctx.fill();
+
+            ctx.strokeStyle = burst ? "#ffffff" : "#44f688";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Header bar
+            ctx.fillStyle = "rgba(68, 246, 136, 0.14)";
+            ctx.fillRect(6, 6, W - 12, 34);
+            ctx.fillStyle = "#44f688";
+            ctx.fillRect(6, 39, W - 12, 2);
+
+            // Traffic dots
+            ["#ff5f56", "#ffbd2e", "#27c93f"].forEach((dot, di) => {
+                ctx.fillStyle = dot;
+                ctx.beginPath();
+                ctx.arc(22 + di * 13, 23, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.font = "bold 14px monospace";
+            ctx.fillStyle = "#ffffff";
+
+            if (kind === "code") {
+                ctx.fillText("DEV // FULL_STACK", 70, 27);
+
+                // Bold </> emblem
+                ctx.font = "bold 36px monospace";
+                ctx.fillStyle = "#44f688";
+                ctx.fillText("</>", 24, 96);
+
+                // Crisp code lines
+                ctx.font = "bold 15px monospace";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText("const arch = {", 108, 78);
+                ctx.fillStyle = "#86efac";
+                ctx.fillText("  stack: 'TS/React',", 108, 102);
+                ctx.fillStyle = "#44f688";
+                ctx.fillText(burst ? "  deploy: 200 OK" : "  scale: 'GLOBAL'", 108, 126);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText("};", 108, 150);
+
+                ctx.fillStyle = "rgba(68, 246, 136, 0.7)";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText("> BUILD: PASSING", 24, 174);
+            } else if (kind === "ai") {
+                ctx.fillText("AI // NEURAL_NET", 70, 27);
+
+                // Mini Neural Network Graph (3 layers: 3 -> 4 -> 2)
+                const layers = [
+                    [
+                        [34, 72],
+                        [34, 106],
+                        [34, 140],
+                    ],
+                    [
+                        [96, 62],
+                        [96, 91],
+                        [96, 120],
+                        [96, 149],
+                    ],
+                    [
+                        [156, 86],
+                        [156, 124],
+                    ],
+                ];
+
+                ctx.strokeStyle = burst ? "rgba(255,255,255,0.65)" : "rgba(68, 246, 136, 0.45)";
+                ctx.lineWidth = 1.6;
+                for (let l = 0; l < layers.length - 1; l++) {
+                    for (const [x1, y1] of layers[l]) {
+                        for (const [x2, y2] of layers[l + 1]) {
+                            ctx.beginPath();
+                            ctx.moveTo(x1, y1);
+                            ctx.lineTo(x2, y2);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                for (let l = 0; l < layers.length; l++) {
+                    for (const [nx, ny] of layers[l]) {
+                        ctx.fillStyle = l === 1 ? "#ffffff" : "#44f688";
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // AI Metrics
+                ctx.font = "bold 15px monospace";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText("TENSOR_CORE", 180, 82);
+                ctx.fillStyle = "#44f688";
+                ctx.font = "bold 20px monospace";
+                ctx.fillText("99.4%", 182, 114);
+                ctx.fillStyle = "#86efac";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText(burst ? "INFER: 2ms" : "ML_PIPELINE", 182, 140);
+                ctx.fillStyle = "rgba(68, 246, 136, 0.75)";
+                ctx.fillText("> GPU: ACTIVE", 24, 174);
+            } else {
+                ctx.fillText("SEC // ZERO_TRUST", 70, 27);
+
+                // Vector Shield + Lock Symbol
+                ctx.save();
+                ctx.strokeStyle = "#44f688";
+                ctx.fillStyle = "rgba(68, 246, 136, 0.16)";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(60, 60);
+                ctx.lineTo(94, 72);
+                ctx.lineTo(94, 106);
+                ctx.quadraticCurveTo(94, 134, 60, 148);
+                ctx.quadraticCurveTo(26, 134, 26, 106);
+                ctx.lineTo(26, 72);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Inner padlock
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(60, 92, 9, Math.PI, 0);
+                ctx.stroke();
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(48, 92, 24, 20);
+                ctx.fillStyle = "#041209";
+                ctx.beginPath();
+                ctx.arc(60, 102, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Security status readout
+                ctx.font = "bold 15px monospace";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText("TLS 1.3 // AES", 116, 86);
+                ctx.fillStyle = "#44f688";
+                ctx.fillText(burst ? "VERIFIED [OK]" : "FIREWALL: ON", 116, 114);
+                ctx.fillStyle = "#86efac";
+                ctx.font = "bold 14px monospace";
+                ctx.fillText("0 VULNS FOUND", 116, 142);
+                ctx.fillStyle = "rgba(68, 246, 136, 0.75)";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText("> AUDIT: SECURE", 24, 174);
+            }
+        };
+
+        const pillarSpecs: { kind: PillarKind; angle: number; height: number }[] = [
+            { kind: "code", angle: 0.35, height: 0.56 },
+            { kind: "ai", angle: 0.35 + (Math.PI * 2) / 3, height: 0.66 },
+            { kind: "sec", angle: 0.35 + (Math.PI * 4) / 3, height: 0.56 },
+        ];
+
+        const holoOrbitGroup = new THREE.Group();
+        haloGroup.add(holoOrbitGroup);
+
+        const holoRadius = 1.48;
+        const beamPositions: number[] = [];
+        const panelUpdaters: ((burst: boolean) => void)[] = [];
+
+        const panelFrameShape = createRoundedShape(0.9, 0.6, 0.045);
+        const panelFrameGeo = trackGeo(
+            new THREE.ExtrudeGeometry(panelFrameShape, {
+                depth: 0.014,
+                bevelEnabled: true,
+                bevelThickness: 0.004,
+                bevelSize: 0.004,
+                bevelSegments: 2,
+                curveSegments: 6,
+            }),
+        );
+        panelFrameGeo.center();
+        const panelFaceGeo = trackGeo(new THREE.PlaneGeometry(0.86, 0.57));
+
+        pillarSpecs.forEach(({ kind, angle, height: py }) => {
+            const px = Math.cos(angle) * holoRadius;
+            const pz = Math.sin(angle) * holoRadius;
+
+            const panelHolder = new THREE.Group();
+            panelHolder.position.set(px, py, pz);
+            // Face outward from center so all 3 are readable around the 360° orbit
+            panelHolder.lookAt(px * 2, py * 0.9, pz * 2);
+            holoOrbitGroup.add(panelHolder);
+
+            // Thin metallic backing rim + crisp double-sided HUD canvas
+            const backing = new THREE.Mesh(
+                panelFrameGeo,
+                trackMat(
+                    new THREE.MeshStandardMaterial({
+                        color: 0x09110d,
+                        transparent: true,
+                        opacity: 0.55,
+                        roughness: 0.3,
+                        metalness: 0.5,
+                    }),
+                ),
+            );
+            panelHolder.add(backing);
+
+            const pCanvas = document.createElement("canvas");
+            pCanvas.width = 432;
+            pCanvas.height = 288;
+            const pCtx = pCanvas.getContext("2d")!;
+            pCtx.setTransform(1.5, 0, 0, 1.5, 0, 0);
+            const pTex = trackTex(new THREE.CanvasTexture(pCanvas));
+            pTex.colorSpace = THREE.SRGBColorSpace;
+            pTex.anisotropy = maxAniso;
+
+            let lastBurstState = false;
+            drawHoloPanel(pCtx, kind, false);
+            pTex.needsUpdate = true;
+
+            panelUpdaters.push((burst: boolean) => {
+                if (lastBurstState === burst) return;
+                lastBurstState = burst;
+                drawHoloPanel(pCtx, kind, burst);
+                pTex.needsUpdate = true;
+            });
+
+            const holoMat = trackMat(
+                new THREE.MeshBasicMaterial({
+                    map: pTex,
+                    transparent: true,
+                    side: THREE.DoubleSide,
+                }),
+            );
+
+            // Front & subtle back face so reading from behind isn't mirrored
+            const frontFace = new THREE.Mesh(panelFaceGeo, holoMat);
+            frontFace.position.z = 0.015;
+            panelHolder.add(frontFace);
+
+            const backFace = new THREE.Mesh(panelFaceGeo, holoMat);
+            backFace.position.z = -0.015;
+            backFace.rotation.y = Math.PI;
+            panelHolder.add(backFace);
+
+            // Uplink beam coordinates from central floatingCore (0, 0.22, 0) to panel bottom edge
+            beamPositions.push(0, 0.22, 0, px, py - 0.28, pz);
+        });
+
+        // Single LineSegments for all 3 luminous uplink beams
+        const beamGeo = trackGeo(new THREE.BufferGeometry());
+        beamGeo.setAttribute("position", new THREE.Float32BufferAttribute(beamPositions, 3));
+        const beamMat = trackMat(
+            new THREE.LineBasicMaterial({
+                color: 0x44f688,
+                transparent: true,
+                opacity: 0.52,
+            }),
+        );
+        const beamLines = new THREE.LineSegments(beamGeo, beamMat);
+        holoOrbitGroup.add(beamLines);
+
+        // Interactive click/tap burst ("OVERCLOCK / SYNC")
+        let burstUntil = 0;
+        let downPos = { x: 0, y: 0 };
+        const onPointerDown = (e: PointerEvent) => {
+            downPos = { x: e.clientX, y: e.clientY };
+        };
+        const onPointerUp = (e: PointerEvent) => {
+            if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
+                burstUntil = performance.now() + 1600;
+            }
+        };
+        canvas.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("pointerup", onPointerUp);
+
+        if (loaderEl) {
+            loaderEl.style.opacity = "0";
+            setTimeout(() => {
+                loaderEl.style.display = "none";
+            }, 300);
+        }
+
+        // Loop & Observers (throttled idle, pauses off-screen, 60fps when dragging)
+        let isVisible = true;
+        let isInteracting = false;
+        let activeDampingFrames = 0;
+        let animRaf = 0;
+        let lastStepTime = performance.now();
+        let lastIdlePaint = 0;
+        const idleIntervalMs = isMobile ? 55 : 28;
+
+        controls.addEventListener("start", () => {
+            isInteracting = true;
+        });
+        controls.addEventListener("end", () => {
+            isInteracting = false;
+            activeDampingFrames = 26;
+        });
+        controls.addEventListener("change", () => {
+            if (isUpdatingControls) return;
+            activeDampingFrames = Math.max(activeDampingFrames, 14);
+        });
+
+        const intersectionObserver = new IntersectionObserver(
+            (entries) => {
+                isVisible = entries[0]?.isIntersecting ?? true;
+            },
+            { threshold: 0.05 },
+        );
+        intersectionObserver.observe(container);
+
+        const resizeObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const { width: w, height: h } = entry.contentRect;
+                if (w > 0 && h > 0) {
+                    fitCameraToContainer(w, h);
+                    renderer.setSize(w, h, false);
+                    renderer.render(scene, camera);
+                }
+            }
+        });
+        resizeObserver.observe(container);
+
+        renderer.render(scene, camera);
+
+        const animate = (now: number) => {
+            animRaf = requestAnimationFrame(animate);
+            if (!isVisible || isDisposed) return;
+
+            isUpdatingControls = true;
+            const controlsMoved = controls.update();
+            isUpdatingControls = false;
+
+            const dragging = isInteracting || activeDampingFrames > 0 || controlsMoved;
+            if (!dragging && now - lastIdlePaint < idleIntervalMs) {
+                return;
+            }
+
+            const dt = Math.min(0.1, (now - lastStepTime) / 1000);
+            lastStepTime = now;
+            lastIdlePaint = now;
+
+            const isBurst = now < burstUntil;
+            const spinMult = isBurst ? 2.8 : 1.0;
+
+            for (const upd of panelUpdaters) upd(isBurst);
+
+            const t = now * 0.0014;
+            rig.position.y = -0.1 + Math.sin(t) * 0.035;
+            outerRing.rotation.z += dt * 0.3 * spinMult;
+            innerRing.rotation.z -= dt * 0.4 * spinMult;
+            holoOrbitGroup.rotation.y += dt * 0.16 * spinMult;
+            floatingCore.rotation.y -= dt * 0.7 * spinMult;
+            floatingCore.rotation.x = Math.sin(t * 1.4) * 0.2;
+
+            beamMat.opacity = isBurst ? 0.85 : 0.48;
+            emeraldEmissiveMat.emissiveIntensity = isBurst
+                ? 1.45
+                : 0.82 + Math.sin(t * 2.2) * 0.18;
+
+            if (activeDampingFrames > 0) activeDampingFrames--;
+            renderer.render(scene, camera);
+        };
+
+        const onContextLost = (e: Event) => {
+            e.preventDefault();
+            cancelAnimationFrame(animRaf);
+        };
+        canvas.addEventListener("webglcontextlost", onContextLost);
+
+        animRaf = requestAnimationFrame(animate);
+
+        cleanupFn = () => {
+            isDisposed = true;
+            cancelAnimationFrame(animRaf);
+            resizeObserver.disconnect();
+            intersectionObserver.disconnect();
+            canvas.removeEventListener("webglcontextlost", onContextLost);
+            canvas.removeEventListener("pointerdown", onPointerDown);
+            window.removeEventListener("pointerup", onPointerUp);
+            controls.dispose();
+            disposableGeometries.forEach((g) => g.dispose());
+            disposableMaterials.forEach((m) => m.dispose());
+            disposableTextures.forEach((t) => t.dispose());
+            envTexture.dispose();
+            renderer.dispose();
+        };
+
+        window.addEventListener(
+            "pagehide",
+            () => {
+                cleanupFn?.();
+            },
+            { once: true },
+        );
+    }
+
+    function initCyberCore() {
+        document.querySelectorAll<HTMLElement>("[data-cyber-core]").forEach((container) => {
+            if (container.dataset.initialized === "true") return;
+            container.dataset.initialized = "true";
+            requestAnimationFrame(() => {
+                void mountCyberCore(container);
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", initCyberCore);
+    if (document.readyState !== "loading") {
+        initCyberCore();
+    }
+</script>

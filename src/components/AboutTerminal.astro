@@ -1,0 +1,401 @@
+---
+interface Props {
+    lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
+
+const copy =
+    lang === "es"
+        ? {
+              title: "sebastian@arch:~/perfil — whoami.sh",
+              placeholder: "escribe 'help', 'whoami', 'stack', 'sec', 'ai'...",
+              hint: "CLIC O ESCRIBE",
+              commands: [
+                  { id: "whoami", label: "$ whoami" },
+                  { id: "stack", label: "$ stack --top" },
+                  { id: "sec", label: "$ sec --audit" },
+                  { id: "ai", label: "$ ai --models" },
+              ],
+          }
+        : {
+              title: "sebastian@arch:~/profile — whoami.sh",
+              placeholder: "type 'help', 'whoami', 'stack', 'sec', 'ai'...",
+              hint: "CLICK OR TYPE",
+              commands: [
+                  { id: "whoami", label: "$ whoami" },
+                  { id: "stack", label: "$ stack --top" },
+                  { id: "sec", label: "$ sec --audit" },
+                  { id: "ai", label: "$ ai --models" },
+              ],
+          };
+---
+
+<div
+    class="bg-card h-full min-h-[360px] flex flex-col overflow-hidden group/term"
+    data-about-terminal
+    data-lang={lang}
+>
+    <!-- Terminal Header -->
+    <div
+        class="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-white/[0.02]"
+    >
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="flex gap-1.5 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+            </div>
+            <span
+                class="text-[11px] font-mono text-[var(--acc-primary)] truncate tracking-wider"
+            >
+                {copy.title}
+            </span>
+        </div>
+        <span
+            class="hidden sm:inline-block text-[10px] font-mono text-slate-500 uppercase tracking-widest shrink-0"
+        >
+            {copy.hint}
+        </span>
+    </div>
+
+    <!-- Clickable Command Bar -->
+    <div
+        class="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-white/5 bg-black/40"
+        role="tablist"
+    >
+        {
+            copy.commands.map((cmd, idx) => (
+                <button
+                    type="button"
+                    data-term-cmd={cmd.id}
+                    class={`term-cmd-btn px-2.5 py-1 rounded-sm font-mono text-[11px] font-bold transition-all cursor-pointer border ${
+                        idx === 0
+                            ? "bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                            : "bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                    }`}
+                >
+                    {cmd.label}
+                </button>
+            ))
+        }
+    </div>
+
+    <!-- Output Screen -->
+    <div
+        data-term-output
+        class="flex-1 p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-300 overflow-y-auto space-y-2.5 bg-[#040806]/90"
+    >
+        {
+            lang === "es" ? (
+                <>
+                    <div class="text-[var(--acc-primary)] font-bold">
+                        $ whoami --verbose
+                    </div>
+                    <div class="grid grid-cols-[100px_1fr] gap-y-1 gap-x-2 text-xs">
+                        <span class="text-slate-500">DEV:</span>
+                        <span class="text-white font-semibold">Sebastian Zhunaula</span>
+                        <span class="text-slate-500">ROL:</span>
+                        <span class="text-slate-200">Full-Stack Web Architect</span>
+                        <span class="text-slate-500">ÁREAS:</span>
+                        <span class="text-[var(--acc-primary)]">Web · Ciberseguridad · Data/IA</span>
+                        <span class="text-slate-500">ORIGEN:</span>
+                        <span class="text-slate-200">Ecuador (Remoto Global)</span>
+                        <span class="text-slate-500">ESTADO:</span>
+                        <span class="text-[#44f688] font-bold">[ONLINE] Listo para construir</span>
+                    </div>
+                    <div class="pt-2 border-t border-white/5 text-[var(--acc-primary)] font-bold">
+                        $ stack --summary
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Frontend (TS / React / Astro)</span>
+                            <span class="text-[#44f688]">[█████████░] 95%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Backend & APIs (Node / Python)</span>
+                            <span class="text-[#44f688]">[█████████░] 90%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Sec & IA (OWASP / ML / Prompts)</span>
+                            <span class="text-[#44f688]">[████████░░] 86%</span>
+                        </div>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <div class="text-[var(--acc-primary)] font-bold">
+                        $ whoami --verbose
+                    </div>
+                    <div class="grid grid-cols-[100px_1fr] gap-y-1 gap-x-2 text-xs">
+                        <span class="text-slate-500">DEV:</span>
+                        <span class="text-white font-semibold">Sebastian Zhunaula</span>
+                        <span class="text-slate-500">ROLE:</span>
+                        <span class="text-slate-200">Full-Stack Web Architect</span>
+                        <span class="text-slate-500">FOCUS:</span>
+                        <span class="text-[var(--acc-primary)]">Web · Cybersecurity · Data/AI</span>
+                        <span class="text-slate-500">BASE:</span>
+                        <span class="text-slate-200">Ecuador (Global Remote)</span>
+                        <span class="text-slate-500">STATUS:</span>
+                        <span class="text-[#44f688] font-bold">[ONLINE] Ready to build</span>
+                    </div>
+                    <div class="pt-2 border-t border-white/5 text-[var(--acc-primary)] font-bold">
+                        $ stack --summary
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Frontend (TS / React / Astro)</span>
+                            <span class="text-[#44f688]">[█████████░] 95%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Backend & APIs (Node / Python)</span>
+                            <span class="text-[#44f688]">[█████████░] 90%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-300">Sec & AI (OWASP / ML / Prompts)</span>
+                            <span class="text-[#44f688]">[████████░░] 86%</span>
+                        </div>
+                    </div>
+                </>
+            )
+        }
+    </div>
+
+    <!-- Interactive CLI Input Prompt -->
+    <form
+        data-term-form
+        class="flex items-center gap-2 px-4 py-2.5 border-t border-white/10 bg-black/70 font-mono text-xs"
+    >
+        <span class="text-[var(--acc-primary)] font-bold shrink-0">sebastian@dev:~$</span>
+        <input
+            type="text"
+            data-term-input
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={copy.placeholder}
+            aria-label="Terminal command"
+            class="w-full bg-transparent text-white placeholder:text-slate-600 focus:outline-none"
+        />
+    </form>
+</div>
+
+<script>
+    const OUTPUTS: Record<"es" | "en", Record<string, string>> = {
+        es: {
+            whoami: `
+                <div class="text-[var(--acc-primary)] font-bold">$ whoami --verbose</div>
+                <div class="grid grid-cols-[100px_1fr] gap-y-1 gap-x-2 text-xs">
+                    <span class="text-slate-500">DEV:</span>
+                    <span class="text-white font-semibold">Sebastian Zhunaula</span>
+                    <span class="text-slate-500">ROL:</span>
+                    <span class="text-slate-200">Full-Stack Web Architect</span>
+                    <span class="text-slate-500">ÁREAS:</span>
+                    <span class="text-[var(--acc-primary)]">Web · Ciberseguridad · Data/IA</span>
+                    <span class="text-slate-500">ORIGEN:</span>
+                    <span class="text-slate-200">Ecuador (Remoto Global)</span>
+                    <span class="text-slate-500">ESTADO:</span>
+                    <span class="text-[#44f688] font-bold">[ONLINE] Listo para construir</span>
+                </div>
+                <div class="pt-2 border-t border-white/5 text-slate-400 text-xs">
+                    > Código limpio, arquitectura segura y soluciones orientadas a rendimiento.
+                </div>
+            `,
+            stack: `
+                <div class="text-[var(--acc-primary)] font-bold">$ stack --top</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">TypeScript · React · Astro</span>
+                        <span class="text-[#44f688]">[█████████░] 95%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">Node.js · Python · Go · PHP</span>
+                        <span class="text-[#44f688]">[█████████░] 90%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">PostgreSQL · MongoDB · Docker</span>
+                        <span class="text-[#44f688]">[████████░░] 88%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">TailwindCSS · Next.js · Git</span>
+                        <span class="text-[#44f688]">[█████████░] 92%</span>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-white/5 text-slate-400 text-xs">
+                    > 30+ tecnologías en producción listadas abajo.
+                </div>
+            `,
+            sec: `
+                <div class="text-[var(--acc-primary)] font-bold">$ sec --audit</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="text-[#44f688]">[OK] OWASP Top 10 hardening & secure auth</div>
+                    <div class="text-slate-200">[TOOL] Kali Linux · REMnux · Nessus · OpenVAS · Snort</div>
+                    <div class="text-slate-200">[NET] TLS 1.3 · Zero-Trust · Validación de APIs</div>
+                    <div class="text-white font-semibold pt-1">> STATUS: 0 vulnerabilidades críticas</div>
+                </div>
+            `,
+            ai: `
+                <div class="text-[var(--acc-primary)] font-bold">$ ai --models</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="text-white font-semibold">[CORE] Ciencia de Datos & Modelos Predictivos</div>
+                    <div class="text-slate-200">[LIBS] Pandas · NumPy · Scikit-learn · SciPy · Plotly</div>
+                    <div class="text-[#44f688]">[AI] Ingeniería de Prompts & Flujos Automatizados</div>
+                    <div class="text-slate-400 pt-1">> GPU_PIPELINE: READY · ACCURACY: 99.4%</div>
+                </div>
+            `,
+            help: `
+                <div class="text-[var(--acc-primary)] font-bold">$ help</div>
+                <div class="text-xs text-slate-300 space-y-1">
+                    <div>Comandos disponibles: <span class="text-white">whoami</span>, <span class="text-white">stack</span>, <span class="text-white">sec</span>, <span class="text-white">ai</span>, <span class="text-white">clear</span></div>
+                    <div class="text-slate-500">Haz clic en cualquier botón arriba o escríbelo aquí abajo.</div>
+                </div>
+            `,
+        },
+        en: {
+            whoami: `
+                <div class="text-[var(--acc-primary)] font-bold">$ whoami --verbose</div>
+                <div class="grid grid-cols-[100px_1fr] gap-y-1 gap-x-2 text-xs">
+                    <span class="text-slate-500">DEV:</span>
+                    <span class="text-white font-semibold">Sebastian Zhunaula</span>
+                    <span class="text-slate-500">ROLE:</span>
+                    <span class="text-slate-200">Full-Stack Web Architect</span>
+                    <span class="text-slate-500">FOCUS:</span>
+                    <span class="text-[var(--acc-primary)]">Web · Cybersecurity · Data/AI</span>
+                    <span class="text-slate-500">BASE:</span>
+                    <span class="text-slate-200">Ecuador (Global Remote)</span>
+                    <span class="text-slate-500">STATUS:</span>
+                    <span class="text-[#44f688] font-bold">[ONLINE] Ready to build</span>
+                </div>
+                <div class="pt-2 border-t border-white/5 text-slate-400 text-xs">
+                    > Clean code, security by design, and high-performance engineering.
+                </div>
+            `,
+            stack: `
+                <div class="text-[var(--acc-primary)] font-bold">$ stack --top</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">TypeScript · React · Astro</span>
+                        <span class="text-[#44f688]">[█████████░] 95%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">Node.js · Python · Go · PHP</span>
+                        <span class="text-[#44f688]">[█████████░] 90%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">PostgreSQL · MongoDB · Docker</span>
+                        <span class="text-[#44f688]">[████████░░] 88%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200">TailwindCSS · Next.js · Git</span>
+                        <span class="text-[#44f688]">[█████████░] 92%</span>
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-white/5 text-slate-400 text-xs">
+                    > 30+ production technologies listed below.
+                </div>
+            `,
+            sec: `
+                <div class="text-[var(--acc-primary)] font-bold">$ sec --audit</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="text-[#44f688]">[OK] OWASP Top 10 hardening & secure auth</div>
+                    <div class="text-slate-200">[TOOL] Kali Linux · REMnux · Nessus · OpenVAS · Snort</div>
+                    <div class="text-slate-200">[NET] TLS 1.3 · Zero-Trust · API Security</div>
+                    <div class="text-white font-semibold pt-1">> STATUS: 0 critical vulnerabilities</div>
+                </div>
+            `,
+            ai: `
+                <div class="text-[var(--acc-primary)] font-bold">$ ai --models</div>
+                <div class="space-y-1.5 text-xs">
+                    <div class="text-white font-semibold">[CORE] Data Science & Predictive Modeling</div>
+                    <div class="text-slate-200">[LIBS] Pandas · NumPy · Scikit-learn · SciPy · Plotly</div>
+                    <div class="text-[#44f688]">[AI] Prompt Engineering & Intelligent Workflows</div>
+                    <div class="text-slate-400 pt-1">> GPU_PIPELINE: READY · ACCURACY: 99.4%</div>
+                </div>
+            `,
+            help: `
+                <div class="text-[var(--acc-primary)] font-bold">$ help</div>
+                <div class="text-xs text-slate-300 space-y-1">
+                    <div>Available commands: <span class="text-white">whoami</span>, <span class="text-white">stack</span>, <span class="text-white">sec</span>, <span class="text-white">ai</span>, <span class="text-white">clear</span></div>
+                    <div class="text-slate-500">Click any preset button above or type below.</div>
+                </div>
+            `,
+        },
+    };
+
+    function setupAboutTerminal(root: HTMLElement) {
+        if (root.dataset.initialized === "true") return;
+        root.dataset.initialized = "true";
+
+        const lang = (root.dataset.lang === "en" ? "en" : "es") as "es" | "en";
+        const outputEl = root.querySelector<HTMLElement>("[data-term-output]");
+        const form = root.querySelector<HTMLFormElement>("[data-term-form]");
+        const input = root.querySelector<HTMLInputElement>("[data-term-input]");
+        const buttons = root.querySelectorAll<HTMLButtonElement>("[data-term-cmd]");
+        if (!outputEl) return;
+
+        const activeClasses = [
+            "bg-[var(--acc-primary)]",
+            "text-black",
+            "border-black",
+            "shadow-[2px_2px_0px_rgba(255,255,255,0.9)]",
+        ];
+        const idleClasses = [
+            "bg-white/5",
+            "text-slate-300",
+            "border-white/10",
+            "hover:border-[var(--acc-primary)]/60",
+            "hover:text-[var(--acc-primary)]",
+        ];
+
+        const setActiveButton = (cmdKey: string) => {
+            buttons.forEach((btn) => {
+                const isMatch = btn.dataset.termCmd === cmdKey;
+                btn.classList.remove(...(isMatch ? idleClasses : activeClasses));
+                btn.classList.add(...(isMatch ? activeClasses : idleClasses));
+            });
+        };
+
+        const runCommand = (raw: string) => {
+            const normalized = raw.trim().toLowerCase().split(/\s+/)[0] || "";
+            if (!normalized) return;
+
+            if (normalized === "clear" || normalized === "cls") {
+                outputEl.innerHTML = `<div class="text-slate-500 text-xs">$ clear -> ${lang === "es" ? "pantalla limpia. Escribe 'help'." : "screen cleared. Type 'help'."}</div>`;
+                setActiveButton("");
+                return;
+            }
+
+            const dict = OUTPUTS[lang];
+            if (dict[normalized]) {
+                outputEl.innerHTML = dict[normalized];
+                setActiveButton(normalized);
+            } else {
+                const safeCmd = normalized.replace(/[<>&"']/g, "");
+                outputEl.innerHTML = `<div class="text-red-400 text-xs">${
+                    lang === "es"
+                        ? `bash: '${safeCmd}' no reconocido. Prueba: whoami, stack, sec, ai, help`
+                        : `bash: '${safeCmd}' not found. Try: whoami, stack, sec, ai, help`
+                }</div>`;
+                setActiveButton("");
+            }
+        };
+
+        buttons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const cmd = btn.dataset.termCmd || "whoami";
+                runCommand(cmd);
+            });
+        });
+
+        form?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!input) return;
+            runCommand(input.value);
+            input.value = "";
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll<HTMLElement>("[data-about-terminal]").forEach(setupAboutTerminal);
+    });
+    document.querySelectorAll<HTMLElement>("[data-about-terminal]").forEach(setupAboutTerminal);
+</script>

@@ -33,6 +33,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
 
 <script>
     import type * as THREE from "three";
+    import { computeFitDistance, createStudioEnvTexture } from "../utils/threeStudioEnv";
 
     function initServerGraph(container: HTMLElement) {
         if (container.dataset.initialized === "true") return;
@@ -49,10 +50,9 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
         const bootThree = async () => {
             if (isDisposed) return;
 
-            const [{ ...THREE }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+            const [{ ...THREE }, { OrbitControls }] = await Promise.all([
                 import("three"),
                 import("three/examples/jsm/controls/OrbitControls.js"),
-                import("three/examples/jsm/environments/RoomEnvironment.js"),
             ]);
 
             if (isDisposed) return;
@@ -90,6 +90,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             const controls = new OrbitControls(camera, canvas);
             controls.enableDamping = true;
             controls.dampingFactor = 0.08;
+            controls.rotateSpeed = isMobile ? 0.78 : 0.92;
             controls.enableZoom = false;
             controls.enablePan = false;
             controls.autoRotate = false;
@@ -107,10 +108,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
                 camera.fov = baseFov;
                 camera.updateProjectionMatrix();
 
-                const vHalfRad = THREE.MathUtils.degToRad(baseFov / 2);
-                const hHalfRad = Math.atan(Math.tan(vHalfRad) * aspect);
-                const minSin = Math.sin(Math.min(vHalfRad, hHalfRad));
-                const fitDist = (boundingRadius * 1.1) / minSin;
+                const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 1.08);
 
                 viewDir.copy(camera.position).sub(controls.target).normalize();
                 camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
@@ -130,18 +128,16 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             });
             renderer.setClearColor(0x000000, 0);
             renderer.setPixelRatio(
-                Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75),
+                Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2),
             );
             renderer.setSize(width, height, false);
             renderer.shadowMap.enabled = false;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 0.96;
+            renderer.toneMappingExposure = 0.98;
 
-            const pmrem = new THREE.PMREMGenerator(renderer);
-            const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            const envTexture = createStudioEnvTexture(THREE, renderer);
             scene.environment = envTexture;
-            scene.environmentIntensity = 0.4;
-            pmrem.dispose();
+            scene.environmentIntensity = 0.58;
 
             // Studio lighting calibrated so emerald tones stay rich and never wash out
             scene.add(new THREE.AmbientLight(0xdbeafe, 0.38));
@@ -437,13 +433,15 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             rearPsuLed.position.set(0, -0.06, -rackD / 2 - 0.006);
             rackGroup.add(rearPsuLed);
 
-            // Front Top Blade OLED Telemetry Display (320x80 CanvasTexture)
+            // Front Top Blade OLED Telemetry Display (480x120 Hi-DPI CanvasTexture)
             const oledCanvas = document.createElement("canvas");
-            oledCanvas.width = 320;
-            oledCanvas.height = 80;
+            oledCanvas.width = 480;
+            oledCanvas.height = 120;
             const octx = oledCanvas.getContext("2d")!;
+            octx.setTransform(1.5, 0, 0, 1.5, 0, 0);
             const oledTex = trackTex(new THREE.CanvasTexture(oledCanvas));
             oledTex.colorSpace = THREE.SRGBColorSpace;
+            oledTex.anisotropy = Math.min(isMobile ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
 
             let burstUntil = 0;
             let lastOledMode = "";
@@ -705,6 +703,12 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
                 renderer.render(scene, camera);
             };
 
+            const onContextLost = (e: Event) => {
+                e.preventDefault();
+                cancelAnimationFrame(animRaf);
+            };
+            canvas.addEventListener("webglcontextlost", onContextLost);
+
             animRaf = requestAnimationFrame(animate);
 
             cleanupFn = () => {
@@ -712,6 +716,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
                 cancelAnimationFrame(animRaf);
                 resizeObserver.disconnect();
                 intersectionObserver.disconnect();
+                canvas.removeEventListener("webglcontextlost", onContextLost);
                 window.removeEventListener("contact-packet-burst", onPacketBurst);
                 controls.dispose();
                 disposableGeometries.forEach((g) => g.dispose());

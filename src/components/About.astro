@@ -1,5 +1,5 @@
 ---
-import TechKeyboard3D from "./TechKeyboard3D.astro";
+import AboutTerminal from "./AboutTerminal.astro";
 
 const iconMap: Record<string, string> = {
     HTML5: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
@@ -302,12 +302,12 @@ const skillCategories = [
         <div class="container mx-auto px-6">
             <!-- Dashboard Grid -->
             <div
-                class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center max-w-6xl mx-auto"
+                class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch max-w-6xl mx-auto"
             >
                 <!-- Left Column: Bio Section -->
-                <div class="space-y-8 flex flex-col justify-center">
+                <div class="flex flex-col">
                     <div
-                        class="bg-card p-6 md:p-8 relative flex flex-col justify-between group"
+                        class="bg-card p-6 md:p-8 relative flex flex-col justify-between h-full group"
                     >
                         <div
                             class="absolute inset-0 bg-gradient-to-br from-[var(--acc-primary)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
@@ -340,20 +340,21 @@ const skillCategories = [
                         <p
                             class="text-slate-400 text-sm md:text-base leading-relaxed mb-8 relative z-10"
                         >
-                            Soy desarrollador Full-stack con experiencia en la
-                            creación de aplicaciones web modernas y eficientes
-                            utilizando JavaScript, React y Astro. Me enfoco en
-                            buenas prácticas de desarrollo, rendimiento y una
-                            experiencia de usuario sólida tanto en frontend como
-                            en backend. Cuento con conocimientos en
-                            ciberseguridad aplicados a la protección de sistemas
-                            y aplicaciones, integrando principios de seguridad
-                            desde el diseño hasta la implementación. Además,
-                            desarrollo proyectos en ciencia de datos e
-                            inteligencia artificial, con énfasis en modelos
-                            predictivos e ingeniería de prompts, integrando
-                            estas áreas para construir soluciones tecnológicas
-                            completas, seguras e innovadoras.
+                            Soy Desarrollador Web Full-Stack con una sólida base
+                            en ciberseguridad. Inicié mi camino en la
+                            programación a los 13 años, lo que me permitió
+                            desarrollar tempranamente un pensamiento lógico y una
+                            fuerte orientación a la resolución de problemas.
+                            Tengo experiencia creando aplicaciones web modernas
+                            y eficientes con JavaScript, React y Astro, cuidando
+                            el rendimiento y la experiencia de usuario tanto en
+                            frontend como en backend, e integrando principios de
+                            seguridad desde el diseño hasta la implementación.
+                            Actualmente estudio Ciencia de Datos e Inteligencia
+                            Artificial, ampliando mis competencias para integrar
+                            análisis avanzado, modelos predictivos,
+                            automatización e ingeniería de prompts en soluciones
+                            tecnológicas completas, seguras e innovadoras.
                         </p>
                         <!-- Download CV Button -->
                         <div class="mt-auto relative z-10 flex justify-start">
@@ -392,13 +393,9 @@ const skillCategories = [
                     </div>
                 </div>
 
-                <!-- Right Column: Interactive 3D Tech Macropad -->
-                <div
-                    class="flex items-center justify-center relative min-h-[360px] sm:min-h-[440px]"
-                >
-                    <div class="w-full max-w-xl h-[360px] sm:h-[440px] relative">
-                        <TechKeyboard3D />
-                    </div>
+                <!-- Right Column: Interactive 2D Profile Terminal -->
+                <div class="w-full h-full">
+                    <AboutTerminal lang="es" />
                 </div>
 
                 <!-- Full Width: Habilidades Especializadas -->
