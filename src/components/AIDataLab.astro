@@ -97,7 +97,7 @@ const copy =
             <button
               type="button"
               data-mode-btn="kmeans"
-              class="ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-[var(--acc-primary)]"
+              class="ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
             >
               {copy.modes.kmeans}
             </button>
@@ -588,7 +588,7 @@ const copy =
         modeButtons.forEach((b) => {
           const active = b.dataset.modeBtn === currentMode;
           b.className = active
-            ? "ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-[var(--acc-primary)]"
+            ? "ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
             : "ds-mode-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider rounded-sm border transition-all cursor-pointer bg-black/50 text-slate-300 border-white/15 hover:border-[var(--acc-primary)]/50";
         });
 
