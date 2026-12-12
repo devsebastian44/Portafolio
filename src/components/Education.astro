@@ -3,18 +3,6 @@ interface Props {
     lang?: "es" | "en";
 }
 
-interface EducationModule {
-    code: string;
-    tag: string;
-    title: string;
-    detail: string;
-}
-
-interface EducationSpec {
-    key: string;
-    value: string;
-}
-
 interface EducationItem {
     id: string;
     trackCode: string;
@@ -25,8 +13,7 @@ interface EducationItem {
     period: string;
     status: string;
     summary: string;
-    specs: EducationSpec[];
-    modules: EducationModule[];
+    details: string;
     tags: string[];
     actionLabel: string;
     actionHref: string;
@@ -41,18 +28,14 @@ const copy =
               headingAccent: "Educación",
               subtitle:
                   "Formación académica y programas de especialización técnica orientados a ingeniería y datos.",
-              recordLabel: "FICHA_ACADÉMICA",
-              modulesLabel: "MÓDULOS_&_COMPETENCIAS",
-              stackLabel: "STACK_&_HERRAMIENTAS",
+              stackLabel: "STACK",
           }
         : {
               headingPre: "My",
               headingAccent: "Education",
               subtitle:
                   "Academic background and technical specialization programs focused on engineering and data.",
-              recordLabel: "ACADEMIC_RECORD",
-              modulesLabel: "MODULES_&_COMPETENCIES",
-              stackLabel: "TOOLS_&_STACK",
+              stackLabel: "STACK",
           };
 
 const education: EducationItem[] =
@@ -68,39 +51,9 @@ const education: EducationItem[] =
                   period: "JUL 2025 -> MAR 2026",
                   status: "COMPLETADO",
                   summary:
-                      "Especialización intensiva enfocada en análisis estadístico, limpieza de datos, visualización y construcción de modelos predictivos con Python para resolver retos reales del ecosistema tecnológico.",
-                  specs: [
-                      { key: "tipo", value: "Especialización Intensiva" },
-                      { key: "modalidad", value: "100% Remoto" },
-                      { key: "metodología", value: "Retos Prácticos + EDA / ML" },
-                      { key: "entregables", value: "Alura Store, Telecom X & 2" },
-                  ],
-                  modules: [
-                      {
-                          code: "01",
-                          tag: "EDA",
-                          title: "Análisis y Estadística",
-                          detail: "Limpieza, transformación ETL y análisis exploratorio con Pandas y NumPy.",
-                      },
-                      {
-                          code: "02",
-                          tag: "VIZ",
-                          title: "Visualización de Datos",
-                          detail: "Gráficos estadísticos, correlaciones e insights con Matplotlib y Seaborn.",
-                      },
-                      {
-                          code: "03",
-                          tag: "ML",
-                          title: "Modelado Predictivo",
-                          detail: "Entrenamiento y evaluación de modelos de clasificación con Scikit-learn.",
-                      },
-                      {
-                          code: "04",
-                          tag: "LAB",
-                          title: "Retos Aplicados",
-                          detail: "Casos integrales documentados en notebooks: Alura Store, Telecom X y Telecom 2.",
-                      },
-                  ],
+                      "Especialización intensiva en Ciencia de Datos e Inteligencia Artificial orientada a la creación de soluciones basadas en datos. Desarrollé capacidades en limpieza y transformación ETL, análisis estadístico exploratorio (EDA), visualización de métricas y modelado predictivo con Python.",
+                  details:
+                      "El programa se centró en aplicar algoritmos de Machine Learning y clasificación para resolver problemas reales del ecosistema tecnológico, documentando flujos completos en Jupyter Notebook a través de retos prácticos como Alura Store, Telecom X y Telecom 2.",
                   tags: [
                       "Python",
                       "Pandas",
@@ -109,7 +62,7 @@ const education: EducationItem[] =
                       "Matplotlib",
                       "Seaborn",
                   ],
-                  actionLabel: "ver_proyectos_relacionados",
+                  actionLabel: "ver_proyectos",
                   actionHref: "#projects",
               },
           ]
@@ -124,39 +77,9 @@ const education: EducationItem[] =
                   period: "JUL 2025 -> MAR 2026",
                   status: "COMPLETED",
                   summary:
-                      "Intensive specialization focused on statistical analysis, data wrangling, visualization, and building predictive models with Python to solve real-world technology ecosystem challenges.",
-                  specs: [
-                      { key: "type", value: "Intensive Specialization" },
-                      { key: "format", value: "100% Remote" },
-                      { key: "approach", value: "Hands-on Challenges + EDA / ML" },
-                      { key: "deliverables", value: "Alura Store, Telecom X & 2" },
-                  ],
-                  modules: [
-                      {
-                          code: "01",
-                          tag: "EDA",
-                          title: "Analysis & Statistics",
-                          detail: "Data cleaning, ETL workflows, and exploratory analysis with Pandas & NumPy.",
-                      },
-                      {
-                          code: "02",
-                          tag: "VIZ",
-                          title: "Data Visualization",
-                          detail: "Statistical charts, correlations, and insights using Matplotlib & Seaborn.",
-                      },
-                      {
-                          code: "03",
-                          tag: "ML",
-                          title: "Predictive Modeling",
-                          detail: "Training and evaluating classification models with Scikit-learn.",
-                      },
-                      {
-                          code: "04",
-                          tag: "LAB",
-                          title: "Applied Challenges",
-                          detail: "End-to-end notebooks including Alura Store, Telecom X, and Telecom 2.",
-                      },
-                  ],
+                      "Intensive specialization in Data Science and Artificial Intelligence focused on building data-driven solutions. Developed strong capabilities in ETL data wrangling, exploratory statistical analysis (EDA), metric visualization, and predictive modeling with Python.",
+                  details:
+                      "The program emphasized applying Machine Learning and classification algorithms to solve real-world technology ecosystem problems, documenting end-to-end workflows in Jupyter Notebook across hands-on challenges such as Alura Store, Telecom X, and Telecom 2.",
                   tags: [
                       "Python",
                       "Pandas",
@@ -165,7 +88,7 @@ const education: EducationItem[] =
                       "Matplotlib",
                       "Seaborn",
                   ],
-                  actionLabel: "view_related_projects",
+                  actionLabel: "view_projects",
                   actionHref: "#projects",
               },
           ];
@@ -182,10 +105,10 @@ const techIcons: Record<string, string> = {
 };
 ---
 
-<section id="education" class="py-24 md:py-32 relative bg-transparent">
+<section id="education" class="py-20 md:py-28 relative bg-transparent">
     <div class="container mx-auto px-4 sm:px-6 relative z-10">
         <!-- Header -->
-        <div class="mb-14 md:mb-20 flex flex-col items-center text-center">
+        <div class="mb-12 md:mb-14 flex flex-col items-center text-center">
             <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2">
                 {copy.headingPre}{" "}
                 <span class="text-[var(--acc-primary)]">{copy.headingAccent}</span>
@@ -195,14 +118,14 @@ const techIcons: Record<string, string> = {
             </p>
         </div>
 
-        <!-- Stacked Horizontal Datasheet Records (scales cleanly for future entries) -->
-        <div class="max-w-7xl mx-auto flex flex-col gap-10">
+        <!-- Compact Stacked Education Cards (scales cleanly for future entries) -->
+        <div class="max-w-5xl mx-auto flex flex-col gap-6">
             {
                 education.map((edu) => (
                     <article class="bg-card group overflow-hidden">
-                        <!-- Top Datasheet Register Bar -->
-                        <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-3.5 border-b border-white/10 bg-black/70">
-                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 font-mono text-[11px]">
+                        <!-- Top Register Bar -->
+                        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-6 py-3 border-b border-white/10 bg-black/70">
+                            <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
                                 <span class="px-2 py-0.5 bg-[var(--acc-primary)] text-black font-bold rounded-sm border border-black shadow-[2px_2px_0px_rgba(255,255,255,0.85)]">
                                     {edu.id}
                                 </span>
@@ -215,127 +138,83 @@ const techIcons: Record<string, string> = {
                                 </span>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--acc-primary)]/10 border border-[var(--acc-primary)]/30 rounded-sm text-[10px] font-mono font-bold text-[var(--acc-primary)] uppercase tracking-wider">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[var(--acc-primary)]/10 border border-[var(--acc-primary)]/30 rounded-sm text-[10px] font-mono font-bold text-[var(--acc-primary)] uppercase tracking-wider">
                                     <span class="w-1.5 h-1.5 rounded-full bg-[var(--acc-primary)]"></span>
                                     {edu.status}
                                 </span>
-                                <span class="px-2.5 py-1 bg-white/[0.04] border border-white/15 rounded-sm font-mono text-[11px] font-bold text-slate-200 tracking-wider uppercase">
+                                <span class="px-2.5 py-0.5 bg-white/[0.04] border border-white/15 rounded-sm font-mono text-[10px] font-bold text-slate-200 tracking-wider uppercase">
                                     {edu.period}
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Main Horizontal Body -->
-                        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-5 sm:p-8">
-                            <!-- Left: Program Identity & Summary -->
-                            <div class="lg:col-span-7 xl:col-span-8 flex flex-col justify-center gap-4">
-                                <div class="space-y-1.5">
-                                    <p class="text-[var(--acc-primary)] font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.18em]">
-                                        @ {edu.school}
-                                    </p>
-                                    <h3 class="text-2xl sm:text-3xl md:text-[32px] font-black text-white uppercase tracking-wide font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors leading-tight">
-                                        {edu.program}
-                                    </h3>
-                                    <p class="text-slate-300 font-mono text-xs sm:text-sm uppercase tracking-wider">
-                                        {edu.field}
-                                    </p>
-                                </div>
+                        <!-- Body -->
+                        <div class="relative z-10 p-5 sm:p-6 space-y-4">
+                            <div class="space-y-1">
+                                <p class="text-[var(--acc-primary)] font-mono text-xs font-bold uppercase tracking-[0.16em] flex flex-wrap items-center gap-2">
+                                    <span>@ {edu.school}</span>
+                                    <span class="text-slate-600">//</span>
+                                    <span class="text-slate-300">{edu.field}</span>
+                                </p>
+                                <h3 class="text-xl sm:text-2xl font-black text-white uppercase tracking-wide font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors leading-snug">
+                                    {edu.program}
+                                </h3>
+                            </div>
 
-                                <p class="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-3xl">
+                            <div class="space-y-2.5 text-sm leading-relaxed">
+                                <p class="text-slate-300/90">
                                     {edu.summary}
                                 </p>
-                            </div>
-
-                            <!-- Right: Compact Datasheet Specs Box -->
-                            <div class="lg:col-span-5 xl:col-span-4">
-                                <div class="h-full rounded-sm bg-black/60 border border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4">
-                                    <div class="space-y-3">
-                                        <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 pb-2 border-b border-white/10">
-                                            // {copy.recordLabel}
-                                        </div>
-
-                                        <div class="space-y-2.5 font-mono text-xs">
-                                            {edu.specs.map((spec) => (
-                                                <div class="flex items-center justify-between gap-3">
-                                                    <span class="text-slate-500 shrink-0">{spec.key}:</span>
-                                                    <span class="text-slate-200 font-semibold text-right">
-                                                        {spec.value}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <a
-                                        href={edu.actionHref}
-                                        class="inline-flex items-center justify-between gap-2 px-3 py-2 bg-white/[0.04] hover:bg-[var(--acc-primary)] text-slate-200 hover:text-black border border-white/15 hover:border-black rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all group/btn"
-                                    >
-                                        <span>$ {edu.actionLabel}</span>
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="14"
-                                            height="14"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="group-hover/btn:translate-x-0.5 transition-transform"
-                                        >
-                                            <path d="M5 12h14"></path>
-                                            <path d="m12 5 7 7-7 7"></path>
-                                        </svg>
-                                    </a>
-                                </div>
+                                <p class="text-slate-400">
+                                    {edu.details}
+                                </p>
                             </div>
                         </div>
 
-                        <!-- Bottom 4-Column Curriculum Strip -->
-                        <div class="relative z-10 px-5 sm:px-8 pb-6 space-y-3">
-                            <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
-                                // {copy.modulesLabel}
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                {edu.modules.map((mod) => (
-                                    <div class="p-4 rounded-sm bg-black/50 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-2">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider">
-                                                {mod.code} // {mod.tag}
-                                            </span>
-                                        </div>
-                                        <h4 class="text-sm font-bold text-white leading-snug">
-                                            {mod.title}
-                                        </h4>
-                                        <p class="text-xs text-slate-400 leading-relaxed">
-                                            {mod.detail}
-                                        </p>
-                                    </div>
+                        <!-- Footer Stack & Action Bar -->
+                        <div class="relative z-10 px-5 sm:px-6 py-3.5 border-t border-white/10 bg-black/70 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mr-1">
+                                    // {copy.stackLabel}:
+                                </span>
+                                {edu.tags.map((tag) => (
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.04] border border-white/10 rounded-sm text-[11px] font-mono text-slate-200">
+                                        {techIcons[tag] && (
+                                            <img
+                                                src={techIcons[tag]}
+                                                alt={tag}
+                                                loading="lazy"
+                                                decoding="async"
+                                                class="w-3.5 h-3.5 opacity-85"
+                                            />
+                                        )}
+                                        <span>{tag}</span>
+                                    </span>
                                 ))}
                             </div>
-                        </div>
 
-                        <!-- Footer Stack Bar -->
-                        <div class="relative z-10 px-5 sm:px-8 py-4 border-t border-white/10 bg-black/70 flex flex-wrap items-center gap-2">
-                            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mr-1.5">
-                                // {copy.stackLabel}:
-                            </span>
-                            {edu.tags.map((tag) => (
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.04] border border-white/10 rounded-sm text-[11px] font-mono text-slate-200">
-                                    {techIcons[tag] && (
-                                        <img
-                                            src={techIcons[tag]}
-                                            alt={tag}
-                                            loading="lazy"
-                                            decoding="async"
-                                            class="w-3.5 h-3.5 opacity-85"
-                                        />
-                                    )}
-                                    <span>{tag}</span>
-                                </span>
-                            ))}
+                            <a
+                                href={edu.actionHref}
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.04] hover:bg-[var(--acc-primary)] text-slate-200 hover:text-black border border-white/15 hover:border-black rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all shrink-0 group/btn"
+                            >
+                                <span>$ {edu.actionLabel}</span>
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="group-hover/btn:translate-x-0.5 transition-transform"
+                                >
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </a>
                         </div>
                     </article>
                 ))
