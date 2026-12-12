@@ -1,77 +1,27 @@
 ---
 import AboutTerminal from "./AboutTerminal.astro";
 
-const iconMap: Record<string, string> = {
-    HTML5: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
-    CSS3: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
-    JavaScript:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
-    TypeScript:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
-    React: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
-    Angular:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/angular/angular-original.svg",
-    Astro: "https://api.iconify.design/vscode-icons/file-type-astro.svg",
-    Bootstrap:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg",
-    TailwindCSS:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg",
-    jQuery: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jquery/jquery-original.svg",
-    "Node.js":
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
-    Laravel:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg",
-    PHP: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
-    Python: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
-    PostgreSQL:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
-    MySQL: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
-    MongoDB:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg",
-    Pandas: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg",
-    Matplotlib: "https://api.iconify.design/devicon/matplotlib.svg",
-    Seaborn: "https://api.iconify.design/devicon/seaborn.svg",
-    "Google Colab":
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecolab/googlecolab-original.svg",
-    Git: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
-    Docker: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
-    Jenkins:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jenkins/jenkins-original.svg",
-    Bash: "https://api.iconify.design/logos/bash-icon.svg",
-    Figma: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg",
-    Kotlin: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg",
-    "C Sharp":
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg",
-    Go: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
-    Elixir: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elixir/elixir-original.svg",
-    Redis: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg",
-    Firebase:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg",
-    Supabase:
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg",
-    Postman: "https://cdn.simpleicons.org/postman/FF6C37",
-    AWS: "https://api.iconify.design/logos/aws.svg",
-    GitLab: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg",
-    Linux: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg",
-    Vercel: "https://api.iconify.design/logos/vercel-icon.svg",
-    Obsidian: "https://cdn.simpleicons.org/obsidian/483699",
-    "Next.js": "https://api.iconify.design/logos/nextjs-icon.svg",
-    Prisma: "https://api.iconify.design/logos/prisma.svg",
-    NumPy: "https://api.iconify.design/logos/numpy.svg",
-    Plotly: "https://cdn.simpleicons.org/plotly",
-    OWASP: "https://cdn.simpleicons.org/owasp",
-    "Kali Linux": "https://cdn.simpleicons.org/kalilinux",
-    Nessus: "https://api.iconify.design/mdi/shield-search.svg?color=white",
-    OpenVAS:
-        "https://api.iconify.design/game-icons/radar-sweep.svg?color=white",
-    REMnux: "https://api.iconify.design/mdi/virus-outline.svg?color=white",
-    Statsmodels:
-        "https://api.iconify.design/mdi/chart-bell-curve-cumulative.svg?color=white",
-    SciPy: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scipy/scipy-original.svg",
-    "Scikit-learn":
-        "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg",
-    Snort: "https://cdn.simpleicons.org/snort/44f688",
-};
+interface Props {
+    lang?: "es" | "en";
+}
+
+type SkillCategoryKey =
+    | "frontend"
+    | "backend"
+    | "data"
+    | "security"
+    | "cloud"
+    | "iot";
+
+interface SkillCategory {
+    key: SkillCategoryKey;
+    code: string;
+    tab: string;
+    title: string;
+    skills: string[];
+}
+
+const { lang = "es" } = Astro.props;
 
 const sphereIconMap: Record<string, string> = {
     HTML5: "https://cdn.simpleicons.org/html5/FFFFFF",
@@ -131,129 +81,368 @@ const sphereIconMap: Record<string, string> = {
     SciPy: "https://cdn.simpleicons.org/scipy/FFFFFF",
     "Scikit-learn": "https://cdn.simpleicons.org/scikitlearn/FFFFFF",
     Snort: "https://cdn.simpleicons.org/snort/FFFFFF",
+    Arduino: "https://cdn.simpleicons.org/arduino/FFFFFF",
+    "Raspberry Pi":
+        "https://api.iconify.design/simple-icons/raspberrypi.svg?color=white",
+    ESP32: "https://cdn.simpleicons.org/espressif/FFFFFF",
+    "C++": "https://cdn.simpleicons.org/cplusplus/FFFFFF",
+    MQTT: "https://cdn.simpleicons.org/mqtt/FFFFFF",
 };
 
-const skillCategories = [
-    {
-        title: "Desarrollo Frontend",
-        icon: "layout",
-        skills: [
-            "TypeScript",
-            "React",
-            "Next.js",
-            "Angular",
-            "Astro",
-            "TailwindCSS",
-        ],
-    },
-    {
-        title: "Desarrollo Backend",
-        icon: "server",
-        skills: [
-            "Node.js",
-            "Python",
-            "C Sharp",
-            "PHP",
-            "Laravel",
-            "Go",
-            "Kotlin",
-            "Elixir",
-        ],
-    },
-    {
-        title: "Ciencia de Datos",
-        icon: "bar-chart-2",
-        skills: [
-            "Pandas",
-            "NumPy",
-            "SciPy",
-            "Scikit-learn",
-            "Statsmodels",
-            "Plotly",
-            "Matplotlib",
-            "Seaborn",
-        ],
-    },
-    {
-        title: "Ciberseguridad",
-        icon: "shield",
-        skills: ["Kali Linux", "REMnux", "OWASP", "Nessus", "OpenVAS", "Snort"],
-    },
-    {
-        title: "Base de Datos",
-        icon: "database",
-        skills: [
-            "PostgreSQL",
-            "MySQL",
-            "MongoDB",
-            "Redis",
-            "Supabase",
-            "Firebase",
-            "Prisma",
-        ],
-    },
-    {
-        title: "Cloud & DevOps",
-        icon: "cloud",
-        skills: ["AWS", "Docker", "Jenkins", "Git", "Vercel"],
-    },
+const tickerItems = [
+    "Python",
+    "PHP",
+    "TypeScript",
+    "Kotlin",
+    "C Sharp",
+    "React",
+    "Angular",
+    "Astro",
+    "TailwindCSS",
+    "Next.js",
+    "Node.js",
+    "Laravel",
+    "Go",
+    "Elixir",
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "Redis",
+    "Supabase",
+    "Firebase",
+    "Prisma",
+    "AWS",
+    "Docker",
+    "Jenkins",
+    "Git",
+    "Vercel",
+    "Pandas",
+    "NumPy",
+    "Plotly",
+    "Matplotlib",
+    "Seaborn",
+    "Kali Linux",
+    "REMnux",
+    "OWASP",
+    "Nessus",
+    "OpenVAS",
+    "Statsmodels",
+    "SciPy",
+    "Scikit-learn",
+    "Snort",
+    "Arduino",
+    "Raspberry Pi",
+    "ESP32",
+    "C++",
+    "MQTT",
 ];
+
+const copy =
+    lang === "es"
+        ? {
+              headingPre: "Sobre",
+              headingAccent: "Mí",
+              subtitle:
+                  "Desarrollador apasionado con amor por el código limpio, el buen café y las contribuciones al código abierto.",
+              bioHeader: "WHOAMI // DEV_PROFILE",
+              bioSince: "DESDE LOS 13 AÑOS",
+              bioTitle: "Full-Stack, Ciberseguridad, IA & IoT",
+              bioIntro:
+                  "Inicié en la programación a los 13 años, desarrollando pensamiento lógico y orientación práctica para construir aplicaciones web rápidas, escalables y seguras con JavaScript, React, Next.js y Astro.",
+              bioSub:
+                  "Complemento la ingeniería web con Ciencia de Datos, IA y proyectos de Electrónica e IoT (Arduino, Raspberry Pi y sensores) para conectar hardware, analítica avanzada y software seguro.",
+              pillarsLabel: "PILARES_DEL_PERFIL",
+              pillars: [
+                  {
+                      code: "01",
+                      tag: "WEB",
+                      title: "Web & Arquitectura",
+                      desc: "Frontend y backend eficientes cuidando rendimiento y UX.",
+                  },
+                  {
+                      code: "02",
+                      tag: "SEC",
+                      title: "Security by Design",
+                      desc: "Principios OWASP y blindaje desde el diseño hasta producción.",
+                  },
+                  {
+                      code: "03",
+                      tag: "AI",
+                      title: "Data & IA Aplicada",
+                      desc: "Modelos predictivos, automatización e ingeniería de prompts.",
+                  },
+                  {
+                      code: "04",
+                      tag: "IOT",
+                      title: "Electrónica e IoT",
+                      desc: "Arduino, Raspberry Pi, ESP32, sensores y telemetría.",
+                  },
+              ],
+              cvHref: "/cv",
+              cvLabel: "CV_DESCARGAR.EXE",
+              projectsLinkLabel: "ver_proyectos",
+              stackMatrixLabel: "STACK_MATRIX // ARSENAL_TÉCNICO",
+              allLabel: "todas",
+              techSuffix: "tecnologías",
+          }
+        : {
+              headingPre: "About",
+              headingAccent: "Me",
+              subtitle:
+                  "Passionate developer with a love for clean code, great coffee, and open-source contributions.",
+              bioHeader: "WHOAMI // DEV_PROFILE",
+              bioSince: "CODING SINCE AGE 13",
+              bioTitle: "Full-Stack, Cybersecurity, AI & IoT",
+              bioIntro:
+                  "I started programming at 13, building strong logical thinking and a problem-solving mindset to craft modern, fast, and scalable web apps with JavaScript, React, Next.js, and Astro.",
+              bioSub:
+                  "I complement web engineering with Data Science, AI, and Electronics & IoT (Arduino, Raspberry Pi, and sensors) to connect hardware, advanced analytics, and secure software.",
+              pillarsLabel: "PROFILE_PILLARS",
+              pillars: [
+                  {
+                      code: "01",
+                      tag: "WEB",
+                      title: "Web & Architecture",
+                      desc: "Efficient frontend and backend focused on speed and UX.",
+                  },
+                  {
+                      code: "02",
+                      tag: "SEC",
+                      title: "Security by Design",
+                      desc: "OWASP principles and hardening from design to deployment.",
+                  },
+                  {
+                      code: "03",
+                      tag: "AI",
+                      title: "Applied Data & AI",
+                      desc: "Predictive models, automation, and prompt engineering.",
+                  },
+                  {
+                      code: "04",
+                      tag: "IOT",
+                      title: "Electronics & IoT",
+                      desc: "Arduino, Raspberry Pi, ESP32, sensors, and telemetry.",
+                  },
+              ],
+              cvHref: "/cv-en",
+              cvLabel: "CV_DOWNLOAD.EXE",
+              projectsLinkLabel: "view_projects",
+              stackMatrixLabel: "STACK_MATRIX // TECHNICAL_ARSENAL",
+              allLabel: "all",
+              techSuffix: "technologies",
+          };
+
+const skillCategories: SkillCategory[] =
+    lang === "es"
+        ? [
+              {
+                  key: "frontend",
+                  code: "01",
+                  tab: "frontend",
+                  title: "Desarrollo Frontend",
+                  skills: [
+                      "TypeScript",
+                      "React",
+                      "Next.js",
+                      "Angular",
+                      "Astro",
+                      "TailwindCSS",
+                  ],
+              },
+              {
+                  key: "backend",
+                  code: "02",
+                  tab: "backend",
+                  title: "Desarrollo Backend",
+                  skills: [
+                      "Node.js",
+                      "Python",
+                      "C Sharp",
+                      "PHP",
+                      "Laravel",
+                      "Go",
+                      "Kotlin",
+                      "Elixir",
+                  ],
+              },
+              {
+                  key: "data",
+                  code: "03",
+                  tab: "data_&_ia",
+                  title: "Ciencia de Datos",
+                  skills: [
+                      "Pandas",
+                      "NumPy",
+                      "SciPy",
+                      "Scikit-learn",
+                      "Statsmodels",
+                      "Plotly",
+                      "Matplotlib",
+                      "Seaborn",
+                  ],
+              },
+              {
+                  key: "security",
+                  code: "04",
+                  tab: "ciberseguridad",
+                  title: "Ciberseguridad",
+                  skills: [
+                      "Kali Linux",
+                      "REMnux",
+                      "OWASP",
+                      "Nessus",
+                      "OpenVAS",
+                      "Snort",
+                  ],
+              },
+              {
+                  key: "cloud",
+                  code: "05",
+                  tab: "db_&_cloud",
+                  title: "Bases de Datos & Cloud",
+                  skills: [
+                      "PostgreSQL",
+                      "MySQL",
+                      "MongoDB",
+                      "Redis",
+                      "Supabase",
+                      "Firebase",
+                      "Prisma",
+                      "AWS",
+                      "Docker",
+                      "Jenkins",
+                      "Git",
+                      "Vercel",
+                  ],
+              },
+              {
+                  key: "iot",
+                  code: "06",
+                  tab: "iot_hw",
+                  title: "Electrónica & IoT",
+                  skills: [
+                      "Arduino",
+                      "Raspberry Pi",
+                      "ESP32",
+                      "C++",
+                      "MQTT",
+                  ],
+              },
+          ]
+        : [
+              {
+                  key: "frontend",
+                  code: "01",
+                  tab: "frontend",
+                  title: "Frontend Development",
+                  skills: [
+                      "TypeScript",
+                      "React",
+                      "Next.js",
+                      "Angular",
+                      "Astro",
+                      "TailwindCSS",
+                  ],
+              },
+              {
+                  key: "backend",
+                  code: "02",
+                  tab: "backend",
+                  title: "Backend Development",
+                  skills: [
+                      "Node.js",
+                      "Python",
+                      "C Sharp",
+                      "PHP",
+                      "Laravel",
+                      "Go",
+                      "Kotlin",
+                      "Elixir",
+                  ],
+              },
+              {
+                  key: "data",
+                  code: "03",
+                  tab: "data_&_ai",
+                  title: "Data Science",
+                  skills: [
+                      "Pandas",
+                      "NumPy",
+                      "SciPy",
+                      "Scikit-learn",
+                      "Statsmodels",
+                      "Plotly",
+                      "Matplotlib",
+                      "Seaborn",
+                  ],
+              },
+              {
+                  key: "security",
+                  code: "04",
+                  tab: "cybersecurity",
+                  title: "Cybersecurity",
+                  skills: [
+                      "Kali Linux",
+                      "REMnux",
+                      "OWASP",
+                      "Nessus",
+                      "OpenVAS",
+                      "Snort",
+                  ],
+              },
+              {
+                  key: "cloud",
+                  code: "05",
+                  tab: "db_&_cloud",
+                  title: "Databases & Cloud",
+                  skills: [
+                      "PostgreSQL",
+                      "MySQL",
+                      "MongoDB",
+                      "Redis",
+                      "Supabase",
+                      "Firebase",
+                      "Prisma",
+                      "AWS",
+                      "Docker",
+                      "Jenkins",
+                      "Git",
+                      "Vercel",
+                  ],
+              },
+              {
+                  key: "iot",
+                  code: "06",
+                  tab: "iot_hw",
+                  title: "Electronics & IoT",
+                  skills: [
+                      "Arduino",
+                      "Raspberry Pi",
+                      "ESP32",
+                      "C++",
+                      "MQTT",
+                  ],
+              },
+          ];
+
+const totalSkillsCount = skillCategories.reduce(
+    (sum, cat) => sum + cat.skills.length,
+    0
+);
+const totalPadded = String(totalSkillsCount).padStart(2, "0");
 ---
 
-<section id="about" class="pt-12 pb-32 relative bg-transparent">
+<section id="about" class="pt-12 pb-28 md:pb-32 relative bg-transparent">
     <div class="relative z-10">
         <!-- Tech Ticker -->
         <div
-            class="relative w-full py-4 mb-24 overflow-hidden bg-white/[0.02] backdrop-blur-sm border-y border-white/5"
+            class="relative w-full py-4 mb-20 md:mb-24 overflow-hidden bg-white/[0.02] backdrop-blur-sm border-y border-white/5"
         >
-            <!-- Continuous Marquee Container -->
             <div class="flex whitespace-nowrap animate-ticker w-max">
                 {
-                    // Define the unique set of technologies once
                     Array.from({ length: 2 }).map((_) => (
                         <div class="flex items-center">
-                            {[
-                                "Python",
-                                "PHP",
-                                "TypeScript",
-                                "Kotlin",
-                                "C Sharp",
-                                "React",
-                                "Angular",
-                                "Astro",
-                                "TailwindCSS",
-                                "Next.js",
-                                "Node.js",
-                                "Laravel",
-                                "Go",
-                                "Elixir",
-                                "PostgreSQL",
-                                "MySQL",
-                                "MongoDB",
-                                "Redis",
-                                "Supabase",
-                                "Firebase",
-                                "Prisma",
-                                "AWS",
-                                "Docker",
-                                "Jenkins",
-                                "Git",
-                                "Vercel",
-                                "Pandas",
-                                "NumPy",
-                                "Plotly",
-                                "Matplotlib",
-                                "Seaborn",
-                                "Kali Linux",
-                                "REMnux",
-                                "OWASP",
-                                "Nessus",
-                                "OpenVAS",
-                                "Statsmodels",
-                                "SciPy",
-                                "Scikit-learn",
-                                "Snort",
-                            ].map((techName) => (
+                            {tickerItems.map((techName) => (
                                 <div class="flex items-center gap-4 px-8 transition-all duration-300 hover:scale-110 cursor-default opacity-80 hover:opacity-100">
                                     {sphereIconMap[techName] && (
                                         <img
@@ -273,7 +462,6 @@ const skillCategories = [
                     ))
                 }
             </div>
-            <!-- Fade Edges -->
             <div
                 class="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black to-transparent z-10"
             >
@@ -285,224 +473,297 @@ const skillCategories = [
         </div>
 
         <!-- Header -->
-        <div class="container mx-auto px-6 mb-16 text-center relative z-10">
+        <div class="container mx-auto px-4 sm:px-6 mb-14 md:mb-16 text-center relative z-10">
             <h2
                 class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2"
             >
-                Sobre <span class="text-[var(--acc-primary)]">Mí</span>
+                {copy.headingPre}{" "}
+                <span class="text-[var(--acc-primary)]">{copy.headingAccent}</span>
             </h2>
             <p
                 class="text-slate-400 text-sm md:text-base max-w-3xl mx-auto leading-relaxed"
             >
-                Desarrollador apasionado con amor por el código limpio, el buen
-                café y las contribuciones al código abierto.
+                {copy.subtitle}
             </p>
         </div>
 
-        <div class="container mx-auto px-6">
-            <!-- Dashboard Grid -->
-            <div
-                class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch max-w-6xl mx-auto"
-            >
-                <!-- Left Column: Bio Section -->
-                <div class="flex flex-col">
-                    <div
-                        class="bg-card p-6 md:p-8 relative flex flex-col justify-between h-full group"
-                    >
-                        <div
-                            class="absolute inset-0 bg-gradient-to-br from-[var(--acc-primary)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                        </div>
-                        <div class="flex items-center gap-3 mb-6 relative z-10">
-                            <div
-                                class="p-2.5 bg-[var(--acc-primary)]/10 rounded-sm text-[var(--acc-primary)]"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    ><path
-                                        d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
-                                    ></path><circle cx="12" cy="7" r="4"
-                                    ></circle></svg
-                                >
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto space-y-10">
+                <!-- Top Split: Structured Bio Dossier + Interactive Terminal -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                    <!-- Left Column: Structured Bio -->
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="bg-card h-full flex flex-col overflow-hidden group">
+                            <!-- Top Register Bar -->
+                            <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/70 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-mono text-[var(--acc-primary)] font-bold tracking-wider uppercase">
+                                    {copy.bioHeader}
+                                </span>
+                                <span class="px-2.5 py-0.5 bg-white/[0.04] border border-white/15 rounded-sm text-[10px] font-mono text-slate-300 font-bold uppercase tracking-wider">
+                                    {copy.bioSince}
+                                </span>
                             </div>
-                            <h4 class="text-lg font-bold text-white">
-                                Quien soy
-                            </h4>
-                        </div>
-                        <p
-                            class="text-slate-400 text-sm md:text-base leading-relaxed mb-8 relative z-10"
-                        >
-                            Soy Desarrollador Web Full-Stack con una sólida base
-                            en ciberseguridad. Inicié mi camino en la
-                            programación a los 13 años, lo que me permitió
-                            desarrollar tempranamente un pensamiento lógico y una
-                            fuerte orientación a la resolución de problemas.
-                            Tengo experiencia creando aplicaciones web modernas
-                            y eficientes con JavaScript, React y Astro, cuidando
-                            el rendimiento y la experiencia de usuario tanto en
-                            frontend como en backend, e integrando principios de
-                            seguridad desde el diseño hasta la implementación.
-                            Actualmente estudio Ciencia de Datos e Inteligencia
-                            Artificial, ampliando mis competencias para integrar
-                            análisis avanzado, modelos predictivos,
-                            automatización e ingeniería de prompts en soluciones
-                            tecnológicas completas, seguras e innovadoras.
-                        </p>
-                        <!-- Download CV Button -->
-                        <div class="mt-auto relative z-10 flex justify-start">
-                            <a
-                                href="/cv"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="btn-exe group/cv"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="group-hover/cv:scale-110 transition-transform"
-                                    ><path
-                                        d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
-                                    ></path><polyline points="14 2 14 8 20 8" ></polyline></svg
-                                >
-                                <span>CV_DESCARGAR.EXE</span>
-                            </a>
-                        </div>
 
-                        <!-- Decorative background icon -->
-                        <div class="absolute -bottom-6 -right-6 w-32 h-32 opacity-[0.05] group-hover:opacity-[0.12] transition-all duration-700 pointer-events-none group-hover:rotate-12 group-hover:scale-110">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="var(--acc-primary)" stroke-width="0.5">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                <circle cx="12" cy="7" r="4"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                            <!-- Bio Body -->
+                            <div class="relative z-10 p-5 sm:p-7 flex flex-col gap-5 flex-grow">
+                                <div class="space-y-3">
+                                    <h3 class="text-xl sm:text-2xl font-black text-white font-['Aldrich'] tracking-tight group-hover:text-[var(--acc-primary)] transition-colors">
+                                        {copy.bioTitle}
+                                    </h3>
+                                    <p class="text-slate-300/90 text-sm sm:text-[15px] leading-relaxed">
+                                        {copy.bioIntro}
+                                    </p>
+                                    <p class="text-slate-400 text-sm leading-relaxed">
+                                        {copy.bioSub}
+                                    </p>
+                                </div>
 
-                <!-- Right Column: Interactive 2D Profile Terminal -->
-                <div class="w-full h-full">
-                    <AboutTerminal lang="es" />
-                </div>
-
-                <!-- Full Width: Habilidades Especializadas -->
-                <div class="lg:col-span-2 mt-8 relative">
-                    <div
-                        class="flex items-center gap-3 mb-8 relative z-10 px-2"
-                    >
-                        <div
-                            class="p-2.5 bg-[var(--acc-primary)]/10 rounded-sm text-[var(--acc-primary)]"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><polyline points="16 18 22 12 16 6"
-                                ></polyline><polyline points="8 6 2 12 8 18"
-                                ></polyline></svg
-                            >
-                        </div>
-                        <h4 class="text-lg font-bold text-white">
-                            Habilidades Especializadas
-                        </h4>
-                    </div>
-
-                    <!-- Categorized Tech Grid -->
-                    <div
-                        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10"
-                    >
-                        {
-                            skillCategories.map((category) => (
-                                <div class="bg-card p-5 hover:border-[var(--acc-primary)]/30 group">
-                                    <!-- Window Header -->
-                                    <div class="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
-                                        <div class="flex items-center gap-1.5 overflow-hidden">
-                                            <div class="flex gap-1.5 mr-2">
-                                                <div class="w-2 h-2 rounded-full bg-[#ff5f56]"></div>
-                                                <div class="w-2 h-2 rounded-full bg-[#ffbd2e]"></div>
-                                                <div class="w-2 h-2 rounded-full bg-[#27c93f]"></div>
-                                            </div>
-                                            
-                                            <div class="flex items-center gap-2 text-[var(--acc-primary)]/60 group-hover:text-[var(--acc-primary)] transition-colors overflow-hidden">
-                                                {category.icon === "layout" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-                                                )}
-                                                {category.icon === "server" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                                                )}
-                                                {category.icon === "database" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                                                )}
-                                                {category.icon === "bar-chart-2" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                                                )}
-                                                {category.icon === "cloud" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-                                                )}
-                                                {category.icon === "pen-tool" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-                                                )}
-                                                {category.icon === "shield" && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                                )}
-                                                <span class="text-[10px] font-mono uppercase tracking-[0.2em] whitespace-nowrap">{category.title.replace(/\s+/g, '_').toLowerCase()}.sys</span>
-                                            </div>
-                                        </div>
+                                <!-- 3 Profile Pillars -->
+                                <div class="space-y-2.5 pt-1">
+                                    <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
+                                        // {copy.pillarsLabel}
                                     </div>
-                                    
-                                    <div class="flex flex-wrap gap-2">
-                                        {category.skills.map((skill) => (
-                                            <span class="tag-glass flex items-center gap-2 group/chip">
-                                                {sphereIconMap[skill] ? (
-                                                    <img
-                                                        src={
-                                                            sphereIconMap[
-                                                                skill
-                                                            ]
-                                                        }
-                                                        alt={skill}
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all brightness-0"
-                                                    />
-                                                ) : iconMap[skill] ? (
-                                                    <img
-                                                        src={iconMap[skill]}
-                                                        alt={skill}
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        class="w-3.5 h-3.5 group-hover/chip:scale-110 transition-all brightness-0"
-                                                    />
-                                                ) : null}
-                                                {skill}
-                                            </span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        {copy.pillars.map((pillar) => (
+                                            <div class="p-3 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-1">
+                                                <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider">
+                                                    {pillar.code} // {pillar.tag}
+                                                </span>
+                                                <h4 class="text-xs font-bold text-white leading-snug">
+                                                    {pillar.title}
+                                                </h4>
+                                                <p class="text-[11px] text-slate-400 leading-snug">
+                                                    {pillar.desc}
+                                                </p>
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
-                            ))
-                        }
+
+                                <!-- Action Row -->
+                                <div class="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                    <a
+                                        href={copy.cvHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn-exe group/cv"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="group-hover/cv:scale-110 transition-transform"
+                                        >
+                                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                        </svg>
+                                        <span>{copy.cvLabel}</span>
+                                    </a>
+
+                                    <a
+                                        href="#projects"
+                                        class="inline-flex items-center gap-2 px-3 py-2 bg-white/[0.04] hover:bg-[var(--acc-primary)] text-slate-200 hover:text-black border border-white/15 hover:border-black rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all group/proj"
+                                    >
+                                        <span>$ {copy.projectsLinkLabel}</span>
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="13"
+                                            height="13"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="group-hover/proj:translate-x-0.5 transition-transform"
+                                        >
+                                            <path d="M5 12h14"></path>
+                                            <path d="m12 5 7 7-7 7"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Interactive Profile Terminal -->
+                    <div class="lg:col-span-6 w-full h-full">
+                        <AboutTerminal lang={lang} />
+                    </div>
+                </div>
+
+                <!-- Bottom Block: Tabbed Stack Matrix -->
+                <div class="bg-card overflow-hidden" data-stack-matrix>
+                    <!-- Matrix Header Bar -->
+                    <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/75 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 font-mono text-[11px]">
+                            <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-pulse"></span>
+                            <span class="text-[var(--acc-primary)] font-bold uppercase tracking-wider">
+                                {copy.stackMatrixLabel}
+                            </span>
+                        </div>
+
+                        <span
+                            data-stack-counter
+                            data-total={totalPadded}
+                            data-suffix={copy.techSuffix}
+                            class="px-2.5 py-0.5 rounded-sm bg-black/80 border border-[var(--acc-primary)]/35 text-[10px] font-mono text-[var(--acc-primary)] font-bold tracking-widest uppercase"
+                        >
+                            {totalPadded} / {totalPadded} {copy.techSuffix}
+                        </span>
+                    </div>
+
+                    <!-- CLI Category Tabs -->
+                    <div
+                        class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center gap-2"
+                        role="tablist"
+                    >
+                        <button
+                            type="button"
+                            data-stack-filter="all"
+                            class="stack-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                        >
+                            $ {copy.allLabel} ({totalSkillsCount})
+                        </button>
+                        {skillCategories.map((cat) => (
+                            <button
+                                type="button"
+                                data-stack-filter={cat.key}
+                                class="stack-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                            >
+                                $ {cat.tab} ({cat.skills.length})
+                            </button>
+                        ))}
+                    </div>
+
+                    <!-- Domain Cards Grid (3x2 balanced when "all" is active) -->
+                    <div
+                        data-stack-grid
+                        class="relative z-10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                    >
+                        {skillCategories.map((category) => (
+                            <div
+                                data-stack-group
+                                data-stack-category={category.key}
+                                data-stack-count={category.skills.length}
+                                class="p-4 sm:p-5 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-4"
+                            >
+                                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider shrink-0">
+                                            {category.code} //
+                                        </span>
+                                        <h4 class="text-sm font-bold text-white font-['Aldrich'] truncate uppercase tracking-wide">
+                                            {category.title}
+                                        </h4>
+                                    </div>
+                                    <span class="px-1.5 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[10px] font-mono text-slate-400 shrink-0">
+                                        {String(category.skills.length).padStart(2, "0")}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2">
+                                    {category.skills.map((skill) => (
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.04] border border-white/10 hover:border-[var(--acc-primary)]/50 rounded-sm text-[11px] font-mono text-slate-200 transition-colors">
+                                            {sphereIconMap[skill] && (
+                                                <img
+                                                    src={sphereIconMap[skill]}
+                                                    alt={skill}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="w-3.5 h-3.5 object-contain opacity-90"
+                                                />
+                                            )}
+                                            <span>{skill}</span>
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<script>
+    function setupStackMatrix(root: HTMLElement) {
+        if (root.dataset.initialized === "true") return;
+        root.dataset.initialized = "true";
+
+        const filterBtns = Array.from(
+            root.querySelectorAll<HTMLButtonElement>("[data-stack-filter]")
+        );
+        const groups = Array.from(
+            root.querySelectorAll<HTMLElement>("[data-stack-group]")
+        );
+        const grid = root.querySelector<HTMLElement>("[data-stack-grid]");
+        const counter = root.querySelector<HTMLElement>("[data-stack-counter]");
+
+        const activeClasses = [
+            "bg-[var(--acc-primary)]",
+            "text-black",
+            "border-black",
+            "shadow-[2px_2px_0px_rgba(255,255,255,0.9)]",
+        ];
+        const idleClasses = [
+            "bg-white/5",
+            "text-slate-300",
+            "border-white/10",
+            "hover:border-[var(--acc-primary)]/60",
+            "hover:text-[var(--acc-primary)]",
+        ];
+
+        const applyFilter = (filter: string) => {
+            filterBtns.forEach((btn) => {
+                const match = btn.dataset.stackFilter === filter;
+                btn.classList.remove(...(match ? idleClasses : activeClasses));
+                btn.classList.add(...(match ? activeClasses : idleClasses));
+            });
+
+            const isAll = filter === "all";
+            if (grid) {
+                grid.classList.toggle("md:grid-cols-2", isAll);
+                grid.classList.toggle("lg:grid-cols-3", isAll);
+            }
+
+            let visibleSkills = 0;
+            groups.forEach((group) => {
+                const show = isAll || group.dataset.stackCategory === filter;
+                group.classList.toggle("hidden", !show);
+                if (show) {
+                    visibleSkills += Number(group.dataset.stackCount || "0");
+                }
+            });
+
+            if (counter) {
+                const total = counter.dataset.total || "00";
+                const suffix = counter.dataset.suffix || "";
+                const cur = String(visibleSkills).padStart(2, "0");
+                counter.textContent = `${cur} / ${total} ${suffix}`.trim();
+            }
+        };
+
+        filterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                applyFilter(btn.dataset.stackFilter || "all");
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document
+            .querySelectorAll<HTMLElement>("[data-stack-matrix]")
+            .forEach(setupStackMatrix);
+    });
+    document
+        .querySelectorAll<HTMLElement>("[data-stack-matrix]")
+        .forEach(setupStackMatrix);
+</script>

@@ -22,43 +22,6 @@ const copy =
               headingAccent: "Experiencias",
               subtitle:
                   "Trayectoria enfocada en la creación de software seguro, escalable y centrado en el usuario.",
-              profileSys: "career_profile.sys",
-              statusBadge: "DISPONIBLE // REMOTO",
-              profileTitle: "Perfil Técnico",
-              profileDesc:
-                  "Soluciones de punta a punta: desde el hardware y sensores hasta la web segura, los datos y la IA.",
-              specs: [
-                  { key: "exp_desde", value: "2022 -> presente" },
-                  { key: "modalidad", value: "Freelance / Remoto" },
-                  { key: "zona", value: "UTC-5 (Ecuador)" },
-              ],
-              domainsLabel: "ÁREAS_DE_ACCIÓN",
-              domains: [
-                  {
-                      code: "01",
-                      tag: "WEB",
-                      title: "Full-Stack",
-                      tech: "Next.js, React, APIs",
-                  },
-                  {
-                      code: "02",
-                      tag: "SEC",
-                      title: "Ciberseguridad",
-                      tech: "OWASP, Pentesting",
-                  },
-                  {
-                      code: "03",
-                      tag: "DATA & IA",
-                      title: "Ciencia de Datos e IA",
-                      tech: "Python, ML, Analytics",
-                  },
-                  {
-                      code: "04",
-                      tag: "IOT",
-                      title: "Electrónica e IoT",
-                      tech: "Arduino, Raspberry Pi",
-                  },
-              ],
               activeLabel: "ACTIVO",
               stackLabel: "ÁREAS_&_STACK",
           }
@@ -67,43 +30,6 @@ const copy =
               headingAccent: "Experiences",
               subtitle:
                   "A career focused on building secure, scalable, and user-centric software.",
-              profileSys: "career_profile.sys",
-              statusBadge: "AVAILABLE // REMOTE",
-              profileTitle: "Tech Profile",
-              profileDesc:
-                  "End-to-end engineering: from hardware and sensors to secure web platforms, data, and AI.",
-              specs: [
-                  { key: "exp_since", value: "2022 -> present" },
-                  { key: "work_mode", value: "Freelance / Remote" },
-                  { key: "timezone", value: "UTC-5 (Ecuador)" },
-              ],
-              domainsLabel: "CORE_DOMAINS",
-              domains: [
-                  {
-                      code: "01",
-                      tag: "WEB",
-                      title: "Full-Stack",
-                      tech: "Next.js, React, APIs",
-                  },
-                  {
-                      code: "02",
-                      tag: "SEC",
-                      title: "Cybersecurity",
-                      tech: "OWASP, Pentesting",
-                  },
-                  {
-                      code: "03",
-                      tag: "DATA & AI",
-                      title: "Data Science & AI",
-                      tech: "Python, ML, Analytics",
-                  },
-                  {
-                      code: "04",
-                      tag: "IOT",
-                      title: "Electronics & IoT",
-                      tech: "Arduino, Raspberry Pi",
-                  },
-              ],
               activeLabel: "ACTIVE",
               stackLabel: "FOCUS_&_STACK",
           };
@@ -123,7 +49,13 @@ const experience: ExperienceItem[] =
                       "Diseño de arquitecturas seguras y blindaje de sistemas (Hardening) para infraestructuras digitales.",
                       "Consultoría técnica especializada en respuesta a incidentes y prevención de brechas de datos.",
                   ],
-                  tags: ["OWASP", "Pentesting", "Hardening", "Incident Response", "Auditorías"],
+                  tags: [
+                      "OWASP",
+                      "Pentesting",
+                      "Hardening",
+                      "Incident Response",
+                      "Auditorías",
+                  ],
               },
               {
                   pid: "TRACK_02",
@@ -137,7 +69,14 @@ const experience: ExperienceItem[] =
                       "Desarrollo de APIs robustas y sistemas de gestión de datos distribuidos.",
                       "Implementación de flujos CI/CD integrando auditorías automáticas de seguridad (DevSecOps).",
                   ],
-                  tags: ["React", "Next.js", "Node.js", "APIs", "CI/CD", "DevSecOps"],
+                  tags: [
+                      "React",
+                      "Next.js",
+                      "Node.js",
+                      "APIs",
+                      "CI/CD",
+                      "DevSecOps",
+                  ],
               },
           ]
         : [
@@ -153,7 +92,13 @@ const experience: ExperienceItem[] =
                       "Designing secure architectures and system hardening for digital infrastructures.",
                       "Specialized technical consultancy in incident response and data breach prevention.",
                   ],
-                  tags: ["OWASP", "Pentesting", "Hardening", "Incident Response", "Security Audits"],
+                  tags: [
+                      "OWASP",
+                      "Pentesting",
+                      "Hardening",
+                      "Incident Response",
+                      "Security Audits",
+                  ],
               },
               {
                   pid: "TRACK_02",
@@ -167,9 +112,33 @@ const experience: ExperienceItem[] =
                       "Developing robust APIs and distributed data management systems.",
                       "Implementing CI/CD workflows integrated with automated security audits (DevSecOps).",
                   ],
-                  tags: ["React", "Next.js", "Node.js", "APIs", "CI/CD", "DevSecOps"],
+                  tags: [
+                      "React",
+                      "Next.js",
+                      "Node.js",
+                      "APIs",
+                      "CI/CD",
+                      "DevSecOps",
+                  ],
               },
           ];
+
+const techIcons: Record<string, string> = {
+    OWASP: "https://cdn.simpleicons.org/owasp/FFFFFF",
+    Pentesting: "https://api.iconify.design/mdi/shield-search.svg?color=white",
+    Hardening: "https://api.iconify.design/mdi/shield-lock.svg?color=white",
+    "Incident Response":
+        "https://api.iconify.design/mdi/shield-alert.svg?color=white",
+    "Auditorías": "https://api.iconify.design/mdi/magnify-scan.svg?color=white",
+    "Security Audits":
+        "https://api.iconify.design/mdi/magnify-scan.svg?color=white",
+    React: "https://cdn.simpleicons.org/react/FFFFFF",
+    "Next.js": "https://cdn.simpleicons.org/nextdotjs/FFFFFF",
+    "Node.js": "https://cdn.simpleicons.org/nodedotjs/FFFFFF",
+    APIs: "https://api.iconify.design/mdi/api.svg?color=white",
+    "CI/CD": "https://api.iconify.design/mdi/infinity.svg?color=white",
+    DevSecOps: "https://api.iconify.design/mdi/shield-check.svg?color=white",
+};
 ---
 
 <section id="experience" class="py-24 md:py-32 relative bg-transparent overflow-x-clip">
@@ -185,92 +154,30 @@ const experience: ExperienceItem[] =
             </p>
         </div>
 
-        <!-- Minimal Sticky Profile + Compact Timeline -->
-        <div class="grid grid-cols-1 lg:grid-cols-[385px_minmax(0,1fr)] xl:grid-cols-[430px_minmax(0,1fr)] gap-8 lg:gap-10 max-w-7xl mx-auto items-start">
-            <!-- Left Column: Sticky Work Profile -->
-            <aside class="lg:sticky lg:top-28">
-                <div class="bg-card p-5 sm:p-6 flex flex-col gap-5">
-                    <!-- Window Header -->
-                    <div class="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-                        <div class="flex items-center gap-2">
-                            <div class="flex gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-                            </div>
-                            <span class="text-[11px] font-mono text-[var(--acc-primary)] tracking-wider">
-                                {copy.profileSys}
-                            </span>
-                        </div>
-                    </div>
+        <!-- Centered Alternating Timeline -->
+        <div class="max-w-7xl mx-auto relative">
+            <!-- Center Vertical Line (left-aligned on mobile, centered on lg+) -->
+            <div class="absolute left-[13px] lg:left-1/2 lg:-translate-x-1/2 top-4 bottom-4 w-[2px] bg-gradient-to-b from-[var(--acc-primary)]/70 via-white/20 to-transparent"></div>
 
-                    <!-- Status & Title -->
-                    <div class="relative z-10 space-y-3">
-                        <div class="status-online">
-                            <span></span> {copy.statusBadge}
-                        </div>
-                        <h3 class="text-2xl font-bold text-white tracking-tight">
-                            {copy.profileTitle}
-                        </h3>
-                        <p class="text-slate-400 text-sm leading-relaxed">
-                            {copy.profileDesc}
-                        </p>
-                    </div>
-
-                    <!-- Compact Key-Value Specs -->
-                    <div class="relative z-10 rounded-sm bg-black/60 border border-white/10 p-3.5 font-mono text-xs space-y-2">
-                        {
-                            copy.specs.map((spec) => (
-                                <div class="flex items-center justify-between gap-3">
-                                    <span class="text-slate-500">{spec.key}:</span>
-                                    <span class="text-slate-200 font-semibold text-right">{spec.value}</span>
-                                </div>
-                            ))
-                        }
-                    </div>
-
-                    <!-- 2x2 Domain Matrix -->
-                    <div class="relative z-10 space-y-2.5">
-                        <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
-                            // {copy.domainsLabel}
-                        </div>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            {
-                                copy.domains.map((domain) => (
-                                    <div class="p-2.5 sm:p-3 rounded-sm bg-black/50 border border-white/10 hover:border-[var(--acc-primary)]/50 transition-colors flex flex-col gap-1">
-                                        <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider">
-                                            {domain.code} // {domain.tag}
-                                        </span>
-                                        <h4 class="text-[11px] sm:text-xs xl:text-[13px] font-bold text-white leading-tight whitespace-nowrap">
-                                            {domain.title}
-                                        </h4>
-                                        <p class="text-[11px] font-mono text-slate-400 leading-snug">
-                                            {domain.tech}
-                                        </p>
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Right Column: Left-Aligned Compact Timeline -->
-            <div class="relative">
-                <!-- Vertical Timeline Track -->
-                <div class="absolute left-[11px] sm:left-[13px] top-6 bottom-6 w-[2px] bg-gradient-to-b from-[var(--acc-primary)]/60 via-white/15 to-transparent"></div>
-
-                <div class="flex flex-col gap-8 relative">
-                    {
-                        experience.map((item) => (
-                            <article class="relative pl-9 sm:pl-11 group">
+            <div class="flex flex-col gap-10 lg:gap-12 relative">
+                {
+                    experience.map((item, idx) => {
+                        const isLeft = idx % 2 === 0;
+                        return (
+                            <article class="relative pl-10 lg:pl-0 lg:grid lg:grid-cols-2 lg:gap-16 lg:items-start group">
                                 <!-- Timeline Node -->
-                                <div class="absolute left-0 top-7 z-20 flex items-center justify-center">
-                                    <div class="w-6 h-6 sm:w-7 sm:h-7 bg-[var(--acc-primary)] border-2 border-black shadow-[3px_3px_0px_rgba(255,255,255,0.85)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-45"></div>
+                                <div class="absolute left-0 lg:left-1/2 lg:-translate-x-1/2 top-7 z-20 flex items-center justify-center">
+                                    <div class="w-7 h-7 bg-[var(--acc-primary)] border-2 border-black shadow-[3px_3px_0px_rgba(255,255,255,0.85)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-45"></div>
                                 </div>
 
-                                <!-- Experience Card -->
-                                <div class="bg-card p-6 sm:p-7 relative hover:bg-[var(--acc-primary)]/5 transition-all duration-300">
+                                <!-- Experience Card (Left for even, Right for odd on lg+) -->
+                                <div
+                                    class={`bg-card p-6 sm:p-7 relative hover:bg-[var(--acc-primary)]/5 transition-all duration-300 ${
+                                        isLeft
+                                            ? "lg:col-start-1"
+                                            : "lg:col-start-2"
+                                    }`}
+                                >
                                     <div class="relative z-10 flex flex-col gap-5">
                                         <!-- Top Meta Row -->
                                         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
@@ -320,17 +227,26 @@ const experience: ExperienceItem[] =
                                                 // {copy.stackLabel}:
                                             </span>
                                             {item.tags.map((tag) => (
-                                                <span class="px-2 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[11px] font-mono text-slate-300">
-                                                    {tag}
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.04] border border-white/10 rounded-sm text-[11px] font-mono text-slate-200">
+                                                    {techIcons[tag] && (
+                                                        <img
+                                                            src={techIcons[tag]}
+                                                            alt={tag}
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            class="w-3.5 h-3.5 opacity-85"
+                                                        />
+                                                    )}
+                                                    <span>{tag}</span>
                                                 </span>
                                             ))}
                                         </div>
                                     </div>
                                 </div>
                             </article>
-                        ))
-                    }
-                </div>
+                        );
+                    })
+                }
             </div>
         </div>
     </div>

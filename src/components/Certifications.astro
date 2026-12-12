@@ -1,111 +1,437 @@
 ---
-const certifications = [
-    {
-        title: "Oracle Cloud Infrastructure 2025 Certified Data Science Professional",
-        issuer: "Oracle",
-        date: "Oct 2025",
-        url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=87242A61CA273B46E714BAEB244F65929194C01D9660B6313844192C08FE8D98",
-        icon: "simple-icons:oracle"
-    },
-    {
-        title: "Oracle Cloud Infrastructure 2025 Certified Architect Associate",
-        issuer: "Oracle",
-        date: "Sep 2025",
-        url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=A0407BA7D610B27BC2DAA35FB435E4C00AFD4ACCC959ED8E58F4F1FB4CA88FC2",
-        icon: "simple-icons:oracle"
-    },
-    {
-        title: "Oracle Cloud Infrastructure 2025 Certified Foundations Associate",
-        issuer: "Oracle",
-        date: "Aug 2025",
-        url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=FE7AA7B9184525E8267F269D5606A9E124C76DC4603A1604FD46DE37D29B8A30",
-        icon: "simple-icons:oracle"
-    },
-    {
-        title: "AWS Knowledge: Security Champion",
-        issuer: "Amazon Web Services",
-        date: "Jul 2025",
-        url: "https://www.credly.com/badges/60dacd05-38d2-4f94-a3d7-9dec61900846",
-        icon: "simple-icons:amazonaws"
-    },
-    {
-        title: "Artificial Intelligence Fundamentals",
-        issuer: "IBM",
-        date: "Sep 2025",
-        url: "https://www.credly.com/badges/d757c44a-3683-402b-9400-55c59817a115",
-        icon: "simple-icons:ibm"
-    },
-    {
-        title: "Linux Essentials",
-        issuer: "Cisco",
-        date: "Jul 2025",
-        url: "https://www.credly.com/badges/46f4abdc-63fb-4a58-9030-c0ea06557041",
-        icon: "simple-icons:cisco"
-    }
-];
+interface Props {
+    lang?: "es" | "en";
+}
+
+type CertCategory = "cloud" | "data" | "security";
+
+interface CertificationItem {
+    id: string;
+    title: string;
+    issuer: string;
+    shortIssuer: string;
+    category: CertCategory;
+    level: string;
+    date: string;
+    platform: string;
+    url: string;
+    icon: string;
+    skills: string[];
+}
+
+const { lang = "es" } = Astro.props;
+
+const copy =
+    lang === "es"
+        ? {
+              headingPre: "Mis",
+              headingAccent: "Certificaciones",
+              subtitle:
+                  "Credenciales verificables en arquitectura cloud, ciencia de datos, inteligencia artificial y seguridad.",
+              vaultLabel: "CERT_VAULT // VERIFIED_PASSES",
+              allLabel: "todas",
+              categories: {
+                  cloud: { tab: "cloud_arch", badge: "CLOUD_ARCH" },
+                  data: { tab: "data_&_ia", badge: "DATA_&_AI" },
+                  security: { tab: "sec_&_linux", badge: "SEC_&_LINUX" },
+              } as Record<CertCategory, { tab: string; badge: string }>,
+              verifiedVia: "verificado_en",
+              verifyBtn: "ver_credencial",
+              ctaText: "VER_MÁS_EN_LINKEDIN.EXE",
+              shownSuffix: "credenciales",
+          }
+        : {
+              headingPre: "My",
+              headingAccent: "Certifications",
+              subtitle:
+                  "Verifiable credentials across cloud architecture, data science, artificial intelligence, and security.",
+              vaultLabel: "CERT_VAULT // VERIFIED_PASSES",
+              allLabel: "all",
+              categories: {
+                  cloud: { tab: "cloud_arch", badge: "CLOUD_ARCH" },
+                  data: { tab: "data_&_ai", badge: "DATA_&_AI" },
+                  security: { tab: "sec_&_linux", badge: "SEC_&_LINUX" },
+              } as Record<CertCategory, { tab: string; badge: string }>,
+              verifiedVia: "verified_via",
+              verifyBtn: "verify_credential",
+              ctaText: "LINKEDIN_CERTIFICATES.EXE",
+              shownSuffix: "credentials",
+          };
+
+const issuerIcons: Record<string, string> = {
+    oracle: "https://api.iconify.design/simple-icons/oracle.svg?color=white",
+    aws: "https://api.iconify.design/mdi/aws.svg?color=white",
+    ibm: "https://api.iconify.design/simple-icons/ibm.svg?color=white",
+    cisco: "https://api.iconify.design/simple-icons/cisco.svg?color=white",
+};
+
+const certifications: CertificationItem[] =
+    lang === "es"
+        ? [
+              {
+                  id: "CERT_01",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Data Science Professional",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "data",
+                  level: "Professional",
+                  date: "Oct 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=87242A61CA273B46E714BAEB244F65929194C01D9660B6313844192C08FE8D98",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI", "Data Science", "ML Pipelines"],
+              },
+              {
+                  id: "CERT_02",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Architect Associate",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "cloud",
+                  level: "Associate",
+                  date: "Sep 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=A0407BA7D610B27BC2DAA35FB435E4C00AFD4ACCC959ED8E58F4F1FB4CA88FC2",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI", "Cloud Architecture", "Networking"],
+              },
+              {
+                  id: "CERT_03",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Foundations Associate",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "cloud",
+                  level: "Foundations",
+                  date: "Aug 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=FE7AA7B9184525E8267F269D5606A9E124C76DC4603A1604FD46DE37D29B8A30",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI Core", "IAM", "Cloud Governance"],
+              },
+              {
+                  id: "CERT_04",
+                  title: "AWS Knowledge: Security Champion",
+                  issuer: "Amazon Web Services",
+                  shortIssuer: "AWS",
+                  category: "security",
+                  level: "Specialist",
+                  date: "Jul 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/60dacd05-38d2-4f94-a3d7-9dec61900846",
+                  icon: issuerIcons.aws,
+                  skills: ["AWS Security", "IAM", "Threat Mitigation"],
+              },
+              {
+                  id: "CERT_05",
+                  title: "Artificial Intelligence Fundamentals",
+                  issuer: "IBM",
+                  shortIssuer: "IBM",
+                  category: "data",
+                  level: "Fundamentals",
+                  date: "Sep 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/d757c44a-3683-402b-9400-55c59817a115",
+                  icon: issuerIcons.ibm,
+                  skills: ["AI Core", "Machine Learning", "Ethics"],
+              },
+              {
+                  id: "CERT_06",
+                  title: "Linux Essentials",
+                  issuer: "Cisco",
+                  shortIssuer: "Cisco",
+                  category: "security",
+                  level: "Essentials",
+                  date: "Jul 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/46f4abdc-63fb-4a58-9030-c0ea06557041",
+                  icon: issuerIcons.cisco,
+                  skills: ["Linux", "CLI & Shell", "System Admin"],
+              },
+          ]
+        : [
+              {
+                  id: "CERT_01",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Data Science Professional",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "data",
+                  level: "Professional",
+                  date: "Oct 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=87242A61CA273B46E714BAEB244F65929194C01D9660B6313844192C08FE8D98",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI", "Data Science", "ML Pipelines"],
+              },
+              {
+                  id: "CERT_02",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Architect Associate",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "cloud",
+                  level: "Associate",
+                  date: "Sep 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=A0407BA7D610B27BC2DAA35FB435E4C00AFD4ACCC959ED8E58F4F1FB4CA88FC2",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI", "Cloud Architecture", "Networking"],
+              },
+              {
+                  id: "CERT_03",
+                  title: "Oracle Cloud Infrastructure 2025 Certified Foundations Associate",
+                  issuer: "Oracle",
+                  shortIssuer: "Oracle",
+                  category: "cloud",
+                  level: "Foundations",
+                  date: "Aug 2025",
+                  platform: "Oracle CertView",
+                  url: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=FE7AA7B9184525E8267F269D5606A9E124C76DC4603A1604FD46DE37D29B8A30",
+                  icon: issuerIcons.oracle,
+                  skills: ["OCI Core", "IAM", "Cloud Governance"],
+              },
+              {
+                  id: "CERT_04",
+                  title: "AWS Knowledge: Security Champion",
+                  issuer: "Amazon Web Services",
+                  shortIssuer: "AWS",
+                  category: "security",
+                  level: "Specialist",
+                  date: "Jul 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/60dacd05-38d2-4f94-a3d7-9dec61900846",
+                  icon: issuerIcons.aws,
+                  skills: ["AWS Security", "IAM", "Threat Mitigation"],
+              },
+              {
+                  id: "CERT_05",
+                  title: "Artificial Intelligence Fundamentals",
+                  issuer: "IBM",
+                  shortIssuer: "IBM",
+                  category: "data",
+                  level: "Fundamentals",
+                  date: "Sep 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/d757c44a-3683-402b-9400-55c59817a115",
+                  icon: issuerIcons.ibm,
+                  skills: ["AI Core", "Machine Learning", "Ethics"],
+              },
+              {
+                  id: "CERT_06",
+                  title: "Linux Essentials",
+                  issuer: "Cisco",
+                  shortIssuer: "Cisco",
+                  category: "security",
+                  level: "Essentials",
+                  date: "Jul 2025",
+                  platform: "Credly",
+                  url: "https://www.credly.com/badges/46f4abdc-63fb-4a58-9030-c0ea06557041",
+                  icon: issuerIcons.cisco,
+                  skills: ["Linux", "CLI & Shell", "System Admin"],
+              },
+          ];
+
+const activeCategories = (["cloud", "data", "security"] as CertCategory[])
+    .map((key) => ({
+        key,
+        label: copy.categories[key].tab,
+        count: certifications.filter((c) => c.category === key).length,
+    }))
+    .filter((c) => c.count > 0);
+
+const issuerCounts = Array.from(
+    certifications.reduce((acc, cert) => {
+        acc.set(cert.shortIssuer, (acc.get(cert.shortIssuer) ?? 0) + 1);
+        return acc;
+    }, new Map<string, number>())
+);
+
+const totalPadded = String(certifications.length).padStart(2, "0");
 ---
 
-<section id="certifications" class="py-32 relative bg-transparent">
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-16">
+<section id="certifications" class="py-24 md:py-32 relative bg-transparent">
+    <div class="container mx-auto px-4 sm:px-6 relative z-10" data-cert-vault>
+        <!-- Header -->
+        <div class="text-center mb-12 md:mb-16">
             <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2">
-                Mis <span class="text-[var(--acc-primary)]">Certificaciones</span>
+                {copy.headingPre}{" "}
+                <span class="text-[var(--acc-primary)]">{copy.headingAccent}</span>
             </h2>
             <p class="text-slate-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-                Validando conocimientos y expandiendo horizontes en tecnología.
+                {copy.subtitle}
             </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12 max-w-7xl mx-auto">
-            {certifications.map((cert) => (
-                <div class="bg-card w-full group p-6 md:p-8 flex flex-col gap-6">
-                    
-                    <!-- Decorative corner element -->
-                    <div class="absolute top-0 right-0 p-8 opacity-[0.05] group-hover:opacity-[0.12] transition-opacity">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="var(--acc-primary)" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                    </div>
-
-                    <!-- Header Row: Date & Icon -->
-                    <div class="flex items-center justify-between relative z-10">
-                        <div class="w-10 h-10 rounded-sm bg-white/5 border border-white/10 flex items-center justify-center text-[var(--acc-primary)] group-hover:bg-[var(--acc-primary)]/20 transition-colors">
-                            <iconify-icon icon={cert.icon} width="20" height="20"></iconify-icon>
-                        </div>
-                        <div class="flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-sm">
-                            <span class="text-[10px] font-mono text-slate-400 font-bold tracking-wider">{cert.date}</span>
-                        </div>
-                    </div>
-
-                    <!-- Content -->
-                    <div class="relative z-10 space-y-2 flex-grow">
-                        <h3 class="text-xl font-bold text-white tracking-tight group-hover:text-[var(--acc-primary)] transition-colors leading-tight">
-                            {cert.title}
-                        </h3>
-                        <p class="text-slate-400 text-sm font-mono tracking-wide">
-                            {cert.issuer}
-                        </p>
-                    </div>
-
-                    <!-- Action Link -->
-                    <div class="pt-4 mt-auto relative z-10 border-t border-white/5">
-                        <a href={cert.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--acc-primary)] text-black font-mono font-bold text-[11px] uppercase rounded-sm border border-black shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all group/link" aria-label="Ver credencial">
-                            <span>ver_credencial</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
-                        </a>
-                    </div>
+        <!-- Vault Control & Filter Toolbar -->
+        <div class="max-w-7xl mx-auto mb-8 rounded-sm bg-black/75 border-2 border-white/10 shadow-[6px_6px_0px_var(--acc-primary)] overflow-hidden">
+            <!-- Vault Top Status Strip -->
+            <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 font-mono text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-pulse"></span>
+                    <span class="text-[var(--acc-primary)] font-bold tracking-wider uppercase">
+                        {copy.vaultLabel}
+                    </span>
                 </div>
-            ))}
+
+                <!-- Dynamic Issuer Counters + Visible Counter -->
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                    {issuerCounts.map(([issuer, count]) => (
+                        <span class="px-2 py-0.5 rounded-sm bg-white/[0.04] border border-white/10 text-slate-300 uppercase tracking-wider">
+                            {issuer} <span class="text-[var(--acc-primary)] font-bold">x{count}</span>
+                        </span>
+                    ))}
+                    <span
+                        data-cert-counter
+                        data-total={totalPadded}
+                        data-suffix={copy.shownSuffix}
+                        class="px-2.5 py-0.5 rounded-sm bg-black/80 border border-[var(--acc-primary)]/35 text-[var(--acc-primary)] font-bold tracking-widest uppercase"
+                    >
+                        {totalPadded} / {totalPadded} {copy.shownSuffix}
+                    </span>
+                </div>
+            </div>
+
+            <!-- CLI Filter Buttons -->
+            <div class="px-4 sm:px-6 py-3.5 flex flex-wrap items-center gap-2" role="tablist">
+                <button
+                    type="button"
+                    data-cert-filter="all"
+                    class="cert-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                >
+                    $ {copy.allLabel} ({certifications.length})
+                </button>
+                {activeCategories.map((cat) => (
+                    <button
+                        type="button"
+                        data-cert-filter={cat.key}
+                        class="cert-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                    >
+                        $ {cat.label} ({cat.count})
+                    </button>
+                ))}
+            </div>
+        </div>
+
+        <!-- Security Pass Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 max-w-7xl mx-auto">
+            {certifications.map((cert) => {
+                const catMeta = copy.categories[cert.category];
+                return (
+                    <article
+                        data-cert-card
+                        data-cert-category={cert.category}
+                        class="bg-card w-full group flex flex-col overflow-hidden"
+                    >
+                        <!-- Pass Top Strip -->
+                        <div class="relative z-10 px-5 py-3 border-b border-white/10 bg-black/70 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 font-mono text-[10px]">
+                                <span class="text-[var(--acc-primary)] font-bold tracking-widest">
+                                    {cert.id}
+                                </span>
+                                <span class="text-slate-600">//</span>
+                                <span class="px-1.5 py-0.5 rounded-sm bg-white/[0.04] border border-white/10 text-slate-300 uppercase tracking-wider">
+                                    {catMeta.badge}
+                                </span>
+                            </div>
+
+                            <span class="px-2 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[10px] font-mono text-slate-300 font-bold tracking-wider uppercase">
+                                {cert.date}
+                            </span>
+                        </div>
+
+                        <!-- Pass Main Body -->
+                        <div class="relative z-10 p-5 sm:p-6 flex flex-col gap-4 flex-grow">
+                            <!-- Issuer Row -->
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-sm bg-white/[0.05] border border-white/15 flex items-center justify-center p-2 shrink-0 group-hover:border-[var(--acc-primary)]/60 group-hover:bg-[var(--acc-primary)]/10 transition-colors">
+                                        <img
+                                            src={cert.icon}
+                                            alt={cert.issuer}
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="w-full h-full object-contain opacity-90"
+                                        />
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-mono font-bold text-slate-200 truncate uppercase tracking-wide">
+                                            {cert.issuer}
+                                        </p>
+                                        <p class="text-[10px] font-mono text-[var(--acc-primary)] uppercase tracking-widest">
+                                            {cert.level}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Title -->
+                            <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors leading-snug flex-grow">
+                                {cert.title}
+                            </h3>
+
+                            <!-- Validated Skill Chips -->
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                {cert.skills.map((skill) => (
+                                    <span class="px-2 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[10px] font-mono text-slate-300">
+                                        {skill}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- Verification Footer -->
+                        <div class="relative z-10 px-5 py-3.5 mt-auto border-t border-white/10 bg-black/55 flex items-center justify-between gap-3">
+                            <span class="text-[10px] font-mono text-slate-500 uppercase tracking-wider truncate">
+                                {copy.verifiedVia}: <span class="text-slate-300">{cert.platform}</span>
+                            </span>
+
+                            <a
+                                href={cert.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--acc-primary)] text-black font-mono font-bold text-[11px] uppercase rounded-sm border border-black shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all shrink-0 group/link"
+                                aria-label={copy.verifyBtn}
+                            >
+                                <span>{copy.verifyBtn}</span>
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform"
+                                >
+                                    <path d="M7 17l9.2-9.2M17 17V7H7"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </article>
+                );
+            })}
         </div>
 
         <!-- More Certifications Button -->
-        <div class="mt-24 flex justify-center relative z-10">
-            <a 
-                href="https://www.linkedin.com/in/devsebastian44/details/certifications/" 
-                target="_blank" 
+        <div class="mt-16 md:mt-20 flex justify-center relative z-10">
+            <a
+                href="https://www.linkedin.com/in/devsebastian44/details/certifications/"
+                target="_blank"
                 rel="noopener noreferrer"
                 class="btn-exe group/credly"
             >
-                <span class="relative z-10">VER_MÁS_EN_LINKEDIN.EXE</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover/credly:rotate-12 transition-transform">
+                <span class="relative z-10">{copy.ctaText}</span>
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="group-hover/credly:rotate-12 transition-transform"
+                >
                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                     <polyline points="15 3 21 3 21 9"></polyline>
                     <line x1="10" y1="14" x2="21" y2="3"></line>
@@ -115,3 +441,69 @@ const certifications = [
     </div>
 </section>
 
+<script>
+    function setupCertVault(root: HTMLElement) {
+        if (root.dataset.initialized === "true") return;
+        root.dataset.initialized = "true";
+
+        const filterBtns = Array.from(
+            root.querySelectorAll<HTMLButtonElement>("[data-cert-filter]")
+        );
+        const cards = Array.from(
+            root.querySelectorAll<HTMLElement>("[data-cert-card]")
+        );
+        const counter = root.querySelector<HTMLElement>("[data-cert-counter]");
+
+        const activeClasses = [
+            "bg-[var(--acc-primary)]",
+            "text-black",
+            "border-black",
+            "shadow-[2px_2px_0px_rgba(255,255,255,0.9)]",
+        ];
+        const idleClasses = [
+            "bg-white/5",
+            "text-slate-300",
+            "border-white/10",
+            "hover:border-[var(--acc-primary)]/60",
+            "hover:text-[var(--acc-primary)]",
+        ];
+
+        const applyFilter = (filter: string) => {
+            filterBtns.forEach((btn) => {
+                const match = btn.dataset.certFilter === filter;
+                btn.classList.remove(...(match ? idleClasses : activeClasses));
+                btn.classList.add(...(match ? activeClasses : idleClasses));
+            });
+
+            let visible = 0;
+            cards.forEach((card) => {
+                const show =
+                    filter === "all" || card.dataset.certCategory === filter;
+                card.classList.toggle("hidden", !show);
+                if (show) visible++;
+            });
+
+            if (counter) {
+                const total = counter.dataset.total || String(cards.length).padStart(2, "0");
+                const suffix = counter.dataset.suffix || "";
+                const cur = String(visible).padStart(2, "0");
+                counter.textContent = `${cur} / ${total} ${suffix}`.trim();
+            }
+        };
+
+        filterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                applyFilter(btn.dataset.certFilter || "all");
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document
+            .querySelectorAll<HTMLElement>("[data-cert-vault]")
+            .forEach(setupCertVault);
+    });
+    document
+        .querySelectorAll<HTMLElement>("[data-cert-vault]")
+        .forEach(setupCertVault);
+</script>
