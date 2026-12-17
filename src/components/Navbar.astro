@@ -1,55 +1,119 @@
 ---
-const navLinks = [
-    {
-        name: "Inicio",
-        href: "#home",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`,
-    },
-    {
-        name: "Sobre mí",
-        href: "#about",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
-    },
-    {
-        name: "Proyectos",
-        href: "#projects",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
-    },
-    {
-        name: "Experiencia",
-        href: "#experience",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
-    },
-    {
-        name: "Educación",
-        href: "#education",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`,
-    },
-    {
-        name: "Certificaciones",
-        href: "#certifications",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
-    },
-    {
-        name: "Contacto",
-        href: "#contact",
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--acc-primary)]/50 group-hover:text-[var(--acc-primary)] transition-colors"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
-    },
-];
+interface Props {
+    lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
+
+const copy =
+    lang === "es"
+        ? {
+              homeHref: "/",
+              cvHref: "/cv",
+              toggleAria: "Abrir menú de navegación",
+              switchTitle: "Switch_Environment",
+              switchLabel: "English_Kernel",
+              switchHref: "/en",
+              navLinks: [
+                  {
+                      id: "about",
+                      name: "Sobre mí",
+                      href: "#about",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+                  },
+                  {
+                      id: "projects",
+                      name: "Proyectos",
+                      href: "#projects",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
+                  },
+                  {
+                      id: "experience",
+                      name: "Experiencia",
+                      href: "#experience",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
+                  },
+                  {
+                      id: "education",
+                      name: "Educación",
+                      href: "#education",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`,
+                  },
+                  {
+                      id: "certifications",
+                      name: "Certificaciones",
+                      href: "#certifications",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
+                  },
+                  {
+                      id: "contact",
+                      name: "Contacto",
+                      href: "#contact",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+                  },
+              ],
+          }
+        : {
+              homeHref: "/en",
+              cvHref: "/cv-en",
+              toggleAria: "Toggle navigation menu",
+              switchTitle: "Switch_Environment",
+              switchLabel: "Spanish_Kernel",
+              switchHref: "/",
+              navLinks: [
+                  {
+                      id: "about",
+                      name: "About",
+                      href: "#about",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+                  },
+                  {
+                      id: "projects",
+                      name: "Projects",
+                      href: "#projects",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
+                  },
+                  {
+                      id: "experience",
+                      name: "Experience",
+                      href: "#experience",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
+                  },
+                  {
+                      id: "education",
+                      name: "Education",
+                      href: "#education",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`,
+                  },
+                  {
+                      id: "certifications",
+                      name: "Certifications",
+                      href: "#certifications",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
+                  },
+                  {
+                      id: "contact",
+                      name: "Contact",
+                      href: "#contact",
+                      icon: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+                  },
+              ],
+          };
 ---
 
 <header
     x-data="{ isOpen: false }"
+    data-navbar-root
     class="fixed top-0 left-0 right-0 z-50 px-3 md:px-6 pt-3 md:pt-4 transition-all duration-300"
 >
     <nav
-        class="w-full max-w-[1560px] mx-auto nav-terminal-box px-6 md:px-8 py-3 md:py-3.5 flex items-center justify-between gap-4 relative z-10"
+        class="w-full max-w-[1560px] mx-auto nav-terminal-box px-5 md:px-7 py-3 flex items-center justify-between gap-4 relative z-10"
     >
         <!-- Brand / Logo Link -->
-        <a href="/" class="flex items-center gap-3 group py-1">
+        <a href={copy.homeHref} class="flex items-center gap-3 group py-1 shrink-0">
             <div class="relative flex items-center justify-center">
                 <div
-                    class="absolute inset-0 bg-[var(--acc-secondary)]/20 blur-md rounded-full group-hover:bg-[var(--acc-secondary)]/30 transition-colors duration-500"
+                    class="absolute inset-0 bg-[var(--acc-primary)]/20 blur-md rounded-full group-hover:bg-[var(--acc-primary)]/30 transition-colors duration-500"
                 >
                 </div>
                 <img
@@ -59,65 +123,96 @@ const navLinks = [
                 />
             </div>
             <span
-                class="text-xl md:text-2xl font-bold text-white tracking-tight font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors"
+                class="text-lg sm:text-xl md:text-2xl font-bold text-white tracking-tight font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors"
             >
                 devsebastian<span class="text-[var(--acc-primary)]">.exe</span>
             </span>
         </a>
 
-        <!-- Desktop Nav Box -->
-        <div class="hidden md:flex items-center h-full">
-            <div class="flex items-center">
-                {
-                    navLinks.map((link) => (
-                        <a
-                            href={link.href}
-                            class="nav-link-terminal group gap-1.5 whitespace-nowrap"
-                        >
-                            <span class="flex items-center [&_svg]:w-3.5 [&_svg]:h-3.5 lg:[&_svg]:w-4 lg:[&_svg]:h-4 [&_svg]:shrink-0 [&_svg]:text-[var(--acc-primary)]/80 group-hover:[&_svg]:text-black transition-colors">
-                                <Fragment set:html={link.icon} />
-                            </span>
-                            <span>{link.name.toUpperCase()}</span>
-                        </a>
-                    ))
-                }
-            </div>
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-1 lg:gap-1.5">
+            {
+                copy.navLinks.map((link) => (
+                    <a
+                        href={link.href}
+                        data-nav-spy={link.id}
+                        class="nav-link-terminal group relative gap-1.5 whitespace-nowrap border border-transparent"
+                    >
+                        <span
+                            data-nav-dot
+                            class="w-1.5 h-1.5 rounded-full bg-[var(--acc-primary)] hidden"
+                        ></span>
+                        <span>{link.name.toUpperCase()}</span>
+                    </a>
+                ))
+            }
+        </div>
 
-            <!-- Action Button & Language Switcher -->
-            <div
-                class="flex items-center border-l-2 border-white/10 ml-4 pl-4 h-full"
+        <!-- Desktop Actions: CV + ES | EN Toggle -->
+        <div class="hidden md:flex items-center gap-3 border-l border-white/10 pl-4 shrink-0">
+            <a
+                href={copy.cvHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-2 bg-white/5 border border-white/15 hover:border-[var(--acc-primary)]/60 text-slate-200 hover:text-[var(--acc-primary)] font-mono font-bold text-[11px] uppercase tracking-wider rounded-sm transition-colors"
             >
+                CV.PDF
+            </a>
+
+            <div class="flex items-center p-0.5 bg-black/70 border border-white/15 rounded-sm font-mono text-[11px] font-bold">
+                <a
+                    href="/"
+                    aria-current={lang === "es" ? "page" : undefined}
+                    class={`px-2.5 py-1.5 rounded-sm transition-all ${
+                        lang === "es"
+                            ? "bg-[var(--acc-primary)] text-black border border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                            : "text-slate-400 hover:text-white"
+                    }`}
+                >
+                    ES
+                </a>
                 <a
                     href="/en"
-                    class="px-6 py-2.5 bg-[var(--acc-primary)] text-black font-mono font-bold text-[13px] uppercase rounded-sm border border-black shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+                    aria-current={lang === "en" ? "page" : undefined}
+                    class={`px-2.5 py-1.5 rounded-sm transition-all ${
+                        lang === "en"
+                            ? "bg-[var(--acc-primary)] text-black border border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                            : "text-slate-400 hover:text-white"
+                    }`}
                 >
-                    ES_US
+                    EN
                 </a>
             </div>
         </div>
 
-        <!-- Mobile Controls (Visible only on mobile) -->
-        <div class="flex md:hidden items-center">
+        <!-- Mobile Controls -->
+        <div class="flex md:hidden items-center gap-2.5">
+            <a
+                href={copy.switchHref}
+                class="px-2.5 py-1.5 bg-[var(--acc-primary)] text-black font-mono font-bold text-[11px] uppercase rounded-sm border border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+            >
+                {lang === "es" ? "EN" : "ES"}
+            </a>
+
             <button
-                class="p-2.5 focus:outline-none group bg-white/5 hover:bg-[var(--acc-primary)] transition-colors border border-white/10 rounded-sm"
+                class="p-2.5 focus:outline-none group bg-white/5 hover:bg-[var(--acc-primary)] transition-colors border border-white/10 rounded-sm cursor-pointer"
                 @click="isOpen = !isOpen"
-                aria-label="Abrir menú de navegación"
+                aria-label={copy.toggleAria}
             >
                 <div class="flex flex-col gap-1.5">
-                    <div
-                        class="w-7 h-[2px] bg-[var(--acc-primary)] group-hover:bg-black transition-all"
-                    >
-                    </div>
-                    <div
-                        class="w-8 h-[2px] bg-white group-hover:bg-black transition-all"
-                    >
-                    </div>
-                    <div
-                        class="w-5 h-[2px] bg-[var(--acc-primary)] group-hover:bg-black transition-all ml-auto"
-                    >
-                    </div>
+                    <div class="w-6 h-[2px] bg-[var(--acc-primary)] group-hover:bg-black transition-all"></div>
+                    <div class="w-7 h-[2px] bg-white group-hover:bg-black transition-all"></div>
+                    <div class="w-4 h-[2px] bg-[var(--acc-primary)] group-hover:bg-black transition-all ml-auto"></div>
                 </div>
             </button>
+        </div>
+
+        <!-- Scroll Progress Bar (2px IDE bottom indicator) -->
+        <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-white/5 pointer-events-none z-20">
+            <div
+                data-scroll-progress
+                class="h-full bg-white w-0 transition-[width] duration-75 shadow-[0_0_8px_rgba(255,255,255,0.65)]"
+            ></div>
         </div>
     </nav>
 
@@ -133,152 +228,202 @@ const navLinks = [
         x-transition:leave-end="opacity-0 translate-x-full"
         class="fixed inset-0 z-[200] md:hidden bg-black w-full h-[100dvh] flex flex-col"
     >
-        <!-- Grid Background Overlay -->
-        <div
-            class="absolute inset-0 bg-grid-cyber opacity-20 pointer-events-none"
-        >
-        </div>
+        <div class="absolute inset-0 bg-grid-cyber opacity-20 pointer-events-none"></div>
 
         <!-- Menu Header -->
-        <div
-            class="relative z-10 flex items-center justify-between px-10 py-8 border-b border-[var(--acc-primary)]/20 bg-black"
-        >
+        <div class="relative z-10 flex items-center justify-between px-8 py-6 border-b border-[var(--acc-primary)]/20 bg-black">
             <div class="flex flex-col">
-                <span
-                    class="text-[10px] font-mono text-[var(--acc-primary)] tracking-[0.3em] uppercase opacity-70"
-                    >Access_Granted</span
-                >
-                <span
-                    class="text-2xl font-black text-white tracking-widest uppercase font-['Aldrich']"
-                    >SYSTEM_MENU</span
-                >
+                <span class="text-[10px] font-mono text-[var(--acc-primary)] tracking-[0.3em] uppercase opacity-70">
+                    Access_Granted
+                </span>
+                <span class="text-xl font-black text-white tracking-widest uppercase font-['Aldrich']">
+                    SYSTEM_MENU
+                </span>
             </div>
             <button
                 @click="isOpen = false"
-                class="text-[var(--acc-primary)] hover:bg-[var(--acc-primary)]/10 transition-colors p-3 bg-white/5 rounded-none border border-[var(--acc-primary)]/30"
+                class="text-[var(--acc-primary)] hover:bg-[var(--acc-primary)]/10 transition-colors p-2.5 bg-white/5 rounded-sm border border-[var(--acc-primary)]/30 cursor-pointer"
+                aria-label={copy.toggleAria}
             >
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M6 18L18 6M6 6l12 12"></path>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
 
         <!-- Navigation Links -->
-        <div
-            class="relative z-10 flex-1 overflow-y-auto py-12 px-10 flex flex-col gap-8"
-        >
-            <div class="flex flex-col gap-4">
+        <div class="relative z-10 flex-1 overflow-y-auto py-8 px-8 flex flex-col gap-6">
+            <div class="flex flex-col gap-3">
                 {
-                    navLinks.map((link) => (
+                    copy.navLinks.map((link) => (
                         <a
                             href={link.href}
                             @click="isOpen = false"
-                            class="group flex items-center justify-between p-5 bg-white/[0.02] border border-white/10 rounded-none text-lg font-black font-mono tracking-[0.1em] text-white hover:border-[var(--acc-primary)]/50 hover:bg-[var(--acc-primary)]/5 transition-all duration-300"
+                            data-nav-spy={link.id}
+                            class="group flex items-center justify-between p-4 bg-white/[0.02] border border-white/10 rounded-sm text-base font-black font-mono tracking-[0.1em] text-white hover:border-[var(--acc-primary)]/50 hover:bg-[var(--acc-primary)]/5 transition-all duration-300"
                         >
-                            <div class="flex items-center gap-4">
-                                <span class="text-[var(--acc-primary)] opacity-50 group-hover:opacity-100 transition-opacity">
+                            <div class="flex items-center gap-3.5">
+                                <span class="text-[var(--acc-primary)] opacity-60 group-hover:opacity-100 transition-opacity">
                                     <Fragment set:html={link.icon} />
                                 </span>
                                 {link.name.toUpperCase()}
                             </div>
-                            <div class="w-2 h-2 bg-[var(--acc-primary)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <span
+                                data-nav-dot
+                                class="w-2 h-2 rounded-full bg-[var(--acc-primary)] hidden"
+                            />
                         </a>
                     ))
                 }
             </div>
 
-            <!-- Language Switcher Section -->
-            <div class="mt-8 pt-8 border-t border-white/10">
-                <p
-                    class="text-[10px] font-mono uppercase tracking-[0.4em] text-[var(--acc-secondary)]/50 mb-6"
-                >
-                    _Switch_Environment
+            <!-- Quick CV + Language Switcher -->
+            <div class="mt-auto pt-6 border-t border-white/10 space-y-3">
+                <p class="text-[10px] font-mono uppercase tracking-[0.35em] text-[var(--acc-secondary)]/60">
+                    _{copy.switchTitle}
                 </p>
-                <a
-                    href="/en"
-                    @click="isOpen = false"
-                    class="flex items-center justify-center gap-4 w-full py-4 bg-[var(--acc-primary)] text-black font-black font-mono text-center rounded-sm border border-black shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all uppercase tracking-[0.2em] text-xs"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        ><circle cx="12" cy="12" r="10"></circle><line
-                            x1="2"
-                            y1="12"
-                            x2="22"
-                            y2="12"></line><path
-                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
-                        ></path></svg
+                <div class="grid grid-cols-2 gap-3">
+                    <a
+                        href={copy.cvHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        @click="isOpen = false"
+                        class="flex items-center justify-center gap-2 py-3.5 bg-white/5 border border-white/15 text-white font-bold font-mono rounded-sm uppercase tracking-wider text-xs hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)] transition-colors"
                     >
-                    English_Kernel
-                </a>
+                        CV.PDF
+                    </a>
+                    <a
+                        href={copy.switchHref}
+                        @click="isOpen = false"
+                        class="flex items-center justify-center gap-2 py-3.5 bg-[var(--acc-primary)] text-black font-black font-mono rounded-sm border border-black shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white transition-all uppercase tracking-wider text-xs"
+                    >
+                        {copy.switchLabel}
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- Social Footer -->
-        <div
-            class="relative z-10 px-10 py-8 border-t border-white/10 bg-black/50"
-        >
+        <div class="relative z-10 px-8 py-6 border-t border-white/10 bg-black/50">
             <div class="flex items-center justify-between">
-                <p
-                    class="text-[10px] font-mono text-slate-500 uppercase tracking-widest leading-none"
-                >
+                <p class="text-[10px] font-mono text-slate-500 uppercase tracking-widest leading-none">
                     Social Connect
                 </p>
-                <div class="flex gap-3.5">
+                <div class="flex gap-3">
                     <a
                         href="https://github.com/devsebastian44"
                         target="_blank"
-                        class="w-10 h-10 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+                        rel="noopener noreferrer"
+                        class="w-10 h-10 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white transition-all"
                     >
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            ><path
-                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-                            ></path></svg
-                        >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                        </svg>
                     </a>
                     <a
                         href="https://linkedin.com/in/devsebastian44"
                         target="_blank"
-                        class="w-10 h-10 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+                        rel="noopener noreferrer"
+                        class="w-10 h-10 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white transition-all"
                     >
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="18"
-                            height="18"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            ><path
-                                d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"
-                            ></path><circle cx="4" cy="4" r="2"></circle></svg
-                        >
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"></path>
+                            <circle cx="4" cy="4" r="2"></circle>
+                        </svg>
                     </a>
                 </div>
             </div>
         </div>
     </div>
 </header>
+
+<script>
+    function setupNavbarScroll() {
+        const root = document.querySelector<HTMLElement>("[data-navbar-root]");
+        if (!root || root.dataset.initialized === "true") return;
+        root.dataset.initialized = "true";
+
+        const progressEl = root.querySelector<HTMLElement>("[data-scroll-progress]");
+        const navSpyLinks = Array.from(
+            root.querySelectorAll<HTMLAnchorElement>("[data-nav-spy]")
+        );
+        const sectionIds = Array.from(
+            new Set(navSpyLinks.map((el) => el.dataset.navSpy).filter(Boolean))
+        ) as string[];
+        const sections = sectionIds
+            .map((id) => document.getElementById(id))
+            .filter((el): el is HTMLElement => el !== null);
+
+        const setActiveLink = (activeId: string) => {
+            navSpyLinks.forEach((link) => {
+                const match = link.dataset.navSpy === activeId;
+                link.dataset.active = match ? "true" : "false";
+                const dot = link.querySelector<HTMLElement>("[data-nav-dot]");
+                if (dot) {
+                    dot.classList.toggle("hidden", !match);
+                }
+            });
+        };
+
+        const updateOnScroll = () => {
+            const doc = document.documentElement;
+            const maxScroll = doc.scrollHeight - window.innerHeight;
+            if (progressEl) {
+                const pct =
+                    maxScroll > 0
+                        ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100))
+                        : 0;
+                progressEl.style.width = `${pct.toFixed(1)}%`;
+            }
+
+            if (!sections.length) return;
+            const probeY = window.scrollY + 180;
+            let activeId = "";
+            for (const sec of sections) {
+                if (sec.offsetTop <= probeY) {
+                    activeId = sec.id;
+                }
+            }
+            if (window.scrollY < 160) activeId = "";
+            setActiveLink(activeId);
+        };
+
+        let ticking = false;
+        window.addEventListener(
+            "scroll",
+            () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(() => {
+                        updateOnScroll();
+                        ticking = false;
+                    });
+                }
+            },
+            { passive: true }
+        );
+
+        updateOnScroll();
+    }
+
+    document.addEventListener("DOMContentLoaded", setupNavbarScroll);
+    setupNavbarScroll();
+</script>
+
+<style>
+    .nav-link-terminal[data-active="true"] {
+        color: var(--acc-primary);
+        background-color: rgba(var(--acc-primary-rgb), 0.12);
+        border-color: rgba(var(--acc-primary-rgb), 0.4);
+    }
+
+    .nav-link-terminal[data-active="true"]:hover {
+        color: #000000;
+        background-color: var(--acc-primary);
+    }
+
+    a[data-nav-spy]:not(.nav-link-terminal)[data-active="true"] {
+        border-color: rgba(var(--acc-primary-rgb), 0.55);
+        background-color: rgba(var(--acc-primary-rgb), 0.08);
+    }
+</style>

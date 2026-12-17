@@ -1,59 +1,132 @@
 ---
+interface Props {
+    lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
 const currentYear = new Date().getFullYear();
+
 const socialLinks = [
-    { name: "github", url: "https://github.com/Devsebastian44" },
-    { name: "linkedin", url: "https://www.linkedin.com/in/devsebastian44" },
+    { name: "github", label: "GitHub", url: "https://github.com/Devsebastian44" },
+    { name: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/devsebastian44" },
 ];
+
+const copy =
+    lang === "es"
+        ? {
+              homeHref: "/",
+              bio: "Ingeniería de punta a punta: desarrollo web Full-Stack, ciberseguridad, ciencia de datos e IA y electrónica con IoT.",
+              sitemapTitle: "SITEMAP",
+              networkTitle: "NETWORK",
+              topBtn: "TOP",
+              rights: "Todos los derechos reservados.",
+              builtWith: "BUILT_WITH: ASTRO + TAILWIND",
+              navLinks: [
+                  { name: "Sobre mí", href: "#about" },
+                  { name: "Proyectos", href: "#projects" },
+                  { name: "Experiencia", href: "#experience" },
+                  { name: "Educación", href: "#education" },
+                  { name: "Certificaciones", href: "#certifications" },
+                  { name: "Contacto", href: "#contact" },
+              ],
+          }
+        : {
+              homeHref: "/en",
+              bio: "End-to-end engineering across Full-Stack web development, cybersecurity, data science & AI, and electronics with IoT.",
+              sitemapTitle: "SITEMAP",
+              networkTitle: "NETWORK",
+              topBtn: "TOP",
+              rights: "All rights reserved.",
+              builtWith: "BUILT_WITH: ASTRO + TAILWIND",
+              navLinks: [
+                  { name: "About", href: "#about" },
+                  { name: "Projects", href: "#projects" },
+                  { name: "Experience", href: "#experience" },
+                  { name: "Education", href: "#education" },
+                  { name: "Certifications", href: "#certifications" },
+                  { name: "Contact", href: "#contact" },
+              ],
+          };
 ---
 
 <footer
-    class="pt-12 pb-8 relative border-t border-white/10 overflow-hidden group"
+    class="pt-14 pb-8 relative border-t border-white/10 overflow-hidden group"
     style="background: linear-gradient(145deg, #0a0a0a 0%, #000000 100%);"
 >
-    <!-- Micro-cuadrícula blueprint (matching the cards: 6% fija, 8.5% en hover) -->
+    <!-- Blueprint Grid -->
     <div
         class="absolute inset-0 bg-grid-blueprint opacity-[0.06] group-hover:opacity-[0.085] transition-opacity duration-300 pointer-events-none z-0"
     >
     </div>
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="max-w-7xl mx-auto">
-            <div
-                class="flex flex-col md:flex-row justify-center gap-8 md:gap-20 mb-8"
-            >
-                <!-- Left Side: Brand & Bio -->
-                <div class="max-w-md space-y-5">
-                    <div class="space-y-3">
-                        <a
-                            href="/"
-                            class="text-2xl font-bold text-white tracking-tighter flex items-center gap-2 font-['Aldrich']"
-                        >
-                            <img
-                                src="/Img/favicon.png"
-                                alt="DevSebastian Logo"
-                                class="w-8 h-8 object-contain drop-shadow-[0_0_10px_var(--acc-primary)]"
-                            />
-                            devsebastian
-                        </a>
-                        <p class="text-slate-400 text-sm leading-relaxed">
-                            Creando experiencias digitales con código limpio,
-                            creatividad y pasión por la innovación.
-                        </p>
-                    </div>
 
-                    <div class="flex gap-3.5">
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+        <div class="max-w-7xl mx-auto">
+            <!-- 3-Column Main Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10">
+                <!-- Col 1: Brand & Status -->
+                <div class="lg:col-span-5 space-y-4">
+                    <a
+                        href={copy.homeHref}
+                        class="text-2xl font-bold text-white tracking-tight inline-flex items-center gap-2.5 font-['Aldrich'] hover:text-[var(--acc-primary)] transition-colors"
+                    >
+                        <img
+                            src="/Img/favicon.png"
+                            alt="DevSebastian Logo"
+                            class="w-8 h-8 object-contain drop-shadow-[0_0_10px_var(--acc-primary)]"
+                        />
+                        <span>devsebastian<span class="text-[var(--acc-primary)]">.exe</span></span>
+                    </a>
+
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-md">
+                        {copy.bio}
+                    </p>
+                </div>
+
+                <!-- Col 2: Compact 2-Column Sitemap -->
+                <div class="lg:col-span-4 space-y-3.5">
+                    <h4 class="text-[11px] font-mono text-slate-400 uppercase tracking-[0.22em]">
+                        // {copy.sitemapTitle}
+                    </h4>
+                    <ul class="grid grid-cols-2 gap-x-6 gap-y-2.5">
+                        {
+                            copy.navLinks.map((link) => (
+                                <li>
+                                    <a
+                                        href={link.href}
+                                        class="text-slate-300 hover:text-[var(--acc-primary)] text-sm font-mono transition-colors inline-flex items-center gap-1.5 group/nav"
+                                    >
+                                        <span class="text-[var(--acc-primary)]/60 group-hover/nav:text-[var(--acc-primary)] transition-colors">
+                                            &gt;
+                                        </span>
+                                        <span>{link.name}</span>
+                                    </a>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+
+                <!-- Col 3: Network -->
+                <div class="lg:col-span-3 space-y-4">
+                    <h4 class="text-[11px] font-mono text-slate-400 uppercase tracking-[0.22em]">
+                        // {copy.networkTitle}
+                    </h4>
+
+                    <div class="flex flex-wrap gap-2.5">
                         {
                             socialLinks.map((social) => (
                                 <a
                                     href={social.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    title={social.label}
                                     class="w-9 h-9 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                                 >
-                                    <span class="sr-only">{social.name}</span>
+                                    <span class="sr-only">{social.label}</span>
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
-                                        width="17"
-                                        height="17"
+                                        width="16"
+                                        height="16"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
@@ -70,12 +143,7 @@ const socialLinks = [
                                         {social.name === "linkedin" && (
                                             <>
                                                 <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                                                <rect
-                                                    width="4"
-                                                    height="12"
-                                                    x="2"
-                                                    y="9"
-                                                />
+                                                <rect width="4" height="12" x="2" y="9" />
                                                 <circle cx="4" cy="4" r="2" />
                                             </>
                                         )}
@@ -85,176 +153,24 @@ const socialLinks = [
                         }
                     </div>
                 </div>
-
-                <!-- Right Side: Navigation -->
-                <div class="">
-                    <h4
-                        class="text-white font-bold tracking-widest text-sm mb-2.5 uppercase"
-                    >
-                        Navegación
-                    </h4>
-                    <ul class="space-y-1.5">
-                        <li>
-                            <a
-                                href="#about"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                    ><path
-                                        d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
-                                    ></path><circle cx="12" cy="7" r="4"
-                                    ></circle></svg
-                                >
-                                Sobre mí
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="#projects"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                    ><polyline points="4 17 10 11 4 5"
-                                    ></polyline><line
-                                        x1="12"
-                                        y1="19"
-                                        x2="20"
-                                        y2="19"></line></svg
-                                >
-                                Proyectos
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="#education"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                    ><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg
-                                >
-                                Educación
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="#experience"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                >
-                                    <rect
-                                        width="20"
-                                        height="14"
-                                        x="2"
-                                        y="7"
-                                        rx="2"
-                                        ry="2"></rect>
-                                    <path
-                                        d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"
-                                    ></path>
-                                </svg>
-                                Experiencia
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="#certifications"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                    ><circle cx="12" cy="8" r="7"
-                                    ></circle><polyline
-                                        points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"
-                                    ></polyline></svg
-                                >
-                                Certificaciones
-                            </a>
-                        </li>
-
-                        <li>
-                            <a
-                                href="#contact"
-                                class="text-slate-400 hover:text-[var(--acc-primary)] text-sm transition-colors flex items-center gap-2 group/nav"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="text-[var(--acc-primary)]/50 group-hover/nav:text-[var(--acc-primary)] transition-colors"
-                                    ><line x1="22" y1="2" x2="11" y2="13"
-                                    ></line><polygon
-                                        points="22 2 15 22 11 13 2 9 22 2"
-                                    ></polygon></svg
-                                >
-                                Contacto
-                            </a>
-                        </li>
-                    </ul>
-                </div>
             </div>
 
-            <!-- Bottom Bar -->
-            <div
-                class="pt-5 border-t border-white/5 flex flex-col justify-center items-center text-center gap-2"
-            >
-                <div class="text-slate-500 text-xs font-medium leading-relaxed">
-                    Copyright © {currentYear} Sebastian Zhunaula. All rights reserved.
+            <!-- IDE / tmux Bottom Status Bar -->
+            <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-slate-400">
+                <div class="text-center sm:text-left">
+                    © {currentYear} Sebastian Zhunaula · {copy.rights}
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <span class="text-slate-500 hidden sm:inline">
+                        {copy.builtWith}
+                    </span>
+                    <a
+                        href="#home"
+                        class="px-2.5 py-1 bg-white/5 border border-white/15 rounded-sm text-slate-200 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)] transition-colors uppercase tracking-wider"
+                    >
+                        ^ {copy.topBtn}
+                    </a>
                 </div>
             </div>
         </div>

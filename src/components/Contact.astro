@@ -1,198 +1,339 @@
 ---
 import ServerGraph3D from "./ServerGraph3D.astro";
 
+interface Props {
+    lang?: "es" | "en";
+}
+
+const { lang = "es" } = Astro.props;
+
 const socialLinks = [
-    { name: "youtube", url: "https://www.youtube.com/@devsebastian44" },
-    { name: "x", url: "https://x.com/devsebastian44" },
-    { name: "tiktok", url: "https://www.tiktok.com/@devsebastian44" },
-    { name: "instagram", url: "https://www.instagram.com/devsebastian44" },
+    { name: "youtube", label: "YouTube", url: "https://www.youtube.com/@devsebastian44" },
+    { name: "x", label: "X", url: "https://x.com/devsebastian44" },
+    { name: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@devsebastian44" },
+    { name: "instagram", label: "Instagram", url: "https://www.instagram.com/devsebastian44" },
 ];
+
+const copy =
+    lang === "es"
+        ? {
+              headingPre: "Mis",
+              headingAccent: "Contactos",
+              subtitle:
+                  "¿Tienes un proyecto en mente o quieres colaborar en desarrollo, seguridad, datos o IoT? Envíame un mensaje directo.",
+              statusLabel: "DISPONIBLE // REMOTO",
+              location: "Ecuador",
+              timezone: "UTC-5 · Respuesta < 24h",
+              socialLabel: "CANALES_DIRECTOS",
+              windowPath: "~/contact/new_packet.sh",
+              uplinkStatus: "TLS // FORMSPREE_READY",
+              topicLabel: "01 // ÁREA_DE_INTERÉS",
+              topics: [
+                  { id: "Web Full-Stack", label: "$ web_fullstack" },
+                  { id: "Ciberseguridad", label: "$ ciberseguridad" },
+                  { id: "Ciencia de Datos e IA", label: "$ data_ia" },
+                  { id: "Electrónica e IoT", label: "$ iot_arduino" },
+                  { id: "Otro", label: "$ otro" },
+              ],
+              nameLabel: "02 // NOMBRE",
+              namePlaceholder: "Tu nombre o empresa",
+              emailLabel: "03 // CORREO",
+              emailPlaceholder: "tu@correo.com",
+              messageLabel: "04 // MENSAJE",
+              messagePlaceholder: "Cuéntame sobre tu idea, alcance o consulta...",
+              submitBtn: "MENSAJE_ENVIAR.EXE",
+              sendingText: "TRANSMITIENDO_PAQUETE...",
+              successCode: "[200 OK]",
+              successMsg: "¡Mensaje enviado con éxito! Te contactaré pronto.",
+              errorCode: "[ERR]",
+              errorMsg: "No se pudo enviar el paquete. Intenta nuevamente.",
+          }
+        : {
+              headingPre: "My",
+              headingAccent: "Contact",
+              subtitle:
+                  "Have a project in mind or want to collaborate on web, security, data, or IoT? Send me a direct packet.",
+              statusLabel: "AVAILABLE // REMOTE",
+              location: "Ecuador",
+              timezone: "UTC-5 · Reply < 24h",
+              socialLabel: "DIRECT_CHANNELS",
+              windowPath: "~/contact/new_packet.sh",
+              uplinkStatus: "TLS // FORMSPREE_READY",
+              topicLabel: "01 // TOPIC_OF_INTEREST",
+              topics: [
+                  { id: "Web Full-Stack", label: "$ web_fullstack" },
+                  { id: "Cybersecurity", label: "$ cybersecurity" },
+                  { id: "Data Science & AI", label: "$ data_ai" },
+                  { id: "Electronics & IoT", label: "$ iot_arduino" },
+                  { id: "Other", label: "$ other" },
+              ],
+              nameLabel: "02 // NAME",
+              namePlaceholder: "Your name or company",
+              emailLabel: "03 // EMAIL",
+              emailPlaceholder: "you@email.com",
+              messageLabel: "04 // MESSAGE",
+              messagePlaceholder: "Tell me about your idea, scope, or inquiry...",
+              submitBtn: "SEND_MESSAGE.EXE",
+              sendingText: "TRANSMITTING_PACKET...",
+              successCode: "[200 OK]",
+              successMsg: "Message sent successfully! I will get back to you soon.",
+              errorCode: "[ERR]",
+              errorMsg: "Could not deliver packet. Please try again.",
+          };
 ---
 
-<section id="contact" class="py-28 relative">
-    <div class="container mx-auto px-6 relative z-10">
-        <div class="text-center mb-14">
-            <h2
-                class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2"
-            >
-                Mis <span class="text-[var(--acc-primary)]">Contactos</span>
+<section id="contact" class="py-24 md:py-32 relative">
+    <div class="container mx-auto px-4 sm:px-6 relative z-10">
+        <!-- Header -->
+        <div class="text-center mb-12 md:mb-16">
+            <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 flex items-center justify-center gap-2">
+                {copy.headingPre}{" "}
+                <span class="text-[var(--acc-primary)]">{copy.headingAccent}</span>
             </h2>
-            <p
-                class="text-slate-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
-            >
-                ¿Tienes un proyecto en mente o simplemente quieres charlar sobre
-                programación? ¡Escríbeme y hagamos realidad tus proyectos!
+            <p class="text-slate-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                {copy.subtitle}
             </p>
         </div>
 
-        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <!-- Left Side: Interactive 3D Server + Telemetry Graph & Quick Info -->
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <!-- Left Side: Interactive 3D Server + Connection Info Card -->
             <div class="lg:col-span-5 flex flex-col items-center gap-6">
-                <div class="w-full max-w-md h-[360px] sm:h-[430px] relative">
+                <div class="w-full max-w-md h-[340px] sm:h-[400px] relative">
                     <ServerGraph3D statusLabel="NODE_01 // UPLINK_OK" />
                 </div>
 
-                <div class="w-full max-w-md bg-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="text-[var(--acc-primary)] shrink-0">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path
-                                    d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
-                                ></path><circle cx="12" cy="10" r="3"></circle></svg
-                            >
+                <div class="w-full max-w-md bg-card p-5 sm:p-6 flex flex-col gap-4">
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                        <div class="status-online">
+                            <span></span> {copy.statusLabel}
                         </div>
-                        <div>
-                            <p class="text-white text-sm font-bold leading-tight">Ecuador</p>
-                            <p class="text-[10px] font-mono uppercase tracking-widest text-[var(--acc-primary)]/80">
-                                DISPONIBLE // REMOTO
-                            </p>
-                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                            {copy.timezone}
+                        </span>
                     </div>
 
-                    <div class="flex gap-3">
-                        {
-                            socialLinks.map((social) => (
-                                <a
-                                    href={social.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="w-9 h-9 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
-                                >
-                                    <span class="sr-only">{social.name}</span>
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-sm bg-black/60 border border-white/10 flex items-center justify-center text-[var(--acc-primary)] shrink-0">
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="17"
+                                    height="17"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            </div>
+                            <div>
+                                <p class="text-white text-sm font-bold leading-tight">
+                                    {copy.location}
+                                </p>
+                                <p class="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+                                    // {copy.socialLabel}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2.5">
+                            {
+                                socialLinks.map((social) => (
+                                    <a
+                                        href={social.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={social.label}
+                                        class="w-9 h-9 bg-[var(--acc-primary)] text-black rounded-sm border border-black flex items-center justify-center shadow-[3px_3px_0px_rgba(255,255,255,0.9)] hover:bg-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_var(--acc-primary)] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                                     >
-                                        {social.name === "youtube" && (
-                                            <>
-                                                <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17Z" />
-                                                <path d="m10 15 5-3-5-3z" />
-                                            </>
-                                        )}
-                                        {social.name === "x" && (
-                                            <path d="M4 4l11.733 16h4.267l-11.733 -16zM4 20l6.768-6.708m2.46-2.441l6.772-6.851" />
-                                        )}
-                                        {social.name === "tiktok" && (
-                                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                                        )}
-                                        {social.name === "instagram" && (
-                                            <>
-                                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                                            </>
-                                        )}
-                                    </svg>
-                                </a>
-                            ))
-                        }
+                                        <span class="sr-only">{social.label}</span>
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            {social.name === "youtube" && (
+                                                <>
+                                                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17Z" />
+                                                    <path d="m10 15 5-3-5-3z" />
+                                                </>
+                                            )}
+                                            {social.name === "x" && (
+                                                <path d="M4 4l11.733 16h4.267l-11.733 -16zM4 20l6.768-6.708m2.46-2.441l6.772-6.851" />
+                                            )}
+                                            {social.name === "tiktok" && (
+                                                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                                            )}
+                                            {social.name === "instagram" && (
+                                                <>
+                                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                                                </>
+                                            )}
+                                        </svg>
+                                    </a>
+                                ))
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side: Contact Form -->
+            <!-- Right Side: Console-Style Contact Form -->
             <div class="lg:col-span-7">
-                <div class="bg-card p-6 sm:p-8 md:p-10 relative overflow-hidden">
-                    <div class="flex items-center gap-4 mb-6 border-b border-white/5 pb-4">
-                        <div class="flex gap-1.5 focus:outline-none">
-                            <div class="w-2 h-2 rounded-full bg-[#ff5f56]"></div>
-                            <div class="w-2 h-2 rounded-full bg-[#ffbd2e]"></div>
-                            <div class="w-2 h-2 rounded-full bg-[#27c93f]"></div>
-                        </div>
-                        <div class="flex items-center gap-2 text-[var(--acc-primary)]">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
-                                    d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
-                                ></path></svg
-                            >
-                            <span class="text-[10px] font-mono uppercase tracking-[0.2em] whitespace-nowrap">
-                                CONTACTO_MENSAJE.SYS
+                <div class="bg-card overflow-hidden relative" data-contact-shell>
+                    <!-- IDE Window Header -->
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3.5 border-b border-white/10 bg-black/70">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex gap-1.5 shrink-0">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-mono text-[var(--acc-primary)] truncate tracking-wider">
+                                {copy.windowPath}
                             </span>
                         </div>
+
+                        <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest shrink-0">
+                            {copy.uplinkStatus}
+                        </span>
                     </div>
 
+                    <!-- Form Body -->
                     <form
-                        id="contact-form"
+                        data-contact-form
                         action="https://formspree.io/f/mldgyazb"
                         method="POST"
-                        class="space-y-6"
+                        class="relative z-10 p-5 sm:p-7 md:p-8 space-y-6 bg-[#040806]/85"
                     >
-                        <div class="flex flex-col gap-3">
-                            <label
-                                for="name"
-                                class="text-xs font-mono text-slate-500 uppercase tracking-widest"
-                                >Nombre</label
-                            >
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                required
-                                placeholder="Tu nombre"
-                                class="w-full bg-white/[0.02] border border-white/10 rounded-sm px-5 py-3 text-slate-300 placeholder:text-slate-700 focus:outline-none focus:border-[var(--acc-primary)]/50 transition-colors"
-                            />
+                        <input
+                            type="hidden"
+                            name="topic"
+                            data-contact-topic-input
+                            value={copy.topics[0].id}
+                        />
+
+                        <!-- Interactive Topic Chips -->
+                        <div class="space-y-2.5">
+                            <div class="text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em]">
+                                {copy.topicLabel}
+                            </div>
+                            <div class="flex flex-wrap gap-2" role="radiogroup">
+                                {
+                                    copy.topics.map((topic, idx) => (
+                                        <button
+                                            type="button"
+                                            data-contact-topic={topic.id}
+                                            aria-pressed={idx === 0 ? "true" : "false"}
+                                            class={`contact-topic-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                                                idx === 0
+                                                    ? "bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                                                    : "bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                                            }`}
+                                        >
+                                            {topic.label}
+                                        </button>
+                                    ))
+                                }
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-3">
-                            <label
-                                for="email"
-                                class="text-xs font-mono text-slate-500 uppercase tracking-widest"
-                                >Correo</label
-                            >
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                required
-                                placeholder="Tu correo"
-                                class="w-full bg-white/[0.02] border border-white/10 rounded-sm px-5 py-3 text-slate-300 placeholder:text-slate-700 focus:outline-none focus:border-[var(--acc-primary)]/50 transition-colors"
-                            />
+
+                        <!-- Name & Email 2-Column Row -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="space-y-2">
+                                <label
+                                    for="contact-name"
+                                    class="block text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em]"
+                                >
+                                    {copy.nameLabel}
+                                </label>
+                                <div class="flex items-center bg-black/60 border border-white/10 rounded-sm focus-within:border-[var(--acc-primary)]/70 transition-colors">
+                                    <span class="pl-3.5 pr-1 font-mono text-xs text-[var(--acc-primary)] select-none">
+                                        &gt;
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="contact-name"
+                                        name="name"
+                                        required
+                                        placeholder={copy.namePlaceholder}
+                                        class="w-full bg-transparent px-2.5 py-3 text-sm font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label
+                                    for="contact-email"
+                                    class="block text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em]"
+                                >
+                                    {copy.emailLabel}
+                                </label>
+                                <div class="flex items-center bg-black/60 border border-white/10 rounded-sm focus-within:border-[var(--acc-primary)]/70 transition-colors">
+                                    <span class="pl-3.5 pr-1 font-mono text-xs text-[var(--acc-primary)] select-none">
+                                        @
+                                    </span>
+                                    <input
+                                        type="email"
+                                        id="contact-email"
+                                        name="email"
+                                        required
+                                        placeholder={copy.emailPlaceholder}
+                                        class="w-full bg-transparent px-2.5 py-3 text-sm font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex flex-col gap-3">
-                            <label
-                                for="message"
-                                class="text-xs font-mono text-slate-500 uppercase tracking-widest"
-                                >Mensaje</label
-                            >
-                            <textarea
-                                id="message"
-                                name="message"
-                                rows="4"
-                                required
-                                placeholder="Tu mensaje"
-                                class="w-full bg-white/[0.02] border border-white/10 rounded-sm px-5 py-3 text-slate-300 placeholder:text-slate-700 focus:outline-none focus:border-[var(--acc-primary)]/50 transition-colors resize-none"
-                            ></textarea>
+
+                        <!-- Message Box with Char Counter -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label
+                                    for="contact-message"
+                                    class="block text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em]"
+                                >
+                                    {copy.messageLabel}
+                                </label>
+                                <span
+                                    data-contact-charcount
+                                    class="text-[10px] font-mono text-slate-500"
+                                >
+                                    0 / 1000
+                                </span>
+                            </div>
+                            <div class="flex items-start bg-black/60 border border-white/10 rounded-sm focus-within:border-[var(--acc-primary)]/70 transition-colors">
+                                <span class="pl-3.5 pr-1 pt-3 font-mono text-xs text-[var(--acc-primary)] select-none">
+                                    $
+                                </span>
+                                <textarea
+                                    id="contact-message"
+                                    name="message"
+                                    rows="4"
+                                    maxlength="1000"
+                                    required
+                                    placeholder={copy.messagePlaceholder}
+                                    class="w-full bg-transparent px-2.5 py-3 text-sm font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none resize-none leading-relaxed"
+                                ></textarea>
+                            </div>
                         </div>
+
+                        <!-- Submit Button -->
                         <button
                             type="submit"
-                            id="submit-btn"
-                            class="btn-exe w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                            data-contact-submit
+                            data-sending-text={copy.sendingText}
+                            class="btn-exe w-full disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            <span id="btn-text" class="flex items-center gap-3">
+                            <span data-contact-btn-text class="flex items-center gap-3">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     width="18"
@@ -203,114 +344,136 @@ const socialLinks = [
                                     stroke-width="2.5"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    ><line x1="22" y1="2" x2="11" y2="13"></line><polyline
-                                        points="22 2 15 22 11 13 2 9 22 2"
-                                    ></polyline></svg
-                                >
-                                MENSAJE_ENVIAR.EXE
+                                ><line x1="22" y1="2" x2="11" y2="13"></line><polyline points="22 2 15 22 11 13 2 9 22 2"></polyline></svg>
+                                {copy.submitBtn}
                             </span>
                         </button>
 
-                        <!-- Feedback Messages -->
-                        <div
-                            id="form-success"
-                            class="hidden animate-in fade-in slide-in-from-top-4 duration-500"
-                        >
-                            <div
-                                class="bg-[var(--acc-primary)]/10 border border-[var(--acc-primary)]/20 rounded-sm p-4 flex items-center gap-3 text-[var(--acc-primary)] text-sm"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    ><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline
-                                        points="22 4 12 14.01 9 11.01"
-                                    ></polyline></svg
-                                >
-                                <span>¡Mensaje enviado con éxito! Te contactaré pronto.</span>
+                        <!-- Console Feedback Messages -->
+                        <div data-contact-success class="hidden">
+                            <div class="bg-[var(--acc-primary)]/10 border border-[var(--acc-primary)]/35 rounded-sm p-3.5 flex items-center gap-3 text-[var(--acc-primary)] font-mono text-xs sm:text-sm">
+                                <span class="font-bold shrink-0">{copy.successCode}</span>
+                                <span>{copy.successMsg}</span>
                             </div>
                         </div>
 
-                        <div
-                            id="form-error"
-                            class="hidden animate-in fade-in slide-in-from-top-4 duration-500"
-                        >
-                            <div
-                                class="bg-red-500/10 border border-red-500/20 rounded-sm p-4 flex items-center gap-3 text-red-500 text-sm"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    ><circle cx="12" cy="12" r="10"></circle><line
-                                        x1="12"
-                                        y1="8"
-                                        x2="12"
-                                        y2="12"
-                                    ></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg
-                                >
-                                <span>Ups, hubo un error. Por favor intenta de nuevo.</span>
+                        <div data-contact-error class="hidden">
+                            <div class="bg-red-500/10 border border-red-500/35 rounded-sm p-3.5 flex items-center gap-3 text-red-400 font-mono text-xs sm:text-sm">
+                                <span class="font-bold shrink-0">{copy.errorCode}</span>
+                                <span>{copy.errorMsg}</span>
                             </div>
                         </div>
                     </form>
-
-                    <script is:inline>
-                        const form = document.getElementById("contact-form");
-                        const submitBtn = document.getElementById("submit-btn");
-                        const btnText = document.getElementById("btn-text");
-                        const successMsg = document.getElementById("form-success");
-                        const errorMsg = document.getElementById("form-error");
-
-                        form.addEventListener("submit", async (e) => {
-                            e.preventDefault();
-
-                            submitBtn.disabled = true;
-                            successMsg.classList.add("hidden");
-                            errorMsg.classList.add("hidden");
-                            window.dispatchEvent(new CustomEvent("contact-packet-burst"));
-                            const originalContent = btnText.innerHTML;
-                            btnText.innerHTML =
-                                '<span class="flex items-center gap-3"><svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> Enviando...</span>';
-
-                            try {
-                                const formData = new FormData(form);
-                                const response = await fetch(form.action, {
-                                    method: "POST",
-                                    body: formData,
-                                    headers: {
-                                        Accept: "application/json",
-                                    },
-                                });
-
-                                if (response.ok) {
-                                    form.reset();
-                                    successMsg.classList.remove("hidden");
-                                    window.dispatchEvent(new CustomEvent("contact-packet-burst"));
-                                } else {
-                                    errorMsg.classList.remove("hidden");
-                                }
-                            } catch (err) {
-                                errorMsg.classList.remove("hidden");
-                            } finally {
-                                submitBtn.disabled = false;
-                                btnText.innerHTML = originalContent;
-                            }
-                        });
-                    </script>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<script>
+    function setupContactForm(shell: HTMLElement) {
+        if (shell.dataset.initialized === "true") return;
+        shell.dataset.initialized = "true";
+
+        const form = shell.querySelector<HTMLFormElement>("[data-contact-form]");
+        const topicInput = shell.querySelector<HTMLInputElement>("[data-contact-topic-input]");
+        const topicBtns = Array.from(
+            shell.querySelectorAll<HTMLButtonElement>("[data-contact-topic]")
+        );
+        const messageEl = shell.querySelector<HTMLTextAreaElement>("#contact-message");
+        const charCountEl = shell.querySelector<HTMLElement>("[data-contact-charcount]");
+        const submitBtn = shell.querySelector<HTMLButtonElement>("[data-contact-submit]");
+        const btnText = shell.querySelector<HTMLElement>("[data-contact-btn-text]");
+        const successMsg = shell.querySelector<HTMLElement>("[data-contact-success]");
+        const errorMsg = shell.querySelector<HTMLElement>("[data-contact-error]");
+
+        const activeClasses = [
+            "bg-[var(--acc-primary)]",
+            "text-black",
+            "border-black",
+            "shadow-[2px_2px_0px_rgba(255,255,255,0.9)]",
+        ];
+        const idleClasses = [
+            "bg-white/5",
+            "text-slate-300",
+            "border-white/10",
+            "hover:border-[var(--acc-primary)]/60",
+            "hover:text-[var(--acc-primary)]",
+        ];
+
+        topicBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const selected = btn.dataset.contactTopic || "";
+                if (topicInput) topicInput.value = selected;
+
+                topicBtns.forEach((b) => {
+                    const match = b === btn;
+                    b.setAttribute("aria-pressed", match ? "true" : "false");
+                    b.classList.remove(...(match ? idleClasses : activeClasses));
+                    b.classList.add(...(match ? activeClasses : idleClasses));
+                });
+            });
+        });
+
+        const updateCharCount = () => {
+            if (!messageEl || !charCountEl) return;
+            charCountEl.textContent = `${messageEl.value.length} / 1000`;
+        };
+        messageEl?.addEventListener("input", updateCharCount);
+
+        form?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!submitBtn || !btnText) return;
+
+            submitBtn.disabled = true;
+            successMsg?.classList.add("hidden");
+            errorMsg?.classList.add("hidden");
+            window.dispatchEvent(new CustomEvent("contact-packet-burst"));
+
+            const originalContent = btnText.innerHTML;
+            const sendingLabel = submitBtn.dataset.sendingText || "SENDING...";
+            btnText.innerHTML = `<span class="flex items-center gap-3"><svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> ${sendingLabel}</span>`;
+
+            try {
+                const formData = new FormData(form);
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: { Accept: "application/json" },
+                });
+
+                if (response.ok) {
+                    form.reset();
+                    updateCharCount();
+                    if (topicInput && topicBtns[0]) {
+                        topicInput.value = topicBtns[0].dataset.contactTopic || "";
+                        topicBtns.forEach((b, i) => {
+                            const match = i === 0;
+                            b.setAttribute("aria-pressed", match ? "true" : "false");
+                            b.classList.remove(...(match ? idleClasses : activeClasses));
+                            b.classList.add(...(match ? activeClasses : idleClasses));
+                        });
+                    }
+                    successMsg?.classList.remove("hidden");
+                    window.dispatchEvent(new CustomEvent("contact-packet-burst"));
+                } else {
+                    errorMsg?.classList.remove("hidden");
+                }
+            } catch {
+                errorMsg?.classList.remove("hidden");
+            } finally {
+                submitBtn.disabled = false;
+                btnText.innerHTML = originalContent;
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document
+            .querySelectorAll<HTMLElement>("[data-contact-shell]")
+            .forEach(setupContactForm);
+    });
+    document
+        .querySelectorAll<HTMLElement>("[data-contact-shell]")
+        .forEach(setupContactForm);
+</script>
