@@ -1,6 +1,4 @@
 ---
-import AboutTerminal from "./AboutTerminal.astro";
-
 interface Props {
     lang?: "es" | "en";
 }
@@ -18,6 +16,7 @@ interface SkillCategory {
     code: string;
     tab: string;
     title: string;
+    summary: string;
     skills: string[];
 }
 
@@ -183,6 +182,8 @@ const copy =
               projectsLinkLabel: "ver_proyectos",
               stackMatrixLabel: "STACK_MATRIX // ARSENAL_TÉCNICO",
               allLabel: "todas",
+              allPanelTitle: "ARSENAL COMPLETO",
+              allHoverDefault: "Pasa el cursor sobre un ícono",
               techSuffix: "tecnologías",
           }
         : {
@@ -229,6 +230,8 @@ const copy =
               projectsLinkLabel: "view_projects",
               stackMatrixLabel: "STACK_MATRIX // TECHNICAL_ARSENAL",
               allLabel: "all",
+              allPanelTitle: "FULL ARSENAL",
+              allHoverDefault: "Hover an icon to inspect",
               techSuffix: "technologies",
           };
 
@@ -240,6 +243,7 @@ const skillCategories: SkillCategory[] =
                   code: "01",
                   tab: "frontend",
                   title: "Desarrollo Frontend",
+                  summary: "Interfaces modernas, rápidas y responsivas centradas en experiencia de usuario.",
                   skills: [
                       "TypeScript",
                       "React",
@@ -254,6 +258,7 @@ const skillCategories: SkillCategory[] =
                   code: "02",
                   tab: "backend",
                   title: "Desarrollo Backend",
+                  summary: "APIs robustas, lógica de negocio escalable e integraciones multi-lenguaje.",
                   skills: [
                       "Node.js",
                       "Python",
@@ -269,7 +274,8 @@ const skillCategories: SkillCategory[] =
                   key: "data",
                   code: "03",
                   tab: "data_&_ia",
-                  title: "Ciencia de Datos",
+                  title: "Ciencia de Datos e IA",
+                  summary: "Análisis exploratorio, estadística aplicada, visualización y modelos predictivos.",
                   skills: [
                       "Pandas",
                       "NumPy",
@@ -286,6 +292,7 @@ const skillCategories: SkillCategory[] =
                   code: "04",
                   tab: "ciberseguridad",
                   title: "Ciberseguridad",
+                  summary: "Auditorías web, análisis en entornos controlados y mitigación bajo estándares OWASP.",
                   skills: [
                       "Kali Linux",
                       "REMnux",
@@ -300,6 +307,7 @@ const skillCategories: SkillCategory[] =
                   code: "05",
                   tab: "db_&_cloud",
                   title: "Bases de Datos & Cloud",
+                  summary: "Persistencia SQL/NoSQL, contenedores, CI/CD y despliegue en la nube.",
                   skills: [
                       "PostgreSQL",
                       "MySQL",
@@ -320,6 +328,7 @@ const skillCategories: SkillCategory[] =
                   code: "06",
                   tab: "iot_hw",
                   title: "Electrónica & IoT",
+                  summary: "Microcontroladores, lectura de sensores y envío de telemetría en tiempo real.",
                   skills: [
                       "Arduino",
                       "Raspberry Pi",
@@ -335,6 +344,7 @@ const skillCategories: SkillCategory[] =
                   code: "01",
                   tab: "frontend",
                   title: "Frontend Development",
+                  summary: "Modern, fast, and responsive interfaces built around user experience.",
                   skills: [
                       "TypeScript",
                       "React",
@@ -349,6 +359,7 @@ const skillCategories: SkillCategory[] =
                   code: "02",
                   tab: "backend",
                   title: "Backend Development",
+                  summary: "Resilient APIs, scalable business logic, and multi-runtime services.",
                   skills: [
                       "Node.js",
                       "Python",
@@ -364,7 +375,8 @@ const skillCategories: SkillCategory[] =
                   key: "data",
                   code: "03",
                   tab: "data_&_ai",
-                  title: "Data Science",
+                  title: "Data Science & AI",
+                  summary: "Exploratory analysis, applied statistics, visualization, and predictive ML.",
                   skills: [
                       "Pandas",
                       "NumPy",
@@ -381,6 +393,7 @@ const skillCategories: SkillCategory[] =
                   code: "04",
                   tab: "cybersecurity",
                   title: "Cybersecurity",
+                  summary: "Web audits, controlled malware lab triage, and OWASP risk mitigation.",
                   skills: [
                       "Kali Linux",
                       "REMnux",
@@ -395,6 +408,7 @@ const skillCategories: SkillCategory[] =
                   code: "05",
                   tab: "db_&_cloud",
                   title: "Databases & Cloud",
+                  summary: "SQL/NoSQL persistence, containers, CI/CD pipelines, and cloud hosting.",
                   skills: [
                       "PostgreSQL",
                       "MySQL",
@@ -415,6 +429,7 @@ const skillCategories: SkillCategory[] =
                   code: "06",
                   tab: "iot_hw",
                   title: "Electronics & IoT",
+                  summary: "Microcontrollers, environmental sensing, and real-time telemetry.",
                   skills: [
                       "Arduino",
                       "Raspberry Pi",
@@ -425,10 +440,12 @@ const skillCategories: SkillCategory[] =
               },
           ];
 
-const totalSkillsCount = skillCategories.reduce(
-    (sum, cat) => sum + cat.skills.length,
-    0
+const defaultCategory = skillCategories[0];
+const defaultCountPadded = String(defaultCategory.skills.length).padStart(2, "0");
+const allSkills = skillCategories.flatMap((cat) =>
+    cat.skills.map((skill) => ({ skill, categoryTitle: cat.title }))
 );
+const totalSkillsCount = allSkills.length;
 const totalPadded = String(totalSkillsCount).padStart(2, "0");
 ---
 
@@ -458,6 +475,57 @@ const totalPadded = String(totalSkillsCount).padStart(2, "0");
                                     </span>
                                 </div>
                             ))}
+
+                            <!-- Unified Compact Icon Grid for "$ all" -->
+                            <div
+                                data-stack-all-panel
+                                class="hidden p-5 rounded-sm bg-black/55 border border-white/10 flex-col gap-4 flex-1"
+                            >
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-[11px] font-mono font-bold text-[var(--acc-primary)] tracking-wider shrink-0">
+                                            00 //
+                                        </span>
+                                        <h4 class="text-sm sm:text-base font-bold text-white font-['Aldrich'] uppercase tracking-wide">
+                                            {copy.allPanelTitle}
+                                        </h4>
+                                    </div>
+                                    <span
+                                        data-stack-hover-label
+                                        data-default={copy.allHoverDefault}
+                                        class="text-[11px] font-mono text-[var(--acc-primary)]/90 truncate"
+                                    >
+                                        &gt; {copy.allHoverDefault}
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-5 sm:grid-cols-8 xl:grid-cols-9 gap-2 pt-1">
+                                    {allSkills.map(({ skill, categoryTitle }) => (
+                                        <button
+                                            type="button"
+                                            data-stack-icon-tile
+                                            data-skill-name={skill}
+                                            data-skill-cat={categoryTitle}
+                                            title={`${skill} — ${categoryTitle}`}
+                                            aria-label={`${skill} (${categoryTitle})`}
+                                            class="group/tile relative h-10 sm:h-11 rounded-sm bg-white/[0.04] border border-white/10 hover:border-[var(--acc-primary)] hover:bg-[var(--acc-primary)]/12 focus:outline-none focus:border-[var(--acc-primary)] transition-all flex items-center justify-center cursor-default"
+                                        >
+                                            {sphereIconMap[skill] && (
+                                                <img
+                                                    src={sphereIconMap[skill]}
+                                                    alt={skill}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="w-5 h-5 object-contain opacity-85 group-hover/tile:opacity-100 group-hover/tile:scale-110 transition-all"
+                                                />
+                                            )}
+                                            <span class="pointer-events-none opacity-0 group-hover/tile:opacity-100 group-focus/tile:opacity-100 transition-opacity absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-black border border-[var(--acc-primary)]/60 rounded-sm text-[10px] font-mono text-white whitespace-nowrap z-30 shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
+                                                {skill}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     ))
                 }
@@ -488,204 +556,265 @@ const totalPadded = String(totalSkillsCount).padStart(2, "0");
         </div>
 
         <div class="container mx-auto px-4 sm:px-6">
-            <div class="max-w-7xl mx-auto space-y-10">
-                <!-- Top Split: Structured Bio Dossier + Interactive Terminal -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                    <!-- Left Column: Structured Bio -->
-                    <div class="lg:col-span-6 flex flex-col">
-                        <div class="bg-card h-full flex flex-col overflow-hidden group">
-                            <!-- Top Register Bar -->
-                            <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/70 flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-[11px] font-mono text-[var(--acc-primary)] font-bold tracking-wider uppercase">
-                                    {copy.bioHeader}
-                                </span>
-                                <span class="px-2.5 py-0.5 bg-white/[0.04] border border-white/15 rounded-sm text-[10px] font-mono text-slate-300 font-bold uppercase tracking-wider">
-                                    {copy.bioSince}
-                                </span>
-                            </div>
-
-                            <!-- Bio Body -->
-                            <div class="relative z-10 p-5 sm:p-7 flex flex-col gap-5 flex-grow">
-                                <div class="space-y-3">
-                                    <h3 class="text-xl sm:text-2xl font-black text-white font-['Aldrich'] tracking-tight group-hover:text-[var(--acc-primary)] transition-colors">
-                                        {copy.bioTitle}
-                                    </h3>
-                                    <p class="text-slate-300/90 text-sm sm:text-[15px] leading-relaxed">
-                                        {copy.bioIntro}
-                                    </p>
-                                    <p class="text-slate-400 text-sm leading-relaxed">
-                                        {copy.bioSub}
-                                    </p>
-                                </div>
-
-                                <!-- 3 Profile Pillars -->
-                                <div class="space-y-2.5 pt-1">
-                                    <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
-                                        // {copy.pillarsLabel}
-                                    </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                        {copy.pillars.map((pillar) => (
-                                            <div class="p-3 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-1">
-                                                <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider">
-                                                    {pillar.code} // {pillar.tag}
-                                                </span>
-                                                <h4 class="text-xs font-bold text-white leading-snug">
-                                                    {pillar.title}
-                                                </h4>
-                                                <p class="text-[11px] text-slate-400 leading-snug">
-                                                    {pillar.desc}
-                                                </p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <!-- Action Row -->
-                                <div class="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                                    <a
-                                        href={copy.cvHref}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="btn-exe group/cv"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="18"
-                                            height="18"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="group-hover/cv:scale-110 transition-transform"
-                                        >
-                                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                                            <polyline points="14 2 14 8 20 8"></polyline>
-                                        </svg>
-                                        <span>{copy.cvLabel}</span>
-                                    </a>
-
-                                    <a
-                                        href="#projects"
-                                        class="inline-flex items-center gap-2 px-3 py-2 bg-white/[0.04] hover:bg-[var(--acc-primary)] text-slate-200 hover:text-black border border-white/15 hover:border-black rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all group/proj"
-                                    >
-                                        <span>$ {copy.projectsLinkLabel}</span>
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="13"
-                                            height="13"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="group-hover/proj:translate-x-0.5 transition-transform"
-                                        >
-                                            <path d="M5 12h14"></path>
-                                            <path d="m12 5 7 7-7 7"></path>
-                                        </svg>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right Column: Interactive Profile Terminal -->
-                    <div class="lg:col-span-6 w-full h-full">
-                        <AboutTerminal lang={lang} />
-                    </div>
-                </div>
-
-                <!-- Bottom Block: Tabbed Stack Matrix -->
-                <div class="bg-card overflow-hidden" data-stack-matrix>
-                    <!-- Matrix Header Bar -->
-                    <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/75 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 font-mono text-[11px]">
-                            <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-pulse"></span>
-                            <span class="text-[var(--acc-primary)] font-bold uppercase tracking-wider">
-                                {copy.stackMatrixLabel}
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left Column: Bio Dossier -->
+                <div class="lg:col-span-6 flex flex-col">
+                    <div class="bg-card h-full flex flex-col overflow-hidden group">
+                        <!-- Top Register Bar -->
+                        <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/70 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono text-[var(--acc-primary)] font-bold tracking-wider uppercase">
+                                {copy.bioHeader}
+                            </span>
+                            <span class="px-2.5 py-0.5 bg-white/[0.04] border border-white/15 rounded-sm text-[10px] font-mono text-slate-300 font-bold uppercase tracking-wider">
+                                {copy.bioSince}
                             </span>
                         </div>
 
-                        <span
-                            data-stack-counter
-                            data-total={totalPadded}
-                            data-suffix={copy.techSuffix}
-                            class="px-2.5 py-0.5 rounded-sm bg-black/80 border border-[var(--acc-primary)]/35 text-[10px] font-mono text-[var(--acc-primary)] font-bold tracking-widest uppercase"
-                        >
-                            {totalPadded} / {totalPadded} {copy.techSuffix}
-                        </span>
-                    </div>
+                        <!-- Bio Body -->
+                        <div class="relative z-10 p-5 sm:p-6 md:p-7 flex flex-col gap-5 flex-1">
+                            <div class="space-y-3">
+                                <h3 class="text-xl sm:text-2xl font-black text-white font-['Aldrich'] tracking-tight group-hover:text-[var(--acc-primary)] transition-colors">
+                                    {copy.bioTitle}
+                                </h3>
+                                <p class="text-slate-300/90 text-sm sm:text-[15px] leading-relaxed">
+                                    {copy.bioIntro}
+                                </p>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    {copy.bioSub}
+                                </p>
+                            </div>
 
-                    <!-- CLI Category Tabs -->
-                    <div
-                        class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center gap-2"
-                        role="tablist"
-                    >
-                        <button
-                            type="button"
-                            data-stack-filter="all"
-                            class="stack-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                            <!-- Profile Pillars -->
+                            <div class="space-y-2.5">
+                                <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
+                                    // {copy.pillarsLabel}
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    {copy.pillars.map((pillar) => (
+                                        <div class="p-3 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-1">
+                                            <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider">
+                                                {pillar.code} // {pillar.tag}
+                                            </span>
+                                            <h4 class="text-xs font-bold text-white leading-snug">
+                                                {pillar.title}
+                                            </h4>
+                                            <p class="text-[11px] text-slate-400 leading-snug">
+                                                {pillar.desc}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <!-- Action Row -->
+                            <div class="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                <a
+                                    href={copy.cvHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn-exe group/cv"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="group-hover/cv:scale-110 transition-transform"
+                                    >
+                                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                    </svg>
+                                    <span>{copy.cvLabel}</span>
+                                </a>
+
+                                <a
+                                    href="#projects"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 bg-white/[0.04] hover:bg-[var(--acc-primary)] text-slate-200 hover:text-black border border-white/15 hover:border-black rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all group/proj"
+                                >
+                                    <span>$ {copy.projectsLinkLabel}</span>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="13"
+                                        height="13"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        class="group-hover/proj:translate-x-0.5 transition-transform"
+                                    >
+                                        <path d="M5 12h14"></path>
+                                        <path d="m12 5 7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Tabbed Stack Matrix -->
+                <div class="lg:col-span-6 flex flex-col">
+                    <div class="bg-card h-full flex flex-col overflow-hidden" data-stack-matrix>
+                        <!-- Matrix Header Bar -->
+                        <div class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-black/75 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 font-mono text-[11px]">
+                                <span class="w-2 h-2 rounded-full bg-[var(--acc-primary)] animate-pulse"></span>
+                                <span class="text-[var(--acc-primary)] font-bold uppercase tracking-wider">
+                                    {copy.stackMatrixLabel}
+                                </span>
+                            </div>
+
+                            <span
+                                data-stack-counter
+                                data-total={totalPadded}
+                                data-suffix={copy.techSuffix}
+                                class="px-2.5 py-0.5 rounded-sm bg-black/80 border border-[var(--acc-primary)]/35 text-[10px] font-mono text-[var(--acc-primary)] font-bold tracking-widest uppercase"
+                            >
+                                {defaultCountPadded} / {totalPadded} {copy.techSuffix}
+                            </span>
+                        </div>
+
+                        <!-- CLI Category Tabs (starts on 01 // frontend) -->
+                        <div
+                            class="relative z-10 px-5 sm:px-6 py-3.5 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center gap-2"
+                            role="tablist"
                         >
-                            $ {copy.allLabel} ({totalSkillsCount})
-                        </button>
-                        {skillCategories.map((cat) => (
+                            {skillCategories.map((cat, idx) => (
+                                <button
+                                    type="button"
+                                    data-stack-filter={cat.key}
+                                    class={`stack-filter-btn px-2.5 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                                        idx === 0
+                                            ? "bg-[var(--acc-primary)] text-black border-black shadow-[2px_2px_0px_rgba(255,255,255,0.9)]"
+                                            : "bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                                    }`}
+                                >
+                                    $ {cat.tab} ({cat.skills.length})
+                                </button>
+                            ))}
                             <button
                                 type="button"
-                                data-stack-filter={cat.key}
-                                class="stack-filter-btn px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
+                                data-stack-filter="all"
+                                class="stack-filter-btn px-2.5 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border bg-white/5 text-slate-300 border-white/10 hover:border-[var(--acc-primary)]/60 hover:text-[var(--acc-primary)]"
                             >
-                                $ {cat.tab} ({cat.skills.length})
+                                $ {copy.allLabel} ({totalSkillsCount})
                             </button>
-                        ))}
-                    </div>
+                        </div>
 
-                    <!-- Domain Cards Grid (3x2 balanced when "all" is active) -->
-                    <div
-                        data-stack-grid
-                        class="relative z-10 p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-                    >
-                        {skillCategories.map((category) => (
-                            <div
-                                data-stack-group
-                                data-stack-category={category.key}
-                                data-stack-count={category.skills.length}
-                                class="p-4 sm:p-5 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex flex-col gap-4"
-                            >
-                                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="text-[10px] font-mono font-bold text-[var(--acc-primary)] tracking-wider shrink-0">
-                                            {category.code} //
+                        <!-- Active Stack Viewport -->
+                        <div
+                            data-stack-grid
+                            class="relative z-10 p-5 sm:p-6 flex-1 flex flex-col gap-4"
+                        >
+                            {skillCategories.map((category, idx) => (
+                                <div
+                                    data-stack-group
+                                    data-stack-category={category.key}
+                                    data-stack-count={category.skills.length}
+                                    class={`p-5 rounded-sm bg-black/55 border border-white/10 hover:border-[var(--acc-primary)]/45 transition-colors flex-col gap-4 flex-1 ${
+                                        idx === 0 ? "flex" : "hidden"
+                                    }`}
+                                >
+                                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="text-[11px] font-mono font-bold text-[var(--acc-primary)] tracking-wider shrink-0">
+                                                {category.code} //
+                                            </span>
+                                            <h4 class="text-sm sm:text-base font-bold text-white font-['Aldrich'] truncate uppercase tracking-wide">
+                                                {category.title}
+                                            </h4>
+                                        </div>
+                                        <span class="px-2 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[10px] font-mono text-slate-400 shrink-0">
+                                            {String(category.skills.length).padStart(2, "0")}
                                         </span>
-                                        <h4 class="text-sm font-bold text-white font-['Aldrich'] truncate uppercase tracking-wide">
-                                            {category.title}
+                                    </div>
+
+                                    <p
+                                        data-stack-summary
+                                        class="text-xs sm:text-sm text-slate-400 leading-relaxed"
+                                    >
+                                        {category.summary}
+                                    </p>
+
+                                    <div
+                                        data-stack-chips
+                                        class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"
+                                    >
+                                        {category.skills.map((skill) => (
+                                            <span class="inline-flex items-center gap-2 px-3 py-2 bg-white/[0.04] border border-white/10 hover:border-[var(--acc-primary)]/50 rounded-sm text-xs font-mono text-slate-200 transition-colors">
+                                                {sphereIconMap[skill] && (
+                                                    <img
+                                                        src={sphereIconMap[skill]}
+                                                        alt={skill}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="w-4 h-4 object-contain opacity-90 shrink-0"
+                                                    />
+                                                )}
+                                                <span class="truncate">{skill}</span>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+
+                            <!-- Unified Compact Icon Grid for "$ all" -->
+                            <div
+                                data-stack-all-panel
+                                class="hidden p-5 rounded-sm bg-black/55 border border-white/10 flex-col gap-4 flex-1"
+                            >
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-[11px] font-mono font-bold text-[var(--acc-primary)] tracking-wider shrink-0">
+                                            00 //
+                                        </span>
+                                        <h4 class="text-sm sm:text-base font-bold text-white font-['Aldrich'] uppercase tracking-wide">
+                                            {copy.allPanelTitle}
                                         </h4>
                                     </div>
-                                    <span class="px-1.5 py-0.5 bg-white/[0.04] border border-white/10 rounded-sm text-[10px] font-mono text-slate-400 shrink-0">
-                                        {String(category.skills.length).padStart(2, "0")}
+                                    <span
+                                        data-stack-hover-label
+                                        data-default={copy.allHoverDefault}
+                                        class="text-[11px] font-mono text-[var(--acc-primary)]/90 truncate"
+                                    >
+                                        &gt; {copy.allHoverDefault}
                                     </span>
                                 </div>
 
-                                <div class="flex flex-wrap gap-2">
-                                    {category.skills.map((skill) => (
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.04] border border-white/10 hover:border-[var(--acc-primary)]/50 rounded-sm text-[11px] font-mono text-slate-200 transition-colors">
+                                <div class="grid grid-cols-5 sm:grid-cols-8 xl:grid-cols-9 gap-2 pt-1">
+                                    {allSkills.map(({ skill, categoryTitle }) => (
+                                        <button
+                                            type="button"
+                                            data-stack-icon-tile
+                                            data-skill-name={skill}
+                                            data-skill-cat={categoryTitle}
+                                            title={`${skill} — ${categoryTitle}`}
+                                            aria-label={`${skill} (${categoryTitle})`}
+                                            class="group/tile relative h-10 sm:h-11 rounded-sm bg-white/[0.04] border border-white/10 hover:border-[var(--acc-primary)] hover:bg-[var(--acc-primary)]/12 focus:outline-none focus:border-[var(--acc-primary)] transition-all flex items-center justify-center cursor-default"
+                                        >
                                             {sphereIconMap[skill] && (
                                                 <img
                                                     src={sphereIconMap[skill]}
                                                     alt={skill}
                                                     loading="lazy"
                                                     decoding="async"
-                                                    class="w-3.5 h-3.5 object-contain opacity-90"
+                                                    class="w-5 h-5 object-contain opacity-85 group-hover/tile:opacity-100 group-hover/tile:scale-110 transition-all"
                                                 />
                                             )}
-                                            <span>{skill}</span>
-                                        </span>
+                                            <span class="pointer-events-none opacity-0 group-hover/tile:opacity-100 group-focus/tile:opacity-100 transition-opacity absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-black border border-[var(--acc-primary)]/60 rounded-sm text-[10px] font-mono text-white whitespace-nowrap z-30 shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">
+                                                {skill}
+                                            </span>
+                                        </button>
                                     ))}
                                 </div>
                             </div>
-                        ))}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -704,7 +833,11 @@ const totalPadded = String(totalSkillsCount).padStart(2, "0");
         const groups = Array.from(
             root.querySelectorAll<HTMLElement>("[data-stack-group]")
         );
-        const grid = root.querySelector<HTMLElement>("[data-stack-grid]");
+        const allPanel = root.querySelector<HTMLElement>("[data-stack-all-panel]");
+        const hoverLabel = root.querySelector<HTMLElement>("[data-stack-hover-label]");
+        const iconTiles = Array.from(
+            root.querySelectorAll<HTMLElement>("[data-stack-icon-tile]")
+        );
         const counter = root.querySelector<HTMLElement>("[data-stack-counter]");
 
         const activeClasses = [
@@ -729,19 +862,24 @@ const totalPadded = String(totalSkillsCount).padStart(2, "0");
             });
 
             const isAll = filter === "all";
-            if (grid) {
-                grid.classList.toggle("md:grid-cols-2", isAll);
-                grid.classList.toggle("lg:grid-cols-3", isAll);
+            if (allPanel) {
+                allPanel.classList.toggle("hidden", !isAll);
+                allPanel.classList.toggle("flex", isAll);
             }
 
             let visibleSkills = 0;
             groups.forEach((group) => {
-                const show = isAll || group.dataset.stackCategory === filter;
+                const show = !isAll && group.dataset.stackCategory === filter;
                 group.classList.toggle("hidden", !show);
+                group.classList.toggle("flex", show);
                 if (show) {
                     visibleSkills += Number(group.dataset.stackCount || "0");
                 }
             });
+
+            if (isAll) {
+                visibleSkills = Number(counter?.dataset.total || "0");
+            }
 
             if (counter) {
                 const total = counter.dataset.total || "00";
@@ -750,6 +888,24 @@ const totalPadded = String(totalSkillsCount).padStart(2, "0");
                 counter.textContent = `${cur} / ${total} ${suffix}`.trim();
             }
         };
+
+        if (hoverLabel) {
+            const defaultText = hoverLabel.dataset.default || "";
+            const resetHover = () => {
+                hoverLabel.textContent = `> ${defaultText}`;
+            };
+            iconTiles.forEach((tile) => {
+                const showTile = () => {
+                    const name = tile.dataset.skillName || "";
+                    const cat = tile.dataset.skillCat || "";
+                    hoverLabel.textContent = `> ${name} · ${cat}`;
+                };
+                tile.addEventListener("mouseenter", showTile);
+                tile.addEventListener("focus", showTile);
+                tile.addEventListener("mouseleave", resetHover);
+                tile.addEventListener("blur", resetHover);
+            });
+        }
 
         filterBtns.forEach((btn) => {
             btn.addEventListener("click", () => {
