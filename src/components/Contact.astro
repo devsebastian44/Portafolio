@@ -95,14 +95,14 @@ const copy =
             </p>
         </div>
 
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <!-- Left Side: Interactive 3D Server + Connection Info Card -->
-            <div class="lg:col-span-5 flex flex-col items-center gap-6">
-                <div class="w-full max-w-md h-[340px] sm:h-[400px] relative">
+            <div class="lg:col-span-5 flex flex-col justify-between gap-6">
+                <div class="w-full h-[340px] sm:h-[380px] lg:h-auto lg:flex-1 lg:min-h-[360px] relative">
                     <ServerGraph3D statusLabel="NODE_01 // UPLINK_OK" />
                 </div>
 
-                <div class="w-full max-w-md bg-card p-5 sm:p-6 flex flex-col gap-4">
+                <div class="w-full bg-card p-5 sm:p-6 flex flex-col gap-4">
                     <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
                         <div class="status-online">
                             <span></span> {copy.statusLabel}
@@ -188,8 +188,8 @@ const copy =
             </div>
 
             <!-- Right Side: Console-Style Contact Form -->
-            <div class="lg:col-span-7">
-                <div class="bg-card overflow-hidden relative" data-contact-shell>
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-card overflow-hidden relative h-full flex flex-col" data-contact-shell>
                     <!-- IDE Window Header -->
                     <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-3.5 border-b border-white/10 bg-black/70">
                         <div class="flex items-center gap-3 min-w-0">
@@ -213,8 +213,9 @@ const copy =
                         data-contact-form
                         action="https://formspree.io/f/mldgyazb"
                         method="POST"
-                        class="relative z-10 p-5 sm:p-7 md:p-8 space-y-6 bg-[#040806]/85"
+                        class="relative z-10 flex-1 flex flex-col justify-between p-5 sm:p-7 md:p-8 gap-6 bg-[#040806]/85"
                     >
+                        <div class="space-y-6">
                         <input
                             type="hidden"
                             name="topic"
@@ -325,7 +326,9 @@ const copy =
                                 ></textarea>
                             </div>
                         </div>
+                        </div>
 
+                        <div class="space-y-4">
                         <!-- Submit Button -->
                         <button
                             type="submit"
@@ -362,6 +365,7 @@ const copy =
                                 <span class="font-bold shrink-0">{copy.errorCode}</span>
                                 <span>{copy.errorMsg}</span>
                             </div>
+                        </div>
                         </div>
                     </form>
                 </div>
