@@ -251,45 +251,45 @@
         );
 
         // =========================================================================
-        // 1. ERGONOMIC WORKBENCH PLATFORM + ESD MAT + CABLE CHANNEL
+        // 1. SLEEK ARCHITECTURAL WORKBENCH PLATFORM + ESD MAT + CABLE CHANNEL
         // =========================================================================
-        const deskW = 2.86;
-        const deskH = 0.18;
-        const deskD = 1.82;
-        const deskY = -0.32;
+        const deskW = 2.84;
+        const deskH = 0.064;
+        const deskD = 1.8;
+        const deskY = -0.252;
 
         const deskSlab = new THREE.Mesh(
-            createBeveledBox(deskW, deskH, deskD, 0.14, 0.024),
+            createBeveledBox(deskW, deskH, deskD, 0.032, 0.007),
             deskChassisMat,
         );
         deskSlab.position.y = deskY;
         rig.add(deskSlab);
 
-        // Brushed steel chamfered edge trim so desk silhouette pops cleanly
+        // Subtle brushed hairline chamfer along the lower edge
         const deskTrim = new THREE.Mesh(
-            createBeveledBox(deskW + 0.024, 0.024, deskD + 0.024, 0.145, 0.006),
-            steelMat,
-        );
-        deskTrim.position.y = deskY - 0.055;
-        rig.add(deskTrim);
-
-        // Dark Antistatic Tech Desk Mat
-        const deskMat = new THREE.Mesh(
-            createBeveledBox(2.58, 0.022, 1.54, 0.08, 0.005),
-            matteMat,
-        );
-        deskMat.position.set(0, deskY + deskH / 2 + 0.006, 0.04);
-        rig.add(deskMat);
-
-        // Rear Power & USB Hub Rail
-        const hubRail = new THREE.Mesh(
-            createBeveledBox(2.2, 0.09, 0.18, 0.04, 0.01),
+            createBeveledBox(deskW + 0.01, 0.01, deskD + 0.01, 0.034, 0.002),
             anodizedMat,
         );
-        hubRail.position.set(0, deskY + deskH / 2 + 0.045, -0.78);
+        deskTrim.position.y = deskY - deskH / 2 + 0.006;
+        rig.add(deskTrim);
+
+        // Ultra-slim Dark Antistatic Tech Desk Mat
+        const deskMat = new THREE.Mesh(
+            createBeveledBox(2.58, 0.01, 1.54, 0.018, 0.002),
+            matteMat,
+        );
+        deskMat.position.set(0, deskY + deskH / 2 + 0.003, 0.04);
+        rig.add(deskMat);
+
+        // Sleek Rear Power & USB Hub Rail
+        const hubRail = new THREE.Mesh(
+            createBeveledBox(2.2, 0.052, 0.16, 0.016, 0.005),
+            anodizedMat,
+        );
+        hubRail.position.set(0, deskY + deskH / 2 + 0.026, -0.78);
         rig.add(hubRail);
 
-        const surfaceY = deskY + deskH / 2 + 0.018;
+        const surfaceY = deskY + deskH / 2 + 0.008;
 
         // =========================================================================
         // 2. PROGRAMMING ZONE: MAIN ULTRAWIDE MONITOR + KEYBOARD + MOUSE
