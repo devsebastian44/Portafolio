@@ -1073,11 +1073,7 @@
 
             paintMonitors(now, isBurst);
 
-            // Subtle presentation float & slow idle pan
-            rig.position.y = -0.18 + Math.sin(t) * 0.015;
-            if (!isInteracting && activeDampingFrames === 0) {
-                rig.rotation.y = -0.18 + Math.sin(t * 0.36) * 0.14;
-            }
+            // Keep workbench stationary (user can still rotate manually via OrbitControls)
 
             // eGPU cooling fan spin
             gpuFanGroup.rotation.z += dt * 4.5 * fanMult;
