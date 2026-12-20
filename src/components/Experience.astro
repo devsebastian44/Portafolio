@@ -164,15 +164,10 @@ const techIcons: Record<string, string> = {
                     experience.map((item, idx) => {
                         const isLeft = idx % 2 === 0;
                         return (
-                            <article class="relative pl-10 lg:pl-0 lg:grid lg:grid-cols-2 lg:gap-16 lg:items-start group">
-                                <!-- Timeline Node -->
-                                <div class="absolute left-0 lg:left-1/2 lg:-translate-x-1/2 top-7 z-20 flex items-center justify-center">
-                                    <div class="w-7 h-7 bg-[var(--acc-primary)] border-2 border-black shadow-[3px_3px_0px_rgba(255,255,255,0.85)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-45"></div>
-                                </div>
-
+                            <article class="relative pl-10 lg:pl-0 lg:grid lg:grid-cols-2 lg:gap-16 lg:items-start">
                                 <!-- Experience Card (Left for even, Right for odd on lg+) -->
                                 <div
-                                    class={`bg-card p-6 sm:p-7 relative hover:bg-[var(--acc-primary)]/5 transition-all duration-300 ${
+                                    class={`peer group/card bg-card p-6 sm:p-7 relative hover:bg-[var(--acc-primary)]/5 transition-all duration-300 ${
                                         isLeft
                                             ? "lg:col-start-1"
                                             : "lg:col-start-2"
@@ -200,7 +195,7 @@ const techIcons: Record<string, string> = {
 
                                         <!-- Role & Company -->
                                         <div class="space-y-1.5">
-                                            <h3 class="text-lg sm:text-xl md:text-2xl font-black text-white tracking-wide uppercase font-['Aldrich'] group-hover:text-[var(--acc-primary)] transition-colors leading-snug">
+                                            <h3 class="text-lg sm:text-xl md:text-2xl font-black text-white tracking-wide uppercase font-['Aldrich'] group-hover/card:text-[var(--acc-primary)] transition-colors leading-snug">
                                                 {item.title}
                                             </h3>
                                             <p class="text-[var(--acc-primary)] font-bold text-xs sm:text-sm tracking-[0.18em] font-mono uppercase flex items-center gap-1.5">
@@ -242,6 +237,11 @@ const techIcons: Record<string, string> = {
                                             ))}
                                         </div>
                                     </div>
+                                </div>
+
+                                <!-- Timeline Node (animates only on card or node hover) -->
+                                <div class="absolute left-0 lg:left-1/2 lg:-translate-x-1/2 top-7 z-20 flex items-center justify-center peer-hover:[&>div]:scale-110 peer-hover:[&>div]:rotate-45 hover:[&>div]:scale-110 hover:[&>div]:rotate-45">
+                                    <div class="w-7 h-7 bg-[var(--acc-primary)] border-2 border-black shadow-[3px_3px_0px_rgba(255,255,255,0.85)] transition-all duration-300"></div>
                                 </div>
                             </article>
                         );

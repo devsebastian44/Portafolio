@@ -83,8 +83,8 @@
                 bevelEnabled: true,
                 bevelThickness: bevel,
                 bevelSize: bevel,
-                bevelSegments: 2,
-                curveSegments: 6,
+                bevelSegments: 3,
+                curveSegments: 8,
             });
             geo.rotateX(-Math.PI / 2);
             geo.center();
@@ -98,7 +98,7 @@
 
         const baseFov = 34;
         const camera = new THREE.PerspectiveCamera(baseFov, width / height, 0.1, 60);
-        camera.position.set(1.85, 2.25, 5.4);
+        camera.position.set(1.8, 1.65, 4.4);
 
         const controls = new OrbitControls(camera, canvas);
         controls.enableDamping = true;
@@ -107,11 +107,11 @@
         controls.enableZoom = false;
         controls.enablePan = false;
         controls.autoRotate = false;
-        controls.minPolarAngle = 0.14;
-        controls.maxPolarAngle = Math.PI - 0.14;
-        controls.target.set(0, 0.18, 0);
+        controls.minPolarAngle = 0.18;
+        controls.maxPolarAngle = Math.PI - 0.18;
+        controls.target.set(0, 0.08, -0.02);
 
-        const boundingRadius = 2.1;
+        const boundingRadius = 1.68;
         const viewDir = new THREE.Vector3();
         let isUpdatingControls = false;
 
@@ -121,7 +121,7 @@
             camera.fov = baseFov;
             camera.updateProjectionMatrix();
 
-            const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 1.05);
+            const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 0.96);
 
             viewDir.copy(camera.position).sub(controls.target).normalize();
             camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
@@ -146,654 +146,777 @@
         renderer.setSize(width, height, false);
         renderer.shadowMap.enabled = false;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.06;
+        renderer.toneMappingExposure = 1.08;
 
         const maxAniso = Math.min(isMobile ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
         const envTexture = createStudioEnvTexture(THREE, renderer);
         scene.environment = envTexture;
-        scene.environmentIntensity = 0.72;
+        scene.environmentIntensity = 1.05;
 
-        // Studio lighting
-        scene.add(new THREE.AmbientLight(0xdbeafe, 0.42));
+        // Clean Studio Lighting with Hemisphere fill so dark metallic bevels separate cleanly from black grid
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.45));
+        scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x064e3b, 0.58));
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-        keyLight.position.set(4.5, 6.5, 5);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.72);
+        keyLight.position.set(4.5, 6.8, 5.2);
         scene.add(keyLight);
 
-        const emeraldRim = new THREE.DirectionalLight(0x44f688, 1.25);
+        const emeraldRim = new THREE.DirectionalLight(0x44f688, 1.15);
         emeraldRim.position.set(-5, 2.5, -4);
         scene.add(emeraldRim);
 
-        const coolFill = new THREE.DirectionalLight(0xa7f3d0, 0.42);
-        coolFill.position.set(0, -4, 3);
-        scene.add(coolFill);
+        const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.65);
+        fillLight.position.set(3, -2.5, 4);
+        scene.add(fillLight);
 
-        // Root tilted processor assembly
+        // Root Compact Engineering Workbench
         const rig = new THREE.Group();
-        rig.rotation.set(0.28, -0.4, 0.12);
-        rig.position.y = -0.1;
+        rig.position.set(0, -0.18, 0);
+        rig.rotation.set(0.03, -0.18, 0);
         scene.add(rig);
 
-        // Materials
-        const pcbBaseMat = trackMat(
+        // Shared Realistic Hardware Materials (tuned for crisp contrast against dark background)
+        const deskChassisMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0x061912,
-                roughness: 0.42,
-                metalness: 0.35,
+                color: 0x18201d,
+                roughness: 0.38,
+                metalness: 0.72,
             }),
         );
-        const titaniumMat = trackMat(
+        const matteMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0x16201c,
+                color: 0x0b0f0d,
+                roughness: 0.76,
+                metalness: 0.14,
+            }),
+        );
+        const anodizedMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x26312d,
                 roughness: 0.28,
-                metalness: 0.85,
+                metalness: 0.86,
             }),
         );
-        const goldMat = trackMat(
+        const steelMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0xfbbf24,
+                color: 0xdbe2ea,
+                roughness: 0.22,
+                metalness: 0.92,
+            }),
+        );
+        const copperMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xe58a18,
                 roughness: 0.24,
                 metalness: 0.92,
             }),
         );
-        const silverMat = trackMat(
+        const pcbGreenMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0xcbd5e1,
-                roughness: 0.24,
-                metalness: 0.88,
+                color: 0x0a442b,
+                roughness: 0.42,
+                metalness: 0.28,
             }),
         );
-        const whiteTrimMat = trackMat(
+        const breadboardMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0xf8fafc,
-                emissive: 0xe2e8f0,
-                emissiveIntensity: 0.2,
-                roughness: 0.26,
-                metalness: 0.15,
+                color: 0xe2e8f0,
+                roughness: 0.52,
+                metalness: 0.08,
             }),
         );
-        const emeraldEmissiveMat = trackMat(
+        const keycapMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x2a3531,
+                roughness: 0.42,
+                metalness: 0.28,
+            }),
+        );
+        const emeraldLedMat = trackMat(
             new THREE.MeshStandardMaterial({
                 color: 0x2dd472,
                 emissive: 0x44f688,
-                emissiveIntensity: 0.9,
-                roughness: 0.22,
-                metalness: 0.15,
+                emissiveIntensity: 0.82,
+                roughness: 0.24,
+                metalness: 0.12,
             }),
         );
-        const crystalLensMat = trackMat(
-            new THREE.MeshPhysicalMaterial({
-                color: 0x0f2e21,
-                transparent: true,
-                opacity: 0.32,
-                roughness: 0.06,
-                metalness: 0.1,
-                reflectivity: 0.92,
-                ior: 1.5,
+        const amberLedMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xfbbf24,
+                emissive: 0xf59e0b,
+                emissiveIntensity: 0.78,
+                roughness: 0.25,
             }),
         );
 
         // =========================================================================
-        // 1. Main PCB Carrier Substrate (with top traces + bottom LGA pads)
+        // 1. ERGONOMIC WORKBENCH PLATFORM + ESD MAT + CABLE CHANNEL
         // =========================================================================
-        const subW = 2.38;
-        const subH = 0.095;
-        const subD = 2.38;
+        const deskW = 2.86;
+        const deskH = 0.18;
+        const deskD = 1.82;
+        const deskY = -0.32;
 
-        const substrate = new THREE.Mesh(
-            createBeveledBox(subW, subH, subD, 0.14, 0.014),
-            pcbBaseMat,
+        const deskSlab = new THREE.Mesh(
+            createBeveledBox(deskW, deskH, deskD, 0.14, 0.024),
+            deskChassisMat,
         );
-        rig.add(substrate);
+        deskSlab.position.y = deskY;
+        rig.add(deskSlab);
 
-        const subWhiteRim = new THREE.Mesh(
-            createBeveledBox(subW + 0.015, 0.014, subD + 0.015, 0.145, 0.003),
-            whiteTrimMat,
+        // Brushed steel chamfered edge trim so desk silhouette pops cleanly
+        const deskTrim = new THREE.Mesh(
+            createBeveledBox(deskW + 0.024, 0.024, deskD + 0.024, 0.145, 0.006),
+            steelMat,
         );
-        rig.add(subWhiteRim);
+        deskTrim.position.y = deskY - 0.055;
+        rig.add(deskTrim);
 
-        // Procedural Top PCB Circuit Trace Texture (512x512)
-        const pcbCanvas = document.createElement("canvas");
-        pcbCanvas.width = 512;
-        pcbCanvas.height = 512;
-        const pctx = pcbCanvas.getContext("2d")!;
-        pctx.fillStyle = "#061810";
-        pctx.fillRect(0, 0, 512, 512);
-
-        pctx.strokeStyle = "rgba(68, 246, 136, 0.07)";
-        pctx.lineWidth = 1;
-        for (let g = 16; g < 512; g += 24) {
-            pctx.beginPath();
-            pctx.moveTo(g, 0);
-            pctx.lineTo(g, 512);
-            pctx.moveTo(0, g);
-            pctx.lineTo(512, g);
-            pctx.stroke();
-        }
-
-        for (let s = 0; s < 4; s++) {
-            pctx.save();
-            pctx.translate(256, 256);
-            pctx.rotate((s * Math.PI) / 2);
-
-            for (let t = -8; t <= 8; t++) {
-                const startX = t * 8;
-                const endX = t * 14;
-                pctx.beginPath();
-                pctx.moveTo(startX, -75);
-                pctx.lineTo(startX, -145);
-                pctx.lineTo(endX, -185);
-                pctx.lineTo(endX, -238);
-                pctx.strokeStyle =
-                    Math.abs(t) % 3 === 0 ? "rgba(251, 191, 36, 0.65)" : "rgba(68, 246, 136, 0.55)";
-                pctx.lineWidth = Math.abs(t) % 3 === 0 ? 2 : 1.4;
-                pctx.stroke();
-
-                pctx.fillStyle = "#fbbf24";
-                pctx.beginPath();
-                pctx.arc(endX, -236, 2.5, 0, Math.PI * 2);
-                pctx.fill();
-            }
-            pctx.restore();
-        }
-
-        pctx.fillStyle = "#fbbf24";
-        pctx.beginPath();
-        pctx.moveTo(22, 22);
-        pctx.lineTo(44, 22);
-        pctx.lineTo(22, 44);
-        pctx.closePath();
-        pctx.fill();
-
-        pctx.fillStyle = "rgba(248, 250, 252, 0.85)";
-        pctx.font = "bold 13px monospace";
-        pctx.fillText("DEVSEBASTIAN // ARCH_V4", 36, 488);
-        pctx.fillStyle = "#44f688";
-        pctx.fillText("AI · SEC · WEB", 368, 488);
-
-        const pcbTopTex = trackTex(new THREE.CanvasTexture(pcbCanvas));
-        pcbTopTex.colorSpace = THREE.SRGBColorSpace;
-        const pcbTopPlane = new THREE.Mesh(
-            trackGeo(new THREE.PlaneGeometry(subW - 0.1, subD - 0.1)),
-            trackMat(new THREE.MeshStandardMaterial({ map: pcbTopTex, roughness: 0.45, metalness: 0.25 })),
+        // Dark Antistatic Tech Desk Mat
+        const deskMat = new THREE.Mesh(
+            createBeveledBox(2.58, 0.022, 1.54, 0.08, 0.005),
+            matteMat,
         );
-        pcbTopPlane.rotation.x = -Math.PI / 2;
-        pcbTopPlane.position.y = subH / 2 + 0.001;
-        rig.add(pcbTopPlane);
+        deskMat.position.set(0, deskY + deskH / 2 + 0.006, 0.04);
+        rig.add(deskMat);
 
-        // Bottom LGA Contact Grid Texture
-        const lgaCanvas = document.createElement("canvas");
-        lgaCanvas.width = 512;
-        lgaCanvas.height = 512;
-        const lctx = lgaCanvas.getContext("2d")!;
-        lctx.fillStyle = "#06160f";
-        lctx.fillRect(0, 0, 512, 512);
-
-        lctx.fillStyle = "#eab308";
-        for (let r = 0; r < 22; r++) {
-            for (let c = 0; c < 22; c++) {
-                if (r >= 8 && r <= 13 && c >= 8 && c <= 13) continue;
-                lctx.fillRect(36 + c * 20, 36 + r * 20, 11, 11);
-            }
-        }
-        lctx.strokeStyle = "#44f688";
-        lctx.lineWidth = 2;
-        lctx.strokeRect(190, 190, 132, 132);
-        lctx.fillStyle = "#44f688";
-        lctx.font = "bold 14px monospace";
-        lctx.fillText("LGA_CORE", 222, 260);
-
-        const lgaTex = trackTex(new THREE.CanvasTexture(lgaCanvas));
-        lgaTex.colorSpace = THREE.SRGBColorSpace;
-        const pcbBotPlane = new THREE.Mesh(
-            trackGeo(new THREE.PlaneGeometry(subW - 0.1, subD - 0.1)),
-            trackMat(new THREE.MeshStandardMaterial({ map: lgaTex, roughness: 0.38, metalness: 0.55 })),
-        );
-        pcbBotPlane.rotation.x = Math.PI / 2;
-        pcbBotPlane.position.y = -subH / 2 - 0.001;
-        rig.add(pcbBotPlane);
-
-        // =========================================================================
-        // 2. Instanced Gold Pins & SMD Capacitors
-        // =========================================================================
-        const pinCount = 13 * 4;
-        const pinGeo = trackGeo(new THREE.BoxGeometry(0.035, 0.042, 0.072));
-        const pinInst = new THREE.InstancedMesh(pinGeo, goldMat, pinCount);
-        const dummy = new THREE.Object3D();
-        let pIdx = 0;
-        for (let side = 0; side < 4; side++) {
-            const angle = (side * Math.PI) / 2;
-            for (let i = 0; i < 13; i++) {
-                const offset = -0.92 + i * 0.153;
-                const local = new THREE.Vector3(offset, -subH / 2 + 0.015, subD / 2 + 0.01);
-                local.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
-                dummy.position.copy(local);
-                dummy.rotation.set(0, angle, 0);
-                dummy.updateMatrix();
-                pinInst.setMatrixAt(pIdx++, dummy.matrix);
-            }
-        }
-        rig.add(pinInst);
-
-        const capCount = 24;
-        const capGeo = trackGeo(new THREE.BoxGeometry(0.052, 0.032, 0.028));
-        const capMat = trackMat(
-            new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.35, metalness: 0.25 }),
-        );
-        const capInst = new THREE.InstancedMesh(capGeo, capMat, capCount);
-        let cIdx = 0;
-        for (let side = 0; side < 4; side++) {
-            const angle = (side * Math.PI) / 2;
-            for (let i = 0; i < 6; i++) {
-                const offset = -0.43 + i * 0.172;
-                const local = new THREE.Vector3(offset, subH / 2 + 0.018, 0.85);
-                local.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
-                dummy.position.copy(local);
-                dummy.rotation.set(0, angle, 0);
-                dummy.updateMatrix();
-                capInst.setMatrixAt(cIdx++, dummy.matrix);
-            }
-        }
-        rig.add(capInst);
-
-        // =========================================================================
-        // 3. Brushed-Titanium IHS + Exposed Neural Silicon Core
-        // =========================================================================
-        const ihsOuter = createRoundedShape(1.4, 1.4, 0.1);
-        const ihsHole = createRoundedShape(0.82, 0.82, 0.06);
-        ihsOuter.holes.push(ihsHole);
-        const ihsGeo = trackGeo(
-            new THREE.ExtrudeGeometry(ihsOuter, {
-                depth: 0.115,
-                bevelEnabled: true,
-                bevelThickness: 0.018,
-                bevelSize: 0.018,
-                bevelSegments: 2,
-                curveSegments: 6,
-            }),
-        );
-        ihsGeo.rotateX(-Math.PI / 2);
-        const ihsMesh = new THREE.Mesh(ihsGeo, titaniumMat);
-        ihsMesh.position.y = subH / 2 + 0.01;
-        rig.add(ihsMesh);
-
-        const windowOuter = createRoundedShape(0.86, 0.86, 0.065);
-        const windowInner = createRoundedShape(0.79, 0.79, 0.05);
-        windowOuter.holes.push(windowInner);
-        const windowCollarGeo = trackGeo(
-            new THREE.ExtrudeGeometry(windowOuter, {
-                depth: 0.025,
-                bevelEnabled: false,
-                curveSegments: 6,
-            }),
-        );
-        windowCollarGeo.rotateX(-Math.PI / 2);
-        const windowCollar = new THREE.Mesh(windowCollarGeo, emeraldEmissiveMat);
-        windowCollar.position.y = subH / 2 + 0.12;
-        rig.add(windowCollar);
-
-        const screwGeo = trackGeo(new THREE.CylinderGeometry(0.034, 0.034, 0.024, 6));
+        // 4 Angled Industrial Support Legs
+        const legGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.065, 0.26, 12));
+        const padGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.12, 0.03, 12));
         [
-            [-0.55, 0.55],
-            [0.55, 0.55],
-            [-0.55, -0.55],
-            [0.55, -0.55],
-        ].forEach(([sx, sz]) => {
-            const screw = new THREE.Mesh(screwGeo, silverMat);
-            screw.position.set(sx, subH / 2 + 0.14, sz);
-            rig.add(screw);
+            [-1.18, -0.68],
+            [1.18, -0.68],
+            [-1.18, 0.68],
+            [1.18, 0.68],
+        ].forEach(([lx, lz]) => {
+            const leg = new THREE.Mesh(legGeo, anodizedMat);
+            leg.position.set(lx, deskY - 0.18, lz);
+            rig.add(leg);
+
+            const pad = new THREE.Mesh(padGeo, steelMat);
+            pad.position.set(lx, deskY - 0.31, lz);
+            rig.add(pad);
         });
 
-        const dieCanvas = document.createElement("canvas");
-        dieCanvas.width = 256;
-        dieCanvas.height = 256;
-        const dctx = dieCanvas.getContext("2d")!;
-        dctx.fillStyle = "#030c08";
-        dctx.fillRect(0, 0, 256, 256);
-        dctx.strokeStyle = "#44f688";
-        dctx.lineWidth = 4;
-        dctx.strokeRect(8, 8, 240, 240);
+        // Rear Power & USB Hub Rail
+        const hubRail = new THREE.Mesh(
+            createBeveledBox(2.2, 0.09, 0.18, 0.04, 0.01),
+            anodizedMat,
+        );
+        hubRail.position.set(0, deskY + deskH / 2 + 0.045, -0.78);
+        rig.add(hubRail);
+
+        const surfaceY = deskY + deskH / 2 + 0.018;
+
+        // =========================================================================
+        // 2. PROGRAMMING ZONE: MAIN ULTRAWIDE MONITOR + KEYBOARD + MOUSE
+        // =========================================================================
+        const mainMonGroup = new THREE.Group();
+        mainMonGroup.position.set(-0.02, surfaceY, -0.38);
+        rig.add(mainMonGroup);
+
+        // Brushed Aluminum Monitor Stand
+        const standFoot = new THREE.Mesh(
+            createBeveledBox(0.56, 0.036, 0.36, 0.04, 0.006),
+            anodizedMat,
+        );
+        standFoot.position.set(0, 0.018, 0);
+        mainMonGroup.add(standFoot);
+
+        const standArm = new THREE.Mesh(
+            createBeveledBox(0.14, 0.62, 0.1, 0.02, 0.008),
+            steelMat,
+        );
+        standArm.position.set(0, 0.34, -0.09);
+        standArm.rotation.x = 0.12;
+        mainMonGroup.add(standArm);
+
+        // Main Display Panel
+        const mainPanelGroup = new THREE.Group();
+        mainPanelGroup.position.set(0, 0.66, 0);
+        mainPanelGroup.rotation.x = -0.06;
+        mainMonGroup.add(mainPanelGroup);
+
+        const mainBezel = new THREE.Mesh(
+            createBeveledBox(1.48, 0.86, 0.075, 0.04, 0.012),
+            deskChassisMat,
+        );
+        mainPanelGroup.add(mainBezel);
+
+        const mainBackRib = new THREE.Mesh(
+            createBeveledBox(0.72, 0.36, 0.04, 0.03, 0.006),
+            anodizedMat,
+        );
+        mainBackRib.position.set(0, 0, -0.045);
+        mainPanelGroup.add(mainBackRib);
+
+        // Main Monitor CanvasTexture (Hi-DPI 1024x576 Code Editor + Terminal)
+        const codeCanvas = document.createElement("canvas");
+        codeCanvas.width = 1024;
+        codeCanvas.height = 576;
+        const cctx = codeCanvas.getContext("2d")!;
+        cctx.setTransform(1024 / 768, 0, 0, 576 / 432, 0, 0);
+        const codeTex = trackTex(new THREE.CanvasTexture(codeCanvas));
+        codeTex.colorSpace = THREE.SRGBColorSpace;
+        codeTex.anisotropy = maxAniso;
+
+        const mainScreen = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(1.38, 0.77)),
+            trackMat(new THREE.MeshBasicMaterial({ map: codeTex })),
+        );
+        mainScreen.position.z = 0.04;
+        mainPanelGroup.add(mainScreen);
+
+        // Subtle emerald inner bezel trim line on main monitor
+        const mainBezelAccent = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(1.42, 0.014, 0.01)),
+            emeraldLedMat,
+        );
+        mainBezelAccent.position.set(0, -0.405, 0.04);
+        mainPanelGroup.add(mainBezelAccent);
+
+        // Mechanical Keyboard + Wireless Mouse in Front
+        const kbGroup = new THREE.Group();
+        kbGroup.position.set(-0.22, surfaceY + 0.02, 0.34);
+        rig.add(kbGroup);
+
+        const kbCase = new THREE.Mesh(
+            createBeveledBox(1.08, 0.055, 0.42, 0.03, 0.008),
+            anodizedMat,
+        );
+        kbGroup.add(kbCase);
+
+        const keyGeo = trackGeo(createBeveledBox(0.068, 0.03, 0.068, 0.01, 0.004));
+        const spaceGeo = trackGeo(createBeveledBox(0.38, 0.03, 0.068, 0.01, 0.004));
         for (let r = 0; r < 4; r++) {
-            for (let c = 0; c < 4; c++) {
-                const x = 22 + c * 54;
-                const y = 22 + r * 54;
-                const active = (r + c) % 2 === 0;
-                dctx.fillStyle = active ? "rgba(68, 246, 136, 0.42)" : "rgba(255, 255, 255, 0.08)";
-                dctx.fillRect(x, y, 46, 46);
-                dctx.strokeStyle = active ? "#44f688" : "rgba(255, 255, 255, 0.25)";
-                dctx.lineWidth = 1.5;
-                dctx.strokeRect(x, y, 46, 46);
-                dctx.fillStyle = "#ffffff";
-                dctx.fillRect(x + 19, y + 19, 8, 8);
+            const kz = -0.13 + r * 0.086;
+            if (r < 3) {
+                for (let c = 0; c < 11; c++) {
+                    const kx = -0.45 + c * 0.09;
+                    const accent = (r === 0 && c === 0) || (r === 2 && c === 10);
+                    const key = new THREE.Mesh(keyGeo, accent ? emeraldLedMat : keycapMat);
+                    key.position.set(kx, 0.036, kz);
+                    kbGroup.add(key);
+                }
+            } else {
+                [-0.45, -0.36, 0.27, 0.36, 0.45].forEach((kx) => {
+                    const key = new THREE.Mesh(keyGeo, keycapMat);
+                    key.position.set(kx, 0.036, kz);
+                    kbGroup.add(key);
+                });
+                const space = new THREE.Mesh(spaceGeo, steelMat);
+                space.position.set(-0.045, 0.036, kz);
+                kbGroup.add(space);
             }
         }
 
-        const dieTex = trackTex(new THREE.CanvasTexture(dieCanvas));
-        dieTex.colorSpace = THREE.SRGBColorSpace;
-        const dieBody = new THREE.Mesh(
-            trackGeo(new THREE.BoxGeometry(0.74, 0.052, 0.74)),
-            trackMat(
-                new THREE.MeshStandardMaterial({
-                    map: dieTex,
-                    emissiveMap: dieTex,
-                    emissive: 0x44f688,
-                    emissiveIntensity: 0.75,
-                    roughness: 0.2,
-                    metalness: 0.35,
-                }),
-            ),
+        // Ergonomic Wireless Mouse next to Keyboard
+        const mouse = new THREE.Mesh(
+            createBeveledBox(0.18, 0.065, 0.28, 0.075, 0.018),
+            anodizedMat,
         );
-        dieBody.position.y = subH / 2 + 0.04;
-        rig.add(dieBody);
+        mouse.position.set(0.46, surfaceY + 0.032, 0.36);
+        rig.add(mouse);
 
-        const crystalCover = new THREE.Mesh(
-            trackGeo(new THREE.BoxGeometry(0.78, 0.02, 0.78)),
-            crystalLensMat,
+        const mouseWheel = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.032, 12)),
+            emeraldLedMat,
         );
-        crystalCover.position.y = subH / 2 + 0.086;
-        rig.add(crystalCover);
+        mouseWheel.rotation.z = Math.PI / 2;
+        mouseWheel.position.set(0.46, surfaceY + 0.066, 0.29);
+        rig.add(mouseWheel);
 
         // =========================================================================
-        // 4. Floating Neural Crystal Core + 3 Holographic Pillars (Software / AI / Sec)
+        // 3. DATA SCIENCE & AI ZONE: VERTICAL MONITOR + COMPACT DESKTOP eGPU
         // =========================================================================
-        const haloGroup = new THREE.Group();
-        haloGroup.position.y = 0.28;
-        rig.add(haloGroup);
+        const vertMonGroup = new THREE.Group();
+        vertMonGroup.position.set(-1.02, surfaceY, -0.22);
+        vertMonGroup.rotation.y = 0.34;
+        rig.add(vertMonGroup);
 
-        // Central mini hovering neural core above the die
-        const floatingCore = new THREE.Mesh(
-            trackGeo(new THREE.OctahedronGeometry(0.16, 0)),
-            emeraldEmissiveMat,
+        const vertFoot = new THREE.Mesh(
+            createBeveledBox(0.38, 0.032, 0.28, 0.03, 0.006),
+            anodizedMat,
         );
-        floatingCore.position.y = 0.22;
-        haloGroup.add(floatingCore);
+        vertFoot.position.y = 0.016;
+        vertMonGroup.add(vertFoot);
 
-        const outerRing = new THREE.Mesh(
-            trackGeo(new THREE.TorusGeometry(1.48, 0.011, 8, 56)),
-            emeraldEmissiveMat,
+        const vertArm = new THREE.Mesh(
+            createBeveledBox(0.1, 0.54, 0.08, 0.02, 0.006),
+            steelMat,
         );
-        outerRing.rotation.x = Math.PI / 2;
-        haloGroup.add(outerRing);
+        vertArm.position.set(0, 0.29, -0.07);
+        vertMonGroup.add(vertArm);
 
-        const innerRing = new THREE.Mesh(
-            trackGeo(new THREE.TorusGeometry(1.12, 0.008, 8, 48)),
-            whiteTrimMat,
+        const vertBezel = new THREE.Mesh(
+            createBeveledBox(0.58, 0.96, 0.068, 0.035, 0.01),
+            deskChassisMat,
         );
-        innerRing.rotation.set(Math.PI / 2 + 0.16, 0.12, 0);
-        haloGroup.add(innerRing);
+        vertBezel.position.set(0, 0.64, 0);
+        vertMonGroup.add(vertBezel);
 
-        // Helpers to render 3 unmistakable holographic HUD textures (Software, AI, Cybersec)
-        type PillarKind = "code" | "ai" | "sec";
+        // Vertical Monitor CanvasTexture (Hi-DPI 480x800 ML Training Curves + Scatter Plot)
+        const mlCanvas = document.createElement("canvas");
+        mlCanvas.width = 480;
+        mlCanvas.height = 800;
+        const mctx = mlCanvas.getContext("2d")!;
+        mctx.setTransform(480 / 360, 0, 0, 800 / 600, 0, 0);
+        const mlTex = trackTex(new THREE.CanvasTexture(mlCanvas));
+        mlTex.colorSpace = THREE.SRGBColorSpace;
+        mlTex.anisotropy = maxAniso;
 
-        const drawHoloPanel = (
-            ctx: CanvasRenderingContext2D,
-            kind: PillarKind,
-            burst: boolean,
-        ) => {
-            const W = 288;
-            const H = 192;
-            ctx.clearRect(0, 0, W, H);
-
-            // Translucent dark terminal glass backdrop
-            ctx.fillStyle = "rgba(4, 12, 9, 0.9)";
-            ctx.beginPath();
-            ctx.roundRect(4, 4, W - 8, H - 8, 14);
-            ctx.fill();
-
-            ctx.strokeStyle = burst ? "#ffffff" : "#44f688";
-            ctx.lineWidth = 3;
-            ctx.stroke();
-
-            // Header bar
-            ctx.fillStyle = "rgba(68, 246, 136, 0.14)";
-            ctx.fillRect(6, 6, W - 12, 34);
-            ctx.fillStyle = "#44f688";
-            ctx.fillRect(6, 39, W - 12, 2);
-
-            // Traffic dots
-            ["#ff5f56", "#ffbd2e", "#27c93f"].forEach((dot, di) => {
-                ctx.fillStyle = dot;
-                ctx.beginPath();
-                ctx.arc(22 + di * 13, 23, 4, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            ctx.font = "bold 14px monospace";
-            ctx.fillStyle = "#ffffff";
-
-            if (kind === "code") {
-                ctx.fillText("DEV // FULL_STACK", 70, 27);
-
-                // Bold </> emblem
-                ctx.font = "bold 36px monospace";
-                ctx.fillStyle = "#44f688";
-                ctx.fillText("</>", 24, 96);
-
-                // Crisp code lines
-                ctx.font = "bold 15px monospace";
-                ctx.fillStyle = "#ffffff";
-                ctx.fillText("const arch = {", 108, 78);
-                ctx.fillStyle = "#86efac";
-                ctx.fillText("  stack: 'TS/React',", 108, 102);
-                ctx.fillStyle = "#44f688";
-                ctx.fillText(burst ? "  deploy: 200 OK" : "  scale: 'GLOBAL'", 108, 126);
-                ctx.fillStyle = "#ffffff";
-                ctx.fillText("};", 108, 150);
-
-                ctx.fillStyle = "rgba(68, 246, 136, 0.7)";
-                ctx.font = "bold 13px monospace";
-                ctx.fillText("> BUILD: PASSING", 24, 174);
-            } else if (kind === "ai") {
-                ctx.fillText("AI // NEURAL_NET", 70, 27);
-
-                // Mini Neural Network Graph (3 layers: 3 -> 4 -> 2)
-                const layers = [
-                    [
-                        [34, 72],
-                        [34, 106],
-                        [34, 140],
-                    ],
-                    [
-                        [96, 62],
-                        [96, 91],
-                        [96, 120],
-                        [96, 149],
-                    ],
-                    [
-                        [156, 86],
-                        [156, 124],
-                    ],
-                ];
-
-                ctx.strokeStyle = burst ? "rgba(255,255,255,0.65)" : "rgba(68, 246, 136, 0.45)";
-                ctx.lineWidth = 1.6;
-                for (let l = 0; l < layers.length - 1; l++) {
-                    for (const [x1, y1] of layers[l]) {
-                        for (const [x2, y2] of layers[l + 1]) {
-                            ctx.beginPath();
-                            ctx.moveTo(x1, y1);
-                            ctx.lineTo(x2, y2);
-                            ctx.stroke();
-                        }
-                    }
-                }
-                for (let l = 0; l < layers.length; l++) {
-                    for (const [nx, ny] of layers[l]) {
-                        ctx.fillStyle = l === 1 ? "#ffffff" : "#44f688";
-                        ctx.beginPath();
-                        ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-
-                // AI Metrics
-                ctx.font = "bold 15px monospace";
-                ctx.fillStyle = "#ffffff";
-                ctx.fillText("TENSOR_CORE", 180, 82);
-                ctx.fillStyle = "#44f688";
-                ctx.font = "bold 20px monospace";
-                ctx.fillText("99.4%", 182, 114);
-                ctx.fillStyle = "#86efac";
-                ctx.font = "bold 13px monospace";
-                ctx.fillText(burst ? "INFER: 2ms" : "ML_PIPELINE", 182, 140);
-                ctx.fillStyle = "rgba(68, 246, 136, 0.75)";
-                ctx.fillText("> GPU: ACTIVE", 24, 174);
-            } else {
-                ctx.fillText("SEC // ZERO_TRUST", 70, 27);
-
-                // Vector Shield + Lock Symbol
-                ctx.save();
-                ctx.strokeStyle = "#44f688";
-                ctx.fillStyle = "rgba(68, 246, 136, 0.16)";
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(60, 60);
-                ctx.lineTo(94, 72);
-                ctx.lineTo(94, 106);
-                ctx.quadraticCurveTo(94, 134, 60, 148);
-                ctx.quadraticCurveTo(26, 134, 26, 106);
-                ctx.lineTo(26, 72);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
-                // Inner padlock
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(60, 92, 9, Math.PI, 0);
-                ctx.stroke();
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(48, 92, 24, 20);
-                ctx.fillStyle = "#041209";
-                ctx.beginPath();
-                ctx.arc(60, 102, 3, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // Security status readout
-                ctx.font = "bold 15px monospace";
-                ctx.fillStyle = "#ffffff";
-                ctx.fillText("TLS 1.3 // AES", 116, 86);
-                ctx.fillStyle = "#44f688";
-                ctx.fillText(burst ? "VERIFIED [OK]" : "FIREWALL: ON", 116, 114);
-                ctx.fillStyle = "#86efac";
-                ctx.font = "bold 14px monospace";
-                ctx.fillText("0 VULNS FOUND", 116, 142);
-                ctx.fillStyle = "rgba(68, 246, 136, 0.75)";
-                ctx.font = "bold 13px monospace";
-                ctx.fillText("> AUDIT: SECURE", 24, 174);
-            }
-        };
-
-        const pillarSpecs: { kind: PillarKind; angle: number; height: number }[] = [
-            { kind: "code", angle: 0.35, height: 0.56 },
-            { kind: "ai", angle: 0.35 + (Math.PI * 2) / 3, height: 0.66 },
-            { kind: "sec", angle: 0.35 + (Math.PI * 4) / 3, height: 0.56 },
-        ];
-
-        const holoOrbitGroup = new THREE.Group();
-        haloGroup.add(holoOrbitGroup);
-
-        const holoRadius = 1.48;
-        const beamPositions: number[] = [];
-        const panelUpdaters: ((burst: boolean) => void)[] = [];
-
-        const panelFrameShape = createRoundedShape(0.9, 0.6, 0.045);
-        const panelFrameGeo = trackGeo(
-            new THREE.ExtrudeGeometry(panelFrameShape, {
-                depth: 0.014,
-                bevelEnabled: true,
-                bevelThickness: 0.004,
-                bevelSize: 0.004,
-                bevelSegments: 2,
-                curveSegments: 6,
-            }),
+        const vertScreen = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(0.51, 0.88)),
+            trackMat(new THREE.MeshBasicMaterial({ map: mlTex })),
         );
-        panelFrameGeo.center();
-        const panelFaceGeo = trackGeo(new THREE.PlaneGeometry(0.86, 0.57));
+        vertScreen.position.set(0, 0.64, 0.036);
+        vertMonGroup.add(vertScreen);
 
-        pillarSpecs.forEach(({ kind, angle, height: py }) => {
-            const px = Math.cos(angle) * holoRadius;
-            const pz = Math.sin(angle) * holoRadius;
+        // Compact AI eGPU Compute Unit with Exposed Spinning Cooling Fan
+        const egpuGroup = new THREE.Group();
+        egpuGroup.position.set(-1.04, surfaceY + 0.24, 0.42);
+        egpuGroup.rotation.y = 0.25;
+        rig.add(egpuGroup);
 
-            const panelHolder = new THREE.Group();
-            panelHolder.position.set(px, py, pz);
-            // Face outward from center so all 3 are readable around the 360° orbit
-            panelHolder.lookAt(px * 2, py * 0.9, pz * 2);
-            holoOrbitGroup.add(panelHolder);
+        const egpuBody = new THREE.Mesh(
+            createBeveledBox(0.38, 0.46, 0.56, 0.05, 0.016),
+            anodizedMat,
+        );
+        egpuGroup.add(egpuBody);
 
-            // Thin metallic backing rim + crisp double-sided HUD canvas
-            const backing = new THREE.Mesh(
-                panelFrameGeo,
-                trackMat(
-                    new THREE.MeshStandardMaterial({
-                        color: 0x09110d,
-                        transparent: true,
-                        opacity: 0.55,
-                        roughness: 0.3,
-                        metalness: 0.5,
-                    }),
-                ),
+        // Brushed steel side frame rails + front intake slots + LED button for clear Mini-PC/eGPU identity
+        const egpuTopTrim = new THREE.Mesh(
+            createBeveledBox(0.39, 0.022, 0.57, 0.05, 0.004),
+            steelMat,
+        );
+        egpuTopTrim.position.y = 0.21;
+        egpuGroup.add(egpuTopTrim);
+
+        const egpuFrontBtn = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.02, 16)),
+            emeraldLedMat,
+        );
+        egpuFrontBtn.rotation.x = Math.PI / 2;
+        egpuFrontBtn.position.set(0, 0.12, 0.278);
+        egpuGroup.add(egpuFrontBtn);
+
+        for (let s = 0; s < 3; s++) {
+            const slot = new THREE.Mesh(
+                trackGeo(new THREE.BoxGeometry(0.22, 0.022, 0.015)),
+                matteMat,
             );
-            panelHolder.add(backing);
+            slot.position.set(0, -0.04 - s * 0.05, 0.278);
+            egpuGroup.add(slot);
+        }
 
-            const pCanvas = document.createElement("canvas");
-            pCanvas.width = 432;
-            pCanvas.height = 288;
-            const pCtx = pCanvas.getContext("2d")!;
-            pCtx.setTransform(1.5, 0, 0, 1.5, 0, 0);
-            const pTex = trackTex(new THREE.CanvasTexture(pCanvas));
-            pTex.colorSpace = THREE.SRGBColorSpace;
-            pTex.anisotropy = maxAniso;
+        const egpuGlowStrip = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.02, 0.3, 0.02)),
+            emeraldLedMat,
+        );
+        egpuGlowStrip.position.set(0.18, 0.02, 0.276);
+        egpuGroup.add(egpuGlowStrip);
 
-            let lastBurstState = false;
-            drawHoloPanel(pCtx, kind, false);
-            pTex.needsUpdate = true;
+        // Copper heatsink fins on top of eGPU
+        const finGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.035, 0.024));
+        for (let i = 0; i < 10; i++) {
+            const fin = new THREE.Mesh(finGeo, copperMat);
+            fin.position.set(0, 0.242, -0.18 + i * 0.042);
+            egpuGroup.add(fin);
+        }
 
-            panelUpdaters.push((burst: boolean) => {
-                if (lastBurstState === burst) return;
-                lastBurstState = burst;
-                drawHoloPanel(pCtx, kind, burst);
-                pTex.needsUpdate = true;
-            });
+        // Exposed Spinning Side Cooling Fan
+        const gpuFanGroup = new THREE.Group();
+        gpuFanGroup.position.set(0.195, 0.02, 0);
+        gpuFanGroup.rotation.y = Math.PI / 2;
+        egpuGroup.add(gpuFanGroup);
 
-            const holoMat = trackMat(
-                new THREE.MeshBasicMaterial({
-                    map: pTex,
-                    transparent: true,
-                    side: THREE.DoubleSide,
-                }),
+        const fanRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(0.145, 0.016, 10, 30)),
+            steelMat,
+        );
+        gpuFanGroup.add(fanRing);
+
+        const fanInnerGlow = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(0.125, 0.006, 8, 28)),
+            emeraldLedMat,
+        );
+        gpuFanGroup.add(fanInnerGlow);
+
+        const fanHub = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 14)),
+            steelMat,
+        );
+        fanHub.rotation.x = Math.PI / 2;
+        gpuFanGroup.add(fanHub);
+
+        const fanBladeGeo = trackGeo(new THREE.BoxGeometry(0.03, 0.11, 0.01));
+        for (let b = 0; b < 7; b++) {
+            const wrap = new THREE.Group();
+            wrap.rotation.z = (b / 7) * Math.PI * 2;
+            const blade = new THREE.Mesh(fanBladeGeo, keycapMat);
+            blade.position.y = 0.078;
+            blade.rotation.y = 0.4;
+            wrap.add(blade);
+            gpuFanGroup.add(wrap);
+        }
+
+        // =========================================================================
+        // 4. ELECTRONICS & IOT ZONE: ARDUINO + BREADBOARD + SENSOR + WIRES
+        // =========================================================================
+        const iotZone = new THREE.Group();
+        iotZone.position.set(1.0, surfaceY, 0.34);
+        iotZone.rotation.y = -0.14;
+        rig.add(iotZone);
+
+        // Recessed ESD Solder Mat Pad
+        const esdPad = new THREE.Mesh(
+            createBeveledBox(0.68, 0.02, 0.78, 0.03, 0.004),
+            anodizedMat,
+        );
+        esdPad.position.y = 0.01;
+        iotZone.add(esdPad);
+
+        // Arduino / ESP32 PCB Board
+        const arduinoPcb = new THREE.Mesh(
+            createBeveledBox(0.54, 0.03, 0.34, 0.02, 0.004),
+            pcbGreenMat,
+        );
+        arduinoPcb.position.set(0, 0.03, -0.16);
+        iotZone.add(arduinoPcb);
+
+        const mcuChip = new THREE.Mesh(
+            createBeveledBox(0.14, 0.03, 0.14, 0.01, 0.004),
+            matteMat,
+        );
+        mcuChip.position.set(-0.02, 0.052, -0.16);
+        iotZone.add(mcuChip);
+
+        const usbJack = new THREE.Mesh(
+            createBeveledBox(0.1, 0.05, 0.1, 0.01, 0.004),
+            steelMat,
+        );
+        usbJack.position.set(-0.22, 0.06, -0.16);
+        iotZone.add(usbJack);
+
+        const pinGeo = trackGeo(new THREE.BoxGeometry(0.02, 0.055, 0.02));
+        for (let p = 0; p < 7; p++) {
+            const pin = new THREE.Mesh(pinGeo, copperMat);
+            pin.position.set(-0.14 + p * 0.05, 0.06, -0.02);
+            iotZone.add(pin);
+        }
+
+        const txLed = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.035, 0.02, 0.025)),
+            emeraldLedMat,
+        );
+        txLed.position.set(0.18, 0.05, -0.22);
+        iotZone.add(txLed);
+
+        const rxLed = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.035, 0.02, 0.025)),
+            amberLedMat,
+        );
+        rxLed.position.set(0.18, 0.05, -0.13);
+        iotZone.add(rxLed);
+
+        // Mini Breadboard + Environmental Sensor Module
+        const breadboard = new THREE.Mesh(
+            createBeveledBox(0.54, 0.055, 0.28, 0.02, 0.005),
+            breadboardMat,
+        );
+        breadboard.position.set(0, 0.042, 0.2);
+        iotZone.add(breadboard);
+
+        const sensorBox = new THREE.Mesh(
+            createBeveledBox(0.2, 0.09, 0.16, 0.02, 0.006),
+            deskChassisMat,
+        );
+        sensorBox.position.set(0.12, 0.1, 0.2);
+        iotZone.add(sensorBox);
+
+        const sensorMesh = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.12, 0.02, 0.09)),
+            emeraldLedMat,
+        );
+        sensorMesh.position.set(0.12, 0.148, 0.2);
+        iotZone.add(sensorMesh);
+
+        // 3 Curved 3D Jumper Wires
+        [
+            { sx: -0.09, ex: -0.14, mat: emeraldLedMat, arch: 0.15 },
+            { sx: 0.01, ex: -0.02, mat: copperMat, arch: 0.18 },
+            { sx: 0.11, ex: 0.05, mat: steelMat, arch: 0.14 },
+        ].forEach((w) => {
+            const c = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(w.sx, 0.085, -0.02),
+                new THREE.Vector3((w.sx + w.ex) * 0.5, w.arch, 0.08),
+                new THREE.Vector3(w.ex, 0.07, 0.16),
+            ]);
+            const wire = new THREE.Mesh(
+                trackGeo(new THREE.TubeGeometry(c, 12, 0.01, 6, false)),
+                w.mat,
             );
-
-            // Front & subtle back face so reading from behind isn't mirrored
-            const frontFace = new THREE.Mesh(panelFaceGeo, holoMat);
-            frontFace.position.z = 0.015;
-            panelHolder.add(frontFace);
-
-            const backFace = new THREE.Mesh(panelFaceGeo, holoMat);
-            backFace.position.z = -0.015;
-            backFace.rotation.y = Math.PI;
-            panelHolder.add(backFace);
-
-            // Uplink beam coordinates from central floatingCore (0, 0.22, 0) to panel bottom edge
-            beamPositions.push(0, 0.22, 0, px, py - 0.28, pz);
+            iotZone.add(wire);
         });
 
-        // Single LineSegments for all 3 luminous uplink beams
-        const beamGeo = trackGeo(new THREE.BufferGeometry());
-        beamGeo.setAttribute("position", new THREE.Float32BufferAttribute(beamPositions, 3));
-        const beamMat = trackMat(
-            new THREE.LineBasicMaterial({
-                color: 0x44f688,
-                transparent: true,
-                opacity: 0.52,
-            }),
-        );
-        const beamLines = new THREE.LineSegments(beamGeo, beamMat);
-        holoOrbitGroup.add(beamLines);
+        // USB Data Cable + eGPU & Firewall Bus Cables routing cleanly into Rear Hub Rail
+        [
+            [
+                new THREE.Vector3(0.68, surfaceY + 0.06, 0.18),
+                new THREE.Vector3(0.55, surfaceY + 0.04, -0.05),
+                new THREE.Vector3(0.58, surfaceY + 0.04, -0.68),
+            ],
+            [
+                new THREE.Vector3(-1.02, surfaceY + 0.12, 0.14),
+                new THREE.Vector3(-0.92, surfaceY + 0.04, -0.25),
+                new THREE.Vector3(-0.78, surfaceY + 0.04, -0.68),
+            ],
+            [
+                new THREE.Vector3(0.95, surfaceY + 0.08, -0.54),
+                new THREE.Vector3(0.88, surfaceY + 0.04, -0.65),
+                new THREE.Vector3(0.75, surfaceY + 0.04, -0.69),
+            ],
+        ].forEach((pts) => {
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const cable = new THREE.Mesh(
+                trackGeo(new THREE.TubeGeometry(curve, 18, 0.014, 8, false)),
+                matteMat,
+            );
+            rig.add(cable);
+        });
 
-        // Interactive click/tap burst ("OVERCLOCK / SYNC")
+        // =========================================================================
+        // 5. CYBERSECURITY ZONE: HARDWARE FIREWALL / ROUTER + ANTENNAS + YUBIKEY
+        // =========================================================================
+        const secBox = new THREE.Group();
+        secBox.position.set(1.06, surfaceY + 0.13, -0.32);
+        secBox.rotation.y = -0.3;
+        rig.add(secBox);
+
+        const fwChassis = new THREE.Mesh(
+            createBeveledBox(0.56, 0.24, 0.44, 0.04, 0.014),
+            anodizedMat,
+        );
+        secBox.add(fwChassis);
+
+        // Front SEC status LED bar & silver top trim
+        const fwLedBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.42, 0.016, 0.012)),
+            emeraldLedMat,
+        );
+        fwLedBar.position.set(-0.02, 0.075, 0.222);
+        secBox.add(fwLedBar);
+
+        // Top machined heatsink stripes
+        const fwRibGeo = trackGeo(new THREE.BoxGeometry(0.46, 0.02, 0.03));
+        for (let i = 0; i < 6; i++) {
+            const rib = new THREE.Mesh(fwRibGeo, steelMat);
+            rib.position.set(0, 0.125, -0.14 + i * 0.056);
+            secBox.add(rib);
+        }
+
+        // Front 3x RJ45 Ethernet Ports + Activity LEDs
+        const rjGeo = trackGeo(new THREE.BoxGeometry(0.095, 0.08, 0.04));
+        const rjHoleGeo = trackGeo(new THREE.BoxGeometry(0.065, 0.05, 0.015));
+        for (let i = 0; i < 3; i++) {
+            const px = -0.14 + i * 0.115;
+            const port = new THREE.Mesh(rjGeo, steelMat);
+            port.position.set(px, -0.02, 0.21);
+            secBox.add(port);
+
+            const hole = new THREE.Mesh(rjHoleGeo, matteMat);
+            hole.position.set(px, -0.02, 0.225);
+            secBox.add(hole);
+
+            const ledG = new THREE.Mesh(
+                trackGeo(new THREE.BoxGeometry(0.018, 0.016, 0.01)),
+                emeraldLedMat,
+            );
+            ledG.position.set(px - 0.025, 0.03, 0.228);
+            secBox.add(ledG);
+
+            const ledA = new THREE.Mesh(
+                trackGeo(new THREE.BoxGeometry(0.018, 0.016, 0.01)),
+                amberLedMat,
+            );
+            ledA.position.set(px + 0.025, 0.03, 0.228);
+            secBox.add(ledA);
+        }
+
+        // Hardware Security Key (YubiKey) plugged into right front USB slot
+        const yubi = new THREE.Mesh(
+            createBeveledBox(0.065, 0.035, 0.14, 0.01, 0.004),
+            deskChassisMat,
+        );
+        yubi.position.set(0.2, -0.02, 0.26);
+        secBox.add(yubi);
+
+        const yubiLed = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.02, 0.02, 0.04, 14)),
+            emeraldLedMat,
+        );
+        yubiLed.position.set(0.2, -0.02, 0.28);
+        secBox.add(yubiLed);
+
+        // Dual Articulated WiFi / Pentesting Antennas on Rear of Firewall
+        [-0.18, 0.18].forEach((ax) => {
+            const sma = new THREE.Mesh(
+                trackGeo(new THREE.CylinderGeometry(0.028, 0.032, 0.06, 10)),
+                copperMat,
+            );
+            sma.position.set(ax, 0.11, -0.18);
+            secBox.add(sma);
+
+            const mast = new THREE.Mesh(
+                trackGeo(new THREE.CylinderGeometry(0.016, 0.024, 0.48, 10)),
+                matteMat,
+            );
+            mast.position.set(ax * 1.15, 0.36, -0.2);
+            mast.rotation.z = -ax * 0.45;
+            mast.rotation.x = -0.12;
+            secBox.add(mast);
+        });
+
+        // =========================================================================
+        // 6. DYNAMIC SCREEN PAINTERS (MAIN CODE SCREEN + VERTICAL AI/DATA SCREEN)
+        // =========================================================================
+        let lastScreenBucket = -1;
+        let lastBurstState = false;
+        const paintMonitors = (now: number, isBurst: boolean) => {
+            const bucket = Math.floor(now / 650);
+            if (bucket === lastScreenBucket && isBurst === lastBurstState) return;
+            lastScreenBucket = bucket;
+            lastBurstState = isBurst;
+
+            // --- 1) Main Monitor: Code + Terminal ---
+            cctx.fillStyle = "#040907";
+            cctx.fillRect(0, 0, 768, 432);
+
+            // Top IDE Bar
+            cctx.fillStyle = isBurst ? "#ffffff" : "#44f688";
+            cctx.fillRect(0, 0, 768, 38);
+            cctx.fillStyle = "#000000";
+            cctx.font = "bold 18px monospace";
+            cctx.fillText(
+                isBurst ? "WORKBENCH // FULL_DEPLOY_SYNC" : "DEVSEBASTIAN // pipeline.ts — IDE",
+                18,
+                25,
+            );
+
+            const lines = [
+                { ln: "01", t: "import { SensorNode, MLModel } from '@core';", c: "#94a3b8" },
+                { ln: "02", t: "import { verifyZeroTrust } from '@sec/owasp';", c: "#fbbf24" },
+                { ln: "03", t: "", c: "#ffffff" },
+                { ln: "04", t: "export async function runEdgePipeline() {", c: "#e2e8f0" },
+                { ln: "05", t: "  const packet = await SensorNode.read('IOT_01');", c: "#44f688" },
+                { ln: "06", t: "  const score = MLModel.infer(packet.metrics);", c: "#44f688" },
+                { ln: "07", t: "  return verifyZeroTrust({ packet, score });", c: "#e2e8f0" },
+                { ln: "08", t: "}", c: "#e2e8f0" },
+            ];
+            lines.forEach((row, idx) => {
+                const y = 84 + idx * 31;
+                cctx.fillStyle = "#475569";
+                cctx.font = "16px monospace";
+                cctx.fillText(row.ln, 20, y);
+
+                cctx.fillStyle = row.c;
+                cctx.font = "17px monospace";
+                cctx.fillText(row.t, 64, y);
+            });
+
+            // Bottom integrated terminal drawer
+            cctx.fillStyle = "rgba(255,255,255,0.04)";
+            cctx.fillRect(16, 336, 736, 80);
+            cctx.strokeStyle = "rgba(68, 246, 136, 0.3)";
+            cctx.lineWidth = 2;
+            cctx.strokeRect(16, 336, 736, 80);
+
+            const temp = (23.6 + (bucket % 4) * 0.2).toFixed(1);
+            cctx.fillStyle = "#44f688";
+            cctx.font = "bold 16px monospace";
+            cctx.fillText(`$ telemetry --watch -> TEMP:${temp}C | FW:TLS1.3 | ML:99.4%`, 30, 368);
+            cctx.fillStyle = isBurst ? "#fbbf24" : "#cbd5e1";
+            cctx.font = "15px monospace";
+            cctx.fillText(
+                isBurst ? "> [BURST] Stress test & security audit running..." : "> [READY] All 4 systems synchronized.",
+                30,
+                398,
+            );
+            codeTex.needsUpdate = true;
+
+            // --- 2) Vertical Monitor: Data Science & AI ---
+            mctx.fillStyle = "#040907";
+            mctx.fillRect(0, 0, 360, 600);
+
+            mctx.fillStyle = isBurst ? "#ffffff" : "#44f688";
+            mctx.fillRect(0, 0, 360, 42);
+            mctx.fillStyle = "#000000";
+            mctx.font = "bold 17px monospace";
+            mctx.fillText("AI_DATA_LAB // LIVE", 16, 27);
+
+            // Model Accuracy Card
+            mctx.fillStyle = "rgba(255,255,255,0.04)";
+            mctx.fillRect(18, 62, 324, 92);
+            mctx.strokeStyle = "rgba(68,246,136,0.28)";
+            mctx.strokeRect(18, 62, 324, 92);
+
+            mctx.fillStyle = "#94a3b8";
+            mctx.font = "15px monospace";
+            mctx.fillText("MODEL_ACCURACY", 32, 90);
+            mctx.fillStyle = "#44f688";
+            mctx.font = "bold 36px monospace";
+            mctx.fillText(isBurst ? "99.7%" : "99.4%", 32, 136);
+
+            // Training / Prediction Curve Box
+            mctx.fillStyle = "rgba(255,255,255,0.03)";
+            mctx.fillRect(18, 174, 324, 210);
+            mctx.strokeStyle = "rgba(255,255,255,0.14)";
+            mctx.strokeRect(18, 174, 324, 210);
+
+            mctx.fillStyle = "#cbd5e1";
+            mctx.font = "14px monospace";
+            mctx.fillText("PREDICTIVE_CURVE", 32, 200);
+
+            mctx.strokeStyle = "#44f688";
+            mctx.lineWidth = 4;
+            mctx.beginPath();
+            for (let i = 0; i <= 10; i++) {
+                const px = 34 + i * 29;
+                const py = 345 - i * 11 + Math.sin(i * 0.7 + bucket * 0.75) * 20;
+                if (i === 0) mctx.moveTo(px, py);
+                else mctx.lineTo(px, py);
+            }
+            mctx.stroke();
+
+            // Cluster Bars / Status
+            mctx.fillStyle = "rgba(255,255,255,0.03)";
+            mctx.fillRect(18, 404, 324, 174);
+            mctx.strokeStyle = "rgba(255,255,255,0.14)";
+            mctx.strokeRect(18, 404, 324, 174);
+
+            const bars = [
+                { k: "GPU", pct: isBurst ? 0.94 : 0.68, c: "#44f688" },
+                { k: "IOT", pct: 0.82, c: "#fbbf24" },
+                { k: "SEC", pct: 0.98, c: "#44f688" },
+            ];
+            bars.forEach((b, i) => {
+                const y = 442 + i * 48;
+                mctx.fillStyle = "#cbd5e1";
+                mctx.font = "bold 16px monospace";
+                mctx.fillText(b.k, 32, y);
+
+                mctx.fillStyle = "rgba(255,255,255,0.08)";
+                mctx.fillRect(88, y - 16, 232, 20);
+                mctx.fillStyle = b.c;
+                mctx.fillRect(88, y - 16, Math.round(232 * b.pct), 20);
+            });
+
+            mlTex.needsUpdate = true;
+        };
+        paintMonitors(0, false);
+
+        // Interactive Click/Tap ("DIAGNOSTIC BURST")
         let burstUntil = 0;
         let downPos = { x: 0, y: 0 };
         const onPointerDown = (e: PointerEvent) => {
@@ -801,7 +924,7 @@
         };
         const onPointerUp = (e: PointerEvent) => {
             if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
-                burstUntil = performance.now() + 1600;
+                burstUntil = performance.now() + 1700;
             }
         };
         canvas.addEventListener("pointerdown", onPointerDown);
@@ -875,22 +998,27 @@
             lastIdlePaint = now;
 
             const isBurst = now < burstUntil;
-            const spinMult = isBurst ? 2.8 : 1.0;
+            const fanMult = isBurst ? 3.2 : 1.0;
+            const t = now * 0.0012;
 
-            for (const upd of panelUpdaters) upd(isBurst);
+            paintMonitors(now, isBurst);
 
-            const t = now * 0.0014;
-            rig.position.y = -0.1 + Math.sin(t) * 0.035;
-            outerRing.rotation.z += dt * 0.3 * spinMult;
-            innerRing.rotation.z -= dt * 0.4 * spinMult;
-            holoOrbitGroup.rotation.y += dt * 0.16 * spinMult;
-            floatingCore.rotation.y -= dt * 0.7 * spinMult;
-            floatingCore.rotation.x = Math.sin(t * 1.4) * 0.2;
+            // Subtle presentation float & slow idle pan
+            rig.position.y = -0.18 + Math.sin(t) * 0.015;
+            if (!isInteracting && activeDampingFrames === 0) {
+                rig.rotation.y = -0.18 + Math.sin(t * 0.36) * 0.14;
+            }
 
-            beamMat.opacity = isBurst ? 0.85 : 0.48;
-            emeraldEmissiveMat.emissiveIntensity = isBurst
+            // eGPU cooling fan spin
+            gpuFanGroup.rotation.z += dt * 4.5 * fanMult;
+
+            // Hardware activity LEDs (Firewall RJ45 & Arduino TX/RX)
+            emeraldLedMat.emissiveIntensity = isBurst
+                ? 1.4
+                : 0.72 + Math.sin(t * 3.4) * 0.18;
+            amberLedMat.emissiveIntensity = isBurst
                 ? 1.45
-                : 0.82 + Math.sin(t * 2.2) * 0.18;
+                : 0.4 + Math.abs(Math.sin(t * 7.2)) * 0.6;
 
             if (activeDampingFrames > 0) activeDampingFrames--;
             renderer.render(scene, camera);

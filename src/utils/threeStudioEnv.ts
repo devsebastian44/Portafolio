@@ -9,28 +9,41 @@ export function createStudioEnvTexture(
     renderer: THREE.WebGLRenderer,
 ): THREE.Texture {
     const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 64;
+    canvas.width = 256;
+    canvas.height = 128;
     const ctx = canvas.getContext("2d")!;
 
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 64);
-    skyGrad.addColorStop(0, "#12241c");
-    skyGrad.addColorStop(0.48, "#050b08");
-    skyGrad.addColorStop(0.55, "#030705");
-    skyGrad.addColorStop(1, "#0c2d1d");
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 128);
+    skyGrad.addColorStop(0, "#1c362a");
+    skyGrad.addColorStop(0.42, "#0c1813");
+    skyGrad.addColorStop(0.55, "#060b09");
+    skyGrad.addColorStop(1, "#123e28");
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, 128, 64);
+    ctx.fillRect(0, 0, 256, 128);
 
-    // Studio softbox highlights for crisp metallic speculars
-    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-    ctx.fillRect(22, 6, 44, 10);
-    ctx.fillStyle = "rgba(226, 232, 240, 0.68)";
-    ctx.fillRect(82, 12, 28, 8);
+    // Smooth overhead softboxes for crisp brushed-metal specular highlights
+    const softbox1 = ctx.createLinearGradient(36, 10, 132, 34);
+    softbox1.addColorStop(0, "rgba(255, 255, 255, 0.15)");
+    softbox1.addColorStop(0.5, "rgba(255, 255, 255, 0.96)");
+    softbox1.addColorStop(1, "rgba(255, 255, 255, 0.15)");
+    ctx.fillStyle = softbox1;
+    ctx.fillRect(36, 10, 96, 22);
 
-    // Subtle emerald rim reflection bounce
-    ctx.fillStyle = "rgba(68, 246, 136, 0.58)";
-    ctx.fillRect(10, 42, 36, 8);
-    ctx.fillRect(78, 38, 34, 8);
+    const softbox2 = ctx.createLinearGradient(160, 18, 228, 38);
+    softbox2.addColorStop(0, "rgba(226, 232, 240, 0.1)");
+    softbox2.addColorStop(0.5, "rgba(226, 232, 240, 0.8)");
+    softbox2.addColorStop(1, "rgba(226, 232, 240, 0.1)");
+    ctx.fillStyle = softbox2;
+    ctx.fillRect(160, 18, 68, 18);
+
+    // Horizon rim strips to define dark metallic bevels against black backgrounds
+    ctx.fillStyle = "rgba(148, 163, 184, 0.34)";
+    ctx.fillRect(0, 56, 256, 6);
+
+    // Subtle emerald studio bounce
+    ctx.fillStyle = "rgba(68, 246, 136, 0.56)";
+    ctx.fillRect(20, 82, 72, 14);
+    ctx.fillRect(156, 78, 72, 14);
 
     const rawTex = new THREEMod.CanvasTexture(canvas);
     rawTex.mapping = THREEMod.EquirectangularReflectionMapping;

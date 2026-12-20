@@ -133,20 +133,21 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             renderer.setSize(width, height, false);
             renderer.shadowMap.enabled = false;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 0.98;
+            renderer.toneMappingExposure = 1.06;
 
             const envTexture = createStudioEnvTexture(THREE, renderer);
             scene.environment = envTexture;
-            scene.environmentIntensity = 0.58;
+            scene.environmentIntensity = 0.85;
 
-            // Studio lighting calibrated so emerald tones stay rich and never wash out
-            scene.add(new THREE.AmbientLight(0xdbeafe, 0.38));
+            // Studio lighting calibrated so metallic bevels and emerald LEDs both read cleanly
+            scene.add(new THREE.AmbientLight(0xdbeafe, 0.42));
+            scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x064e3b, 0.48));
 
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.32);
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.48);
             keyLight.position.set(4.5, 6.5, 5);
             scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x44f688, 1.1);
+            const rimLight = new THREE.DirectionalLight(0x44f688, 1.18);
             rimLight.position.set(-4.5, 2.5, -3.5);
             scene.add(rimLight);
 
@@ -156,23 +157,23 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             // Materials
             const darkRackMat = trackMat(
                 new THREE.MeshStandardMaterial({
-                    color: 0x0a100d,
-                    roughness: 0.42,
-                    metalness: 0.65,
+                    color: 0x131c18,
+                    roughness: 0.38,
+                    metalness: 0.68,
                 }),
             );
             const brushedMetalMat = trackMat(
                 new THREE.MeshStandardMaterial({
-                    color: 0x161f1c,
-                    roughness: 0.34,
-                    metalness: 0.78,
+                    color: 0x222e29,
+                    roughness: 0.3,
+                    metalness: 0.82,
                 }),
             );
             const silverMetalMat = trackMat(
                 new THREE.MeshStandardMaterial({
-                    color: 0x94a3b8,
-                    roughness: 0.28,
-                    metalness: 0.85,
+                    color: 0xcbd5e1,
+                    roughness: 0.24,
+                    metalness: 0.9,
                 }),
             );
             const matteVentMat = trackMat(
@@ -231,8 +232,8 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
                     bevelEnabled: true,
                     bevelThickness: bevel,
                     bevelSize: bevel,
-                    bevelSegments: 2,
-                    curveSegments: 6,
+                    bevelSegments: 3,
+                    curveSegments: 8,
                 });
                 geo.rotateX(-Math.PI / 2);
                 geo.center();
