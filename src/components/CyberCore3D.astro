@@ -281,24 +281,6 @@
         deskMat.position.set(0, deskY + deskH / 2 + 0.006, 0.04);
         rig.add(deskMat);
 
-        // 4 Angled Industrial Support Legs
-        const legGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.065, 0.26, 12));
-        const padGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.12, 0.03, 12));
-        [
-            [-1.18, -0.68],
-            [1.18, -0.68],
-            [-1.18, 0.68],
-            [1.18, 0.68],
-        ].forEach(([lx, lz]) => {
-            const leg = new THREE.Mesh(legGeo, anodizedMat);
-            leg.position.set(lx, deskY - 0.18, lz);
-            rig.add(leg);
-
-            const pad = new THREE.Mesh(padGeo, steelMat);
-            pad.position.set(lx, deskY - 0.31, lz);
-            rig.add(pad);
-        });
-
         // Rear Power & USB Hub Rail
         const hubRail = new THREE.Mesh(
             createBeveledBox(2.2, 0.09, 0.18, 0.04, 0.01),
@@ -855,61 +837,149 @@
             mctx.font = "bold 17px monospace";
             mctx.fillText("AI_DATA_LAB // LIVE", 16, 27);
 
-            // Model Accuracy Card
+            // Model Accuracy & Loss Card
             mctx.fillStyle = "rgba(255,255,255,0.04)";
-            mctx.fillRect(18, 62, 324, 92);
+            mctx.fillRect(18, 60, 324, 96);
             mctx.strokeStyle = "rgba(68,246,136,0.28)";
-            mctx.strokeRect(18, 62, 324, 92);
+            mctx.strokeRect(18, 60, 324, 96);
 
             mctx.fillStyle = "#94a3b8";
-            mctx.font = "15px monospace";
-            mctx.fillText("MODEL_ACCURACY", 32, 90);
+            mctx.font = "14px monospace";
+            mctx.fillText("MODEL_ACCURACY", 32, 86);
+            mctx.fillText("VAL_LOSS", 224, 86);
+
             mctx.fillStyle = "#44f688";
             mctx.font = "bold 36px monospace";
-            mctx.fillText(isBurst ? "99.7%" : "99.4%", 32, 136);
+            mctx.fillText(isBurst ? "99.7%" : "99.4%", 32, 134);
 
-            // Training / Prediction Curve Box
+            mctx.fillStyle = "#fbbf24";
+            mctx.font = "bold 24px monospace";
+            mctx.fillText(isBurst ? "0.009" : "0.014", 224, 132);
+
+            // Neural Network Architecture Card (3-layer live tensor graph)
             mctx.fillStyle = "rgba(255,255,255,0.03)";
-            mctx.fillRect(18, 174, 324, 210);
+            mctx.fillRect(18, 174, 324, 198);
             mctx.strokeStyle = "rgba(255,255,255,0.14)";
-            mctx.strokeRect(18, 174, 324, 210);
+            mctx.strokeRect(18, 174, 324, 198);
 
             mctx.fillStyle = "#cbd5e1";
-            mctx.font = "14px monospace";
-            mctx.fillText("PREDICTIVE_CURVE", 32, 200);
+            mctx.font = "bold 14px monospace";
+            mctx.fillText("NEURAL_NET // TENSOR", 32, 200);
 
-            mctx.strokeStyle = "#44f688";
-            mctx.lineWidth = 4;
-            mctx.beginPath();
-            for (let i = 0; i <= 10; i++) {
-                const px = 34 + i * 29;
-                const py = 345 - i * 11 + Math.sin(i * 0.7 + bucket * 0.75) * 20;
-                if (i === 0) mctx.moveTo(px, py);
-                else mctx.lineTo(px, py);
+            const layers = [
+                { x: 64, ys: [242, 286, 330] },
+                { x: 180, ys: [228, 266, 304, 342] },
+                { x: 296, ys: [262, 310] },
+            ];
+
+            // Draw weighted synapses
+            for (let l = 0; l < layers.length - 1; l++) {
+                const a = layers[l];
+                const b = layers[l + 1];
+                a.ys.forEach((y1, i1) => {
+                    b.ys.forEach((y2, i2) => {
+                        const active = (i1 + i2 + bucket) % 3 === 0 || isBurst;
+                        mctx.strokeStyle = active
+                            ? "rgba(68, 246, 136, 0.72)"
+                            : "rgba(148, 163, 184, 0.22)";
+                        mctx.lineWidth = active ? 2.2 : 1.2;
+                        mctx.beginPath();
+                        mctx.moveTo(a.x, y1);
+                        mctx.lineTo(b.x, y2);
+                        mctx.stroke();
+                    });
+                });
             }
+
+            // Draw neurons
+            layers.forEach((layer, lIdx) => {
+                layer.ys.forEach((ny, nIdx) => {
+                    const pulse = (lIdx + nIdx + bucket) % 2 === 0;
+                    mctx.fillStyle = pulse ? "#44f688" : "#e2e8f0";
+                    mctx.beginPath();
+                    mctx.arc(layer.x, ny, lIdx === 2 ? 9 : 7.5, 0, Math.PI * 2);
+                    mctx.fill();
+                    mctx.strokeStyle = "#040907";
+                    mctx.lineWidth = 2;
+                    mctx.stroke();
+                });
+            });
+
+            // K-Means Clustering & Loss Metrics Card
+            mctx.fillStyle = "rgba(255,255,255,0.03)";
+            mctx.fillRect(18, 390, 324, 190);
+            mctx.strokeStyle = "rgba(255,255,255,0.14)";
+            mctx.strokeRect(18, 390, 324, 190);
+
+            mctx.fillStyle = "#cbd5e1";
+            mctx.font = "bold 14px monospace";
+            mctx.fillText("K-MEANS // CLUSTERS", 32, 416);
+            mctx.fillStyle = "#44f688";
+            mctx.font = "bold 14px monospace";
+            mctx.fillText("F1: 0.99", 252, 416);
+
+            // Subtle scatter axes
+            mctx.strokeStyle = "rgba(255,255,255,0.14)";
+            mctx.lineWidth = 1.5;
+            mctx.beginPath();
+            mctx.moveTo(38, 434);
+            mctx.lineTo(38, 560);
+            mctx.lineTo(322, 560);
             mctx.stroke();
 
-            // Cluster Bars / Status
-            mctx.fillStyle = "rgba(255,255,255,0.03)";
-            mctx.fillRect(18, 404, 324, 174);
-            mctx.strokeStyle = "rgba(255,255,255,0.14)";
-            mctx.strokeRect(18, 404, 324, 174);
-
-            const bars = [
-                { k: "GPU", pct: isBurst ? 0.94 : 0.68, c: "#44f688" },
-                { k: "IOT", pct: 0.82, c: "#fbbf24" },
-                { k: "SEC", pct: 0.98, c: "#44f688" },
+            const clusters = [
+                {
+                    cx: 96,
+                    cy: 518,
+                    color: "#44f688",
+                    pts: [[-22, 12], [-10, -18], [14, 16], [24, -8], [-4, 22]],
+                },
+                {
+                    cx: 188,
+                    cy: 472,
+                    color: "#fbbf24",
+                    pts: [[-18, -12], [12, -16], [22, 10], [-14, 18], [4, -2]],
+                },
+                {
+                    cx: 274,
+                    cy: 512,
+                    color: "#38bdf8",
+                    pts: [[-20, 8], [10, -18], [22, 14], [-8, -14], [14, 22]],
+                },
             ];
-            bars.forEach((b, i) => {
-                const y = 442 + i * 48;
-                mctx.fillStyle = "#cbd5e1";
-                mctx.font = "bold 16px monospace";
-                mctx.fillText(b.k, 32, y);
 
-                mctx.fillStyle = "rgba(255,255,255,0.08)";
-                mctx.fillRect(88, y - 16, 232, 20);
-                mctx.fillStyle = b.c;
-                mctx.fillRect(88, y - 16, Math.round(232 * b.pct), 20);
+            clusters.forEach((cl, cIdx) => {
+                const driftX = Math.sin(bucket * 0.6 + cIdx) * 3;
+                const driftY = Math.cos(bucket * 0.6 + cIdx) * 3;
+
+                // Cluster boundary halo
+                mctx.strokeStyle = cl.color;
+                mctx.globalAlpha = 0.28;
+                mctx.lineWidth = 1.5;
+                mctx.beginPath();
+                mctx.arc(cl.cx + driftX, cl.cy + driftY, 34, 0, Math.PI * 2);
+                mctx.stroke();
+                mctx.globalAlpha = 1;
+
+                // Data points
+                mctx.fillStyle = cl.color;
+                cl.pts.forEach(([dx, dy]) => {
+                    mctx.beginPath();
+                    mctx.arc(cl.cx + dx + driftX, cl.cy + dy + driftY, 4.2, 0, Math.PI * 2);
+                    mctx.fill();
+                });
+
+                // Centroid X marker
+                mctx.strokeStyle = "#ffffff";
+                mctx.lineWidth = 2.4;
+                const cx = cl.cx + driftX;
+                const cy = cl.cy + driftY;
+                mctx.beginPath();
+                mctx.moveTo(cx - 5, cy - 5);
+                mctx.lineTo(cx + 5, cy + 5);
+                mctx.moveTo(cx + 5, cy - 5);
+                mctx.lineTo(cx - 5, cy + 5);
+                mctx.stroke();
             });
 
             mlTex.needsUpdate = true;
