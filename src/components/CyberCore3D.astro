@@ -455,93 +455,235 @@
         vertScreen.position.set(0, 0.64, 0.036);
         vertMonGroup.add(vertScreen);
 
-        // Compact AI eGPU Compute Unit with Exposed Spinning Cooling Fan
-        const egpuGroup = new THREE.Group();
-        egpuGroup.position.set(-1.04, surfaceY + 0.24, 0.42);
-        egpuGroup.rotation.y = 0.25;
-        rig.add(egpuGroup);
+        // 3-Node Edge AI Compute Micro-Cluster (Jetson / Raspberry Pi Open Rack)
+        const clusterGroup = new THREE.Group();
+        clusterGroup.position.set(-1.02, surfaceY, 0.42);
+        clusterGroup.rotation.y = 0.25;
+        rig.add(clusterGroup);
 
-        const egpuBody = new THREE.Mesh(
-            createBeveledBox(0.38, 0.46, 0.56, 0.05, 0.016),
+        // Sleek anodized cluster baseplate
+        const clusterBase = new THREE.Mesh(
+            createBeveledBox(0.42, 0.018, 0.56, 0.02, 0.004),
             anodizedMat,
         );
-        egpuGroup.add(egpuBody);
+        clusterBase.position.y = 0.009;
+        clusterGroup.add(clusterBase);
 
-        // Brushed steel side frame rails + front intake slots + LED button for clear Mini-PC/eGPU identity
-        const egpuTopTrim = new THREE.Mesh(
-            createBeveledBox(0.39, 0.022, 0.57, 0.05, 0.004),
-            steelMat,
-        );
-        egpuTopTrim.position.y = 0.21;
-        egpuGroup.add(egpuTopTrim);
+        // 4 Vertical Brass Standoff Rods + Top Cap Nuts holding the 3 tiers
+        const rodGeo = trackGeo(new THREE.CylinderGeometry(0.012, 0.012, 0.41, 10));
+        const nutGeo = trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.018, 6));
+        [
+            [-0.17, -0.23],
+            [0.17, -0.23],
+            [-0.17, 0.23],
+            [0.17, 0.23],
+        ].forEach(([rx, rz]) => {
+            const rod = new THREE.Mesh(rodGeo, copperMat);
+            rod.position.set(rx, 0.215, rz);
+            clusterGroup.add(rod);
 
-        const egpuFrontBtn = new THREE.Mesh(
-            trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.02, 16)),
-            emeraldLedMat,
-        );
-        egpuFrontBtn.rotation.x = Math.PI / 2;
-        egpuFrontBtn.position.set(0, 0.12, 0.278);
-        egpuGroup.add(egpuFrontBtn);
+            const nut = new THREE.Mesh(nutGeo, steelMat);
+            nut.position.set(rx, 0.425, rz);
+            clusterGroup.add(nut);
+        });
 
-        for (let s = 0; s < 3; s++) {
-            const slot = new THREE.Mesh(
-                trackGeo(new THREE.BoxGeometry(0.22, 0.022, 0.015)),
-                matteMat,
+        // Open Top Protective Frame Bridge
+        const topBridgeGeo = trackGeo(new THREE.BoxGeometry(0.4, 0.012, 0.036));
+        [-0.23, 0.23].forEach((bz) => {
+            const bar = new THREE.Mesh(topBridgeGeo, anodizedMat);
+            bar.position.set(0, 0.41, bz);
+            clusterGroup.add(bar);
+        });
+        const sideBridgeGeo = trackGeo(new THREE.BoxGeometry(0.032, 0.012, 0.5));
+        [-0.17, 0.17].forEach((bx) => {
+            const bar = new THREE.Mesh(sideBridgeGeo, anodizedMat);
+            bar.position.set(bx, 0.41, 0);
+            clusterGroup.add(bar);
+        });
+
+        // 3 Distinct Stacked Hardware Tiers (Storage/Switch, AI Compute, Edge Controller)
+        const nodePcbGeo = createBeveledBox(0.38, 0.018, 0.5, 0.018, 0.003);
+        const nodeLedGeo = trackGeo(new THREE.BoxGeometry(0.024, 0.014, 0.014));
+
+        const clusterNodeLeds: THREE.MeshStandardMaterial[] = [];
+        const tierYs = [0.07, 0.195, 0.32];
+
+        const makeActMat = () => {
+            const mat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    color: 0x2dd472,
+                    emissive: 0x44f688,
+                    emissiveIntensity: 0.75,
+                    roughness: 0.22,
+                }),
             );
-            slot.position.set(0, -0.04 - s * 0.05, 0.278);
-            egpuGroup.add(slot);
-        }
+            clusterNodeLeds.push(mat);
+            return mat;
+        };
 
-        const egpuGlowStrip = new THREE.Mesh(
-            trackGeo(new THREE.BoxGeometry(0.02, 0.3, 0.02)),
-            emeraldLedMat,
+        // --- TIER 0 (Bottom): NVMe Storage + 3-Port Switch Board ---
+        const tier0 = new THREE.Group();
+        tier0.position.y = tierYs[0];
+        clusterGroup.add(tier0);
+
+        tier0.add(new THREE.Mesh(nodePcbGeo, deskChassisMat));
+
+        // Dual M.2 NVMe SSD modules with copper heatspreaders
+        const nvmeGeo = createBeveledBox(0.11, 0.016, 0.25, 0.01, 0.002);
+        const nvmeChipGeo = trackGeo(new THREE.BoxGeometry(0.07, 0.018, 0.07));
+        [-0.075, 0.065].forEach((nx) => {
+            const ssd = new THREE.Mesh(nvmeGeo, copperMat);
+            ssd.position.set(nx, 0.018, -0.06);
+            tier0.add(ssd);
+
+            const ctrl = new THREE.Mesh(nvmeChipGeo, matteMat);
+            ctrl.position.set(nx, 0.022, -0.14);
+            tier0.add(ctrl);
+        });
+
+        // 3 Front Switch RJ45 Ports + Link LEDs
+        const swPortGeo = trackGeo(new THREE.BoxGeometry(0.075, 0.048, 0.08));
+        [-0.1, 0.0, 0.1].forEach((px, pIdx) => {
+            const port = new THREE.Mesh(swPortGeo, steelMat);
+            port.position.set(px, 0.032, 0.21);
+            tier0.add(port);
+
+            const led = new THREE.Mesh(nodeLedGeo, pIdx === 1 ? amberLedMat : makeActMat());
+            led.position.set(px, 0.062, 0.245);
+            tier0.add(led);
+        });
+
+        // --- TIER 1 (Middle): AI Inference / Compute Node ---
+        const tier1 = new THREE.Group();
+        tier1.position.y = tierYs[1];
+        clusterGroup.add(tier1);
+
+        tier1.add(new THREE.Mesh(nodePcbGeo, pcbGreenMat));
+
+        // Copper-base + steel-fin NPU heatsink block
+        const hsBase = new THREE.Mesh(
+            createBeveledBox(0.19, 0.016, 0.2, 0.01, 0.003),
+            copperMat,
         );
-        egpuGlowStrip.position.set(0.18, 0.02, 0.276);
-        egpuGroup.add(egpuGlowStrip);
+        hsBase.position.set(-0.045, 0.017, -0.03);
+        tier1.add(hsBase);
 
-        // Copper heatsink fins on top of eGPU
-        const finGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.035, 0.024));
-        for (let i = 0; i < 10; i++) {
-            const fin = new THREE.Mesh(finGeo, copperMat);
-            fin.position.set(0, 0.242, -0.18 + i * 0.042);
-            egpuGroup.add(fin);
+        const nodeFinGeo = trackGeo(new THREE.BoxGeometry(0.17, 0.022, 0.013));
+        for (let f = 0; f < 6; f++) {
+            const fin = new THREE.Mesh(nodeFinGeo, steelMat);
+            fin.position.set(-0.045, 0.035, -0.105 + f * 0.032);
+            tier1.add(fin);
         }
 
-        // Exposed Spinning Side Cooling Fan
-        const gpuFanGroup = new THREE.Group();
-        gpuFanGroup.position.set(0.195, 0.02, 0);
-        gpuFanGroup.rotation.y = Math.PI / 2;
-        egpuGroup.add(gpuFanGroup);
+        // Dual RAM / Tensor Memory Modules mounted vertically on right side
+        const ramGeo = trackGeo(new THREE.BoxGeometry(0.016, 0.048, 0.22));
+        [0.095, 0.13].forEach((rx) => {
+            const ram = new THREE.Mesh(ramGeo, anodizedMat);
+            ram.position.set(rx, 0.032, -0.04);
+            tier1.add(ram);
+        });
 
-        const fanRing = new THREE.Mesh(
-            trackGeo(new THREE.TorusGeometry(0.145, 0.016, 10, 30)),
+        // Front USB-C + Uplink Port + Emerald Compute Load Bar
+        const usbcPort = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.065, 0.032, 0.07)),
             steelMat,
         );
-        gpuFanGroup.add(fanRing);
+        usbcPort.position.set(-0.1, 0.026, 0.21);
+        tier1.add(usbcPort);
 
-        const fanInnerGlow = new THREE.Mesh(
-            trackGeo(new THREE.TorusGeometry(0.125, 0.006, 8, 28)),
-            emeraldLedMat,
+        const computeBar = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.16, 0.014, 0.014)),
+            makeActMat(),
         );
-        gpuFanGroup.add(fanInnerGlow);
+        computeBar.position.set(0.055, 0.018, 0.246);
+        tier1.add(computeBar);
 
-        const fanHub = new THREE.Mesh(
-            trackGeo(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 14)),
+        // --- TIER 2 (Top): Edge Wireless & Telemetry Controller ---
+        const tier2 = new THREE.Group();
+        tier2.position.y = tierYs[2];
+        clusterGroup.add(tier2);
+
+        tier2.add(new THREE.Mesh(nodePcbGeo, anodizedMat));
+
+        // Shielded RF/WiFi Module Can
+        const rfShield = new THREE.Mesh(
+            createBeveledBox(0.15, 0.028, 0.17, 0.01, 0.003),
             steelMat,
         );
-        fanHub.rotation.x = Math.PI / 2;
-        gpuFanGroup.add(fanHub);
+        rfShield.position.set(-0.06, 0.023, -0.06);
+        tier2.add(rfShield);
 
-        const fanBladeGeo = trackGeo(new THREE.BoxGeometry(0.03, 0.11, 0.01));
-        for (let b = 0; b < 7; b++) {
-            const wrap = new THREE.Group();
-            wrap.rotation.z = (b / 7) * Math.PI * 2;
-            const blade = new THREE.Mesh(fanBladeGeo, keycapMat);
-            blade.position.y = 0.078;
-            blade.rotation.y = 0.4;
-            wrap.add(blade);
-            gpuFanGroup.add(wrap);
-        }
+        // Gold GPIO Header Strip on right edge
+        const gpioStrip = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.026, 0.028, 0.3)),
+            copperMat,
+        );
+        gpioStrip.position.set(0.135, 0.022, -0.01);
+        tier2.add(gpioStrip);
+
+        // Compact Front Telemetry Strip + MicroSD Slot + Tactile Reset Button
+        const miniScreen = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.14, 0.028, 0.05)),
+            matteMat,
+        );
+        miniScreen.position.set(-0.05, 0.024, 0.195);
+        tier2.add(miniScreen);
+
+        const miniScreenGlow = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.11, 0.014, 0.01)),
+            makeActMat(),
+        );
+        miniScreenGlow.position.set(-0.05, 0.026, 0.222);
+        tier2.add(miniScreenGlow);
+
+        const sdSlot = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(0.075, 0.018, 0.065)),
+            steelMat,
+        );
+        sdSlot.position.set(0.085, 0.018, 0.205);
+        tier2.add(sdSlot);
+
+        // Compact SMA Stub Antenna on rear-left corner of Tier 2
+        const stubBase = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.018, 0.022, 0.03, 10)),
+            copperMat,
+        );
+        stubBase.position.set(-0.12, 0.024, -0.19);
+        tier2.add(stubBase);
+
+        const stubAnt = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.011, 0.016, 0.14, 10)),
+            steelMat,
+        );
+        stubAnt.position.set(-0.12, 0.105, -0.19);
+        tier2.add(stubAnt);
+
+        // --- Inter-Tier Cables (offset left & right so they don't stack) ---
+        // Left emerald uplink: Tier 0 Switch -> Tier 1 Compute
+        const uplink1Curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.1, tierYs[0] + 0.032, 0.252),
+            new THREE.Vector3(-0.15, (tierYs[0] + tierYs[1]) * 0.5 + 0.03, 0.295),
+            new THREE.Vector3(-0.1, tierYs[1] + 0.028, 0.246),
+        ]);
+        clusterGroup.add(
+            new THREE.Mesh(
+                trackGeo(new THREE.TubeGeometry(uplink1Curve, 12, 0.0085, 6, false)),
+                emeraldLedMat,
+            ),
+        );
+
+        // Right steel telemetry bus: Tier 0 Switch -> Tier 2 Controller
+        const uplink2Curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.1, tierYs[0] + 0.032, 0.252),
+            new THREE.Vector3(0.165, (tierYs[0] + tierYs[2]) * 0.5 + 0.02, 0.305),
+            new THREE.Vector3(0.085, tierYs[2] + 0.022, 0.24),
+        ]);
+        clusterGroup.add(
+            new THREE.Mesh(
+                trackGeo(new THREE.TubeGeometry(uplink2Curve, 16, 0.0085, 6, false)),
+                steelMat,
+            ),
+        );
 
         // =========================================================================
         // 4. ELECTRONICS & IOT ZONE: ARDUINO + BREADBOARD + SENSOR + WIRES
@@ -741,23 +883,40 @@
         yubiLed.position.set(0.2, -0.02, 0.28);
         secBox.add(yubiLed);
 
-        // Dual Articulated WiFi / Pentesting Antennas on Rear of Firewall
+        // Dual Articulated WiFi / Pentesting Antennas on Rear of Firewall (high-contrast metallic finish)
         [-0.18, 0.18].forEach((ax) => {
+            const antGroup = new THREE.Group();
+            antGroup.position.set(ax, 0.11, -0.18);
+            antGroup.rotation.z = -ax * 0.45;
+            antGroup.rotation.x = -0.12;
+            secBox.add(antGroup);
+
             const sma = new THREE.Mesh(
-                trackGeo(new THREE.CylinderGeometry(0.028, 0.032, 0.06, 10)),
+                trackGeo(new THREE.CylinderGeometry(0.03, 0.034, 0.06, 12)),
                 copperMat,
             );
-            sma.position.set(ax, 0.11, -0.18);
-            secBox.add(sma);
+            antGroup.add(sma);
+
+            const collar = new THREE.Mesh(
+                trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.07, 12)),
+                anodizedMat,
+            );
+            collar.position.y = 0.055;
+            antGroup.add(collar);
 
             const mast = new THREE.Mesh(
-                trackGeo(new THREE.CylinderGeometry(0.016, 0.024, 0.48, 10)),
-                matteMat,
+                trackGeo(new THREE.CylinderGeometry(0.017, 0.024, 0.42, 12)),
+                steelMat,
             );
-            mast.position.set(ax * 1.15, 0.36, -0.2);
-            mast.rotation.z = -ax * 0.45;
-            mast.rotation.x = -0.12;
-            secBox.add(mast);
+            mast.position.y = 0.28;
+            antGroup.add(mast);
+
+            const tipBand = new THREE.Mesh(
+                trackGeo(new THREE.CylinderGeometry(0.019, 0.019, 0.045, 12)),
+                emeraldLedMat,
+            );
+            tipBand.position.y = 0.48;
+            antGroup.add(tipBand);
         });
 
         // =========================================================================
@@ -1012,7 +1171,6 @@
         let isInteracting = false;
         let activeDampingFrames = 0;
         let animRaf = 0;
-        let lastStepTime = performance.now();
         let lastIdlePaint = 0;
         const idleIntervalMs = isMobile ? 55 : 28;
 
@@ -1063,20 +1221,20 @@
                 return;
             }
 
-            const dt = Math.min(0.1, (now - lastStepTime) / 1000);
-            lastStepTime = now;
             lastIdlePaint = now;
 
             const isBurst = now < burstUntil;
-            const fanMult = isBurst ? 3.2 : 1.0;
             const t = now * 0.0012;
 
             paintMonitors(now, isBurst);
 
             // Keep workbench stationary (user can still rotate manually via OrbitControls)
 
-            // eGPU cooling fan spin
-            gpuFanGroup.rotation.z += dt * 4.5 * fanMult;
+            // Sequential cluster node activity LEDs
+            clusterNodeLeds.forEach((ledMat, idx) => {
+                const wave = Math.max(0, Math.sin(t * (isBurst ? 9.5 : 4.2) - idx * 1.4));
+                ledMat.emissiveIntensity = (isBurst ? 0.85 : 0.35) + wave * 0.95;
+            });
 
             // Hardware activity LEDs (Firewall RJ45 & Arduino TX/RX)
             emeraldLedMat.emissiveIntensity = isBurst

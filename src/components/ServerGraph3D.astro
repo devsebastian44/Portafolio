@@ -98,7 +98,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
             controls.maxPolarAngle = Math.PI - 0.18;
             controls.target.set(0, 0.02, 0);
 
-            const boundingRadius = 1.76;
+            const boundingRadius = 1.56;
             const viewDir = new THREE.Vector3();
             let isUpdatingControls = false;
 
@@ -108,7 +108,7 @@ const { statusLabel = "NODE_01 // UPLINK_OK" } = Astro.props;
                 camera.fov = baseFov;
                 camera.updateProjectionMatrix();
 
-                const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 1.08);
+                const fitDist = computeFitDistance(baseFov, aspect, boundingRadius, 1.03);
 
                 viewDir.copy(camera.position).sub(controls.target).normalize();
                 camera.position.copy(controls.target).addScaledVector(viewDir, fitDist);
